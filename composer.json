@@ -80,6 +80,7 @@
             "@lint:check",
             "@php artisan test"
         ],
+        "wasmer:prune-google": "Google\\Task\\Composer::cleanup",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
@@ -100,6 +101,7 @@
         ]
     },
     "extra": {
+        "google/apiclient-services": ["Drive"],
         "laravel": {
             "dont-discover": [],
             "installer": {
