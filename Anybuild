@@ -17,5 +17,9 @@ laravel_serve(
     config,
     build,
     name = "lette-little",
-    build_post = [run("pnpm prune --prod", group = "prune")],
+    build_pre = [env(COMPOSER_NO_DEV = "1")],
+    build_post = [
+        run("pnpm prune --prod", group = "prune"),
+        run("du -sh vendor node_modules /opt/assets 2>/dev/null || true", group = "prune"),
+    ],
 )
