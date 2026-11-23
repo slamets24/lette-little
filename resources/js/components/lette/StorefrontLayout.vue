@@ -280,14 +280,14 @@ onBeforeUnmount(() => {
                             href="https://instagram.com/lettelittle.id"
                             aria-label="Instagram"
                             ><img
-                                src="/images/lette/instagram.webp"
+                                src="/images/lette/instagram-logo.png"
                                 alt=""
                                 width="96"
                                 height="96"
                         /></a>
                         <a href="https://facebook.com" aria-label="Facebook"
                             ><img
-                                src="/images/lette/facebook.webp"
+                                src="/images/lette/facebook.png"
                                 alt=""
                                 width="96"
                                 height="96"

@@ -390,7 +390,7 @@ watch(isOpen, (newVal) => {
                         aria-label="Chat WhatsApp CS"
                         @click="openWhatsApp"
                     >
-                        <span class="text-xs font-bold">WA</span>
+                        <img src="/images/lette/whatsapp.png" alt="" class="size-4" />
                     </button>
                 </form>
             </div>
