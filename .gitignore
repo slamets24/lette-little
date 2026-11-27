@@ -23,6 +23,7 @@ yarn-error.log
 # Local runtime files that are generated while running or QA-ing the app.
 /storage/logs/*.log
 /storage/app/codex-qa/
+/storage/app/deploy/
 /bootstrap/cache/*.php
 !/bootstrap/cache/.gitignore
 /.vite

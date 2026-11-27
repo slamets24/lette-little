@@ -5,6 +5,17 @@ vendor
 .env
 .env.*
 .vercel
+.aws
+.neon
+.codex
+.agents
+storage/app/codex-qa
+storage/app/deploy
+storage/app/private
+storage/app/public
+bootstrap/cache/*.php
+public/hot
+auth.json
 storage/framework/sessions/*
 storage/framework/views/*
 storage/framework/cache/*

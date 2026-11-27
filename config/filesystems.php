@@ -17,6 +17,9 @@ return [
 
     'image_disk' => env('IMAGE_FILESYSTEM_DISK', env('FILESYSTEM_DISK', 'local')),
 
+    'content_disk' => env('CONTENT_FILESYSTEM_DISK', env('IMAGE_FILESYSTEM_DISK', 'public')),
+    'payment_proof_disk' => env('PAYMENT_PROOF_FILESYSTEM_DISK', 'local'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

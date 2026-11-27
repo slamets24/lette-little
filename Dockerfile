@@ -2,7 +2,7 @@
 FROM node:22-bookworm-slim AS frontend-builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 COPY . .
 ENV VERCEL=1
 ENV VITE_APP_NAME="Lette Little"
@@ -14,6 +14,8 @@ FROM dunglas/frankenphp:1-php8.4-bookworm
 ENV SERVER_NAME="http://"
 ENV PORT=80
 ENV APP_NAME="Lette Little"
+ENV INERTIA_SSR_ENABLED=false
+ENV LOG_CHANNEL=stderr
 
 # Install required PHP extensions
 RUN install-php-extensions \
