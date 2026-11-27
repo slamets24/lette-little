@@ -7,15 +7,17 @@ on:
       - main
       - master
       - workos
+      - AI
   pull_request:
     branches:
       - develop
       - main
       - master
       - workos
+      - AI
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   quality:
@@ -33,7 +35,7 @@ jobs:
       - name: Install Dependencies
         run: |
           composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
-          npm install
+          npm ci
 
       - name: Run Pint
         run: composer lint
