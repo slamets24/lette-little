@@ -15,8 +15,8 @@ import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Customer & admin login',
-        description: 'Customers continue to orders. Admin team opens the dashboard.',
+        title: 'Welcome back',
+        description: 'Sign in to your Lette Little account.',
     },
 });
 
@@ -36,7 +36,7 @@ defineProps<{
         {{ status }}
     </div>
 
-    <PasskeyVerify />
+    <PasskeyVerify class="login-passkey" />
 
     <Form
         v-bind="store.form()"
@@ -56,6 +56,7 @@ defineProps<{
                     :tabindex="1"
                     autocomplete="email"
                     placeholder="email@example.com"
+                    class="h-12 rounded-none border-[var(--lette-border)] bg-[var(--lette-surface)]"
                 />
                 <InputError :message="errors.email" />
             </div>
@@ -79,6 +80,7 @@ defineProps<{
                     :tabindex="2"
                     autocomplete="current-password"
                     placeholder="Password"
+                    class="h-12 rounded-none border-[var(--lette-border)] bg-[var(--lette-surface)]"
                 />
                 <InputError :message="errors.password" />
             </div>
@@ -92,7 +94,7 @@ defineProps<{
 
             <Button
                 type="submit"
-                class="mt-4 w-full"
+                class="mt-2 h-12 w-full rounded-none bg-[var(--lette-brand)] text-white hover:bg-[var(--lette-text)]"
                 :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
@@ -108,3 +110,18 @@ defineProps<{
         </div>
     </Form>
 </template>
+
+<style scoped>
+.login-passkey :deep(button) {
+    min-height: 48px;
+    border-color: var(--lette-border);
+    border-radius: 0;
+    background: var(--lette-surface);
+    color: var(--lette-text);
+}
+
+.login-passkey :deep(span.bg-background) {
+    background: var(--lette-surface);
+    color: var(--lette-muted);
+}
+</style>
