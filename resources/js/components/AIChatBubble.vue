@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { Cloud, MessageCircle, Send, Sparkles, X } from '@lucide/vue';
+import { Cloud, Send, X } from '@lucide/vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 interface ChatMessage {
     id: string;
@@ -22,20 +22,38 @@ const isLoading = ref(false);
 const messagesContainer = ref<HTMLDivElement | null>(null);
 const inputField = ref<HTMLInputElement | null>(null);
 const chatModalRef = ref<HTMLDivElement | null>(null);
-const whatsappUrl = ref<string>(`https://wa.me/${(page.props.storeSocial as { whatsappNumber?: string } | undefined)?.whatsappNumber ?? ''}`);
+const whatsappUrl = ref<string>(
+    `https://wa.me/${(page.props.storeSocial as { whatsappNumber?: string } | undefined)?.whatsappNumber ?? ''}`,
+);
 
 const quickChips = [
-    { label: '💬 Chat WhatsApp CS', query: 'Bagaimana cara terhubung langsung ke WhatsApp Customer Service Lette Little?' },
-    { label: '👶 Rekomendasi Newborn (0-3M)', query: 'Boleh berikan rekomendasi baju bayi newborn terbaik untuk kado atau pemakaian harian?' },
-    { label: '📏 Panduan Ukuran & Berat', query: 'Bagaimana panduan memilih ukuran baju bayi berdasarkan umur dan berat badan?' },
-    { label: '🚚 Info Pengiriman & Ongkir', query: 'Bagaimana info pengiriman, estimasi waktu, dan kurir yang digunakan Lette Little?' },
-    { label: '💳 Cara Pembayaran', query: 'Apa saja metode pembayaran yang tersedia di Lette Little?' },
+    {
+        label: '💬 Chat WhatsApp CS',
+        query: 'Bagaimana cara terhubung langsung ke WhatsApp Customer Service Lette Little?',
+    },
+    {
+        label: '👶 Rekomendasi Newborn (0-3M)',
+        query: 'Boleh berikan rekomendasi baju bayi newborn terbaik untuk kado atau pemakaian harian?',
+    },
+    {
+        label: '📏 Panduan Ukuran & Berat',
+        query: 'Bagaimana panduan memilih ukuran baju bayi berdasarkan umur dan berat badan?',
+    },
+    {
+        label: '🚚 Info Pengiriman & Ongkir',
+        query: 'Bagaimana info pengiriman, estimasi waktu, dan kurir yang digunakan Lette Little?',
+    },
+    {
+        label: '💳 Cara Pembayaran',
+        query: 'Apa saja metode pembayaran yang tersedia di Lette Little?',
+    },
 ];
 
 const defaultWelcomeMessage: ChatMessage = {
     id: 'welcome-1',
     role: 'assistant',
-    content: 'Halo Bunda & Ayah! Salam hangat dari **Lette Little** ☁️✨\n\nAku Lette Assistant — asisten virtual belanja Anda. Butuh rekomendasi ukuran si kecil, cek bahan katun organik, atau ada pertanyaan seputar pesanan? Silakan tanyakan di sini ya Bun! 👶',
+    content:
+        'Halo Bunda & Ayah! Salam hangat dari **Lette Little** ☁️✨\n\nAku Lette Assistant — asisten virtual belanja Anda. Butuh rekomendasi ukuran si kecil, cek bahan katun organik, atau ada pertanyaan seputar pesanan? Silakan tanyakan di sini ya Bun! 👶',
     timestamp: Date.now(),
 };
 
@@ -44,6 +62,7 @@ const messages = ref<ChatMessage[]>([defaultWelcomeMessage]);
 // Hide bubble on admin dashboard
 const isStorefront = computed(() => {
     const url = page.url || '';
+
     return !url.startsWith('/admin') && !url.startsWith('/dashboard');
 });
 
@@ -54,10 +73,17 @@ function checkMobile() {
 }
 
 function handleOutsideClick(e: MouseEvent) {
-    if (!isOpen.value || !isMobile.value) return;
+    if (!isOpen.value || !isMobile.value) {
+        return;
+    }
+
     const modal = chatModalRef.value;
+
     if (modal && !modal.contains(e.target as Node)) {
-        const btn = (e.target as HTMLElement)?.closest('[aria-label="Buka Chat Customer Support Lette Little"]');
+        const btn = (e.target as HTMLElement)?.closest(
+            '[aria-label="Buka Chat Customer Support Lette Little"]',
+        );
+
         if (!btn) {
             isOpen.value = false;
         }
@@ -67,7 +93,8 @@ function handleOutsideClick(e: MouseEvent) {
 function scrollToBottom() {
     nextTick(() => {
         if (messagesContainer.value) {
-            messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight;
+            messagesContainer.value.scrollTop =
+                messagesContainer.value.scrollHeight;
         }
     });
 }
@@ -75,6 +102,7 @@ function scrollToBottom() {
 function toggleChat() {
     isOpen.value = !isOpen.value;
     showTooltip.value = false;
+
     if (isOpen.value) {
         scrollToBottom();
         nextTick(() => {
@@ -109,6 +137,7 @@ function parseMarkdown(text: string) {
         if (line.trim().startsWith('- ') || line.trim().startsWith('* ')) {
             return `<li class="ml-4 list-disc">${line.trim().substring(2)}</li>`;
         }
+
         return line;
     });
 
@@ -117,10 +146,17 @@ function parseMarkdown(text: string) {
 
 async function sendMessage(textToSend?: string) {
     const text = textToSend || inputMessage.value.trim();
-    if (!text || isLoading.value) return;
+
+    if (!text || isLoading.value) {
+        return;
+    }
 
     // Check if user explicitly asked for WhatsApp
-    if (text.toLowerCase().includes('whatsapp') || text.toLowerCase().includes('wa cs') || text.includes('💬 Chat WhatsApp CS')) {
+    if (
+        text.toLowerCase().includes('whatsapp') ||
+        text.toLowerCase().includes('wa cs') ||
+        text.includes('💬 Chat WhatsApp CS')
+    ) {
         const userMsg: ChatMessage = {
             id: 'msg-' + Date.now(),
             role: 'user',
@@ -135,11 +171,13 @@ async function sendMessage(textToSend?: string) {
             messages.value.push({
                 id: 'reply-' + Date.now(),
                 role: 'assistant',
-                content: 'Tentu Bunda! Tim Customer Care Lette Little siap melayani konsultasi langsung via WhatsApp. Silakan klik tombol **"Buka WhatsApp CS"** di bawah ya Bun ☁️📱',
+                content:
+                    'Tentu Bunda! Tim Customer Care Lette Little siap melayani konsultasi langsung via WhatsApp. Silakan klik tombol **"Buka WhatsApp CS"** di bawah ya Bun ☁️📱',
                 timestamp: Date.now(),
             });
             scrollToBottom();
         }, 300);
+
         return;
     }
 
@@ -156,19 +194,17 @@ async function sendMessage(textToSend?: string) {
     scrollToBottom();
 
     // Prepare history for API
-    const historyPayload = messages.value
-        .slice(-8)
-        .map((m) => ({
-            role: m.role === 'assistant' ? 'model' : 'user',
-            content: m.content,
-        }));
+    const historyPayload = messages.value.slice(-8).map((m) => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        content: m.content,
+    }));
 
     try {
         const response = await fetch('/chat', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
             },
             body: JSON.stringify({
@@ -183,7 +219,9 @@ async function sendMessage(textToSend?: string) {
             whatsappUrl.value = data.whatsapp_url;
         }
 
-        const replyContent = data.reply || 'Maaf Bunda, terjadi sedikit kendala koneksi. Silakan hubungi kami via WhatsApp untuk bantuan langsung ya.';
+        const replyContent =
+            data.reply ||
+            'Maaf Bunda, terjadi sedikit kendala koneksi. Silakan hubungi kami via WhatsApp untuk bantuan langsung ya.';
 
         messages.value.push({
             id: 'reply-' + Date.now(),
@@ -195,7 +233,8 @@ async function sendMessage(textToSend?: string) {
         messages.value.push({
             id: 'error-' + Date.now(),
             role: 'assistant',
-            content: 'Koneksi terputus sejenak Bun. Silakan hubungi admin kami via WhatsApp ya!',
+            content:
+                'Koneksi terputus sejenak Bun. Silakan hubungi admin kami via WhatsApp ya!',
             timestamp: Date.now(),
         });
     } finally {
@@ -243,7 +282,10 @@ watch(isOpen, (newVal) => {
 </script>
 
 <template>
-    <div v-if="isStorefront" class="fixed right-5 bottom-5 z-50 flex flex-col items-end">
+    <div
+        v-if="isStorefront"
+        class="fixed right-5 bottom-5 z-50 flex flex-col items-end"
+    >
         <!-- Floating Tooltip -->
         <transition
             enter-active-class="transition duration-300 ease-out"
@@ -259,7 +301,10 @@ watch(isOpen, (newVal) => {
             >
                 <div class="flex items-center gap-2 font-medium">
                     <Cloud class="size-3.5 text-[#6c5b4e]" />
-                    <span>Butuh info baju & ukuran bayi? Tanya Lette AI yuk! ☁️</span>
+                    <span
+                        >Butuh info baju & ukuran bayi? Tanya Lette AI yuk!
+                        ☁️</span
+                    >
                 </div>
             </div>
         </transition>
@@ -279,17 +324,29 @@ watch(isOpen, (newVal) => {
                 class="mb-3 flex h-[540px] max-h-[85vh] w-[370px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-3xl border border-[#d1c4bc] bg-[#fffdf8] shadow-2xl"
             >
                 <!-- Modal Header -->
-                <div class="flex items-center justify-between border-b border-[#e5ded6] bg-[#fcf9f3] px-4 py-3.5">
+                <div
+                    class="flex items-center justify-between border-b border-[#e5ded6] bg-[#fcf9f3] px-4 py-3.5"
+                >
                     <div class="flex items-center gap-3">
-                        <div class="grid size-10 place-items-center rounded-2xl bg-[#6c5b4e] text-white shadow-sm">
+                        <div
+                            class="grid size-10 place-items-center rounded-2xl bg-[#6c5b4e] text-white shadow-sm"
+                        >
                             <Cloud class="size-5" />
                         </div>
                         <div>
                             <div class="flex items-center gap-1.5">
-                                <h3 class="font-serif text-sm font-semibold tracking-wide text-[#1c1c18]">Lette Assistant</h3>
-                                <span class="size-2 rounded-full bg-emerald-500 ring-2 ring-emerald-100"></span>
+                                <h3
+                                    class="font-serif text-sm font-semibold tracking-wide text-[#1c1c18]"
+                                >
+                                    Lette Assistant
+                                </h3>
+                                <span
+                                    class="size-2 rounded-full bg-emerald-500 ring-2 ring-emerald-100"
+                                ></span>
                             </div>
-                            <p class="text-[11px] text-[#6f645d]">Asisten Belanja & Info Baju Bayi</p>
+                            <p class="text-[11px] text-[#6f645d]">
+                                Asisten Belanja & Info Baju Bayi
+                            </p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1">
@@ -313,7 +370,9 @@ watch(isOpen, (newVal) => {
                         v-for="msg in messages"
                         :key="msg.id"
                         class="flex flex-col"
-                        :class="msg.role === 'user' ? 'items-end' : 'items-start'"
+                        :class="
+                            msg.role === 'user' ? 'items-end' : 'items-start'
+                        "
                     >
                         <div
                             class="max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-xs"
@@ -329,7 +388,11 @@ watch(isOpen, (newVal) => {
                             ></div>
                             <div
                                 class="mt-1 text-[10px]"
-                                :class="msg.role === 'user' ? 'text-white/70 text-right' : 'text-[#6f645d]'"
+                                :class="
+                                    msg.role === 'user'
+                                        ? 'text-right text-white/70'
+                                        : 'text-[#6f645d]'
+                                "
                             >
                                 {{ formatTime(msg.timestamp) }}
                             </div>
@@ -338,18 +401,35 @@ watch(isOpen, (newVal) => {
 
                     <!-- Typing indicator -->
                     <div v-if="isLoading" class="flex items-start">
-                        <div class="flex items-center gap-1.5 rounded-2xl rounded-tl-xs border border-[#e5ded6] bg-[#fffdf8] px-4 py-3 shadow-xs">
-                            <span class="size-1.5 animate-bounce rounded-full bg-[#6c5b4e]" style="animation-delay: 0ms"></span>
-                            <span class="size-1.5 animate-bounce rounded-full bg-[#6c5b4e]" style="animation-delay: 150ms"></span>
-                            <span class="size-1.5 animate-bounce rounded-full bg-[#6c5b4e]" style="animation-delay: 300ms"></span>
+                        <div
+                            class="flex items-center gap-1.5 rounded-2xl rounded-tl-xs border border-[#e5ded6] bg-[#fffdf8] px-4 py-3 shadow-xs"
+                        >
+                            <span
+                                class="size-1.5 animate-bounce rounded-full bg-[#6c5b4e]"
+                                style="animation-delay: 0ms"
+                            ></span>
+                            <span
+                                class="size-1.5 animate-bounce rounded-full bg-[#6c5b4e]"
+                                style="animation-delay: 150ms"
+                            ></span>
+                            <span
+                                class="size-1.5 animate-bounce rounded-full bg-[#6c5b4e]"
+                                style="animation-delay: 300ms"
+                            ></span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Quick Prompt Chips -->
                 <div class="border-t border-[#e5ded6] bg-[#fffdf8] px-3 py-2">
-                    <p class="mb-1.5 text-[10px] font-medium tracking-wider text-[#6f645d] uppercase">Pertanyaan Cepat:</p>
-                    <div class="flex gap-1.5 overflow-x-auto pb-1 text-[11px] no-scrollbar">
+                    <p
+                        class="mb-1.5 text-[10px] font-medium tracking-wider text-[#6f645d] uppercase"
+                    >
+                        Pertanyaan Cepat:
+                    </p>
+                    <div
+                        class="no-scrollbar flex gap-1.5 overflow-x-auto pb-1 text-[11px]"
+                    >
                         <button
                             v-for="chip in quickChips"
                             :key="chip.label"
@@ -372,7 +452,7 @@ watch(isOpen, (newVal) => {
                         v-model="inputMessage"
                         type="text"
                         placeholder="Tanya seputar ukuran, bahan, pesanan..."
-                        class="flex-1 rounded-full border border-[#d1c4bc] bg-[#fcf9f3] px-3.5 py-2 text-xs text-[#1c1c18] placeholder-[#a29890] outline-none transition focus:border-[#6c5b4e] focus:ring-1 focus:ring-[#6c5b4e]"
+                        class="flex-1 rounded-full border border-[#d1c4bc] bg-[#fcf9f3] px-3.5 py-2 text-xs text-[#1c1c18] placeholder-[#a29890] transition outline-none focus:border-[#6c5b4e] focus:ring-1 focus:ring-[#6c5b4e]"
                         :disabled="isLoading"
                     />
                     <button
@@ -390,7 +470,11 @@ watch(isOpen, (newVal) => {
                         aria-label="Chat WhatsApp CS"
                         @click="openWhatsApp"
                     >
-                        <img src="/images/lette/whatsapp.png" alt="" class="size-4" />
+                        <img
+                            src="/images/lette/whatsapp.png"
+                            alt=""
+                            class="size-4"
+                        />
                     </button>
                 </form>
             </div>
@@ -399,17 +483,24 @@ watch(isOpen, (newVal) => {
         <!-- Floating Action Trigger Button -->
         <button
             type="button"
-            class="group relative flex size-13 items-center justify-center rounded-full bg-[#6c5b4e] text-white shadow-xl transition-all duration-300 hover:scale-105 hover:bg-[#58483c] focus:outline-none focus:ring-2 focus:ring-[#6c5b4e] focus:ring-offset-2"
+            class="group relative flex size-13 items-center justify-center rounded-full bg-[#6c5b4e] text-white shadow-xl transition-all duration-300 hover:scale-105 hover:bg-[#58483c] focus:ring-2 focus:ring-[#6c5b4e] focus:ring-offset-2 focus:outline-none"
             aria-label="Buka Chat Customer Support Lette Little"
             @click="toggleChat"
         >
-            <Cloud v-if="!isOpen" class="size-6 transition-transform group-hover:scale-110" />
+            <Cloud
+                v-if="!isOpen"
+                class="size-6 transition-transform group-hover:scale-110"
+            />
             <X v-else class="size-6" />
 
             <!-- Online Indicator Badge -->
             <span class="absolute top-1 right-1 flex size-3">
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex size-3 rounded-full border-2 border-white bg-emerald-500"></span>
+                <span
+                    class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                ></span>
+                <span
+                    class="relative inline-flex size-3 rounded-full border-2 border-white bg-emerald-500"
+                ></span>
             </span>
         </button>
     </div>
