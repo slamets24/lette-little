@@ -4,6 +4,7 @@ config = laravel_config(
     schema = 1,
     node_package_manager = "npm",
     node_version = "22",
+    node_build_command = "npm run build:client",
     php_framework = "laravel",
     composer_enable = True,
     composer_build_script = "post-update-cmd",
