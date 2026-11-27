@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Category;
+use App\Models\Collection;
 use App\Models\Product;
 use App\Services\Admin\ProductCatalogManager;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +45,7 @@ class ProductController extends Controller
     {
         return Inertia::render('admin/products/Form', [
             'categories' => $this->categoryOptions(),
+            'collections' => Collection::query()->orderBy('sort_order')->get(['id', 'name']),
             'product' => null,
         ]);
     }
@@ -66,12 +68,14 @@ class ProductController extends Controller
     public function edit(Product $product): Response
     {
         $product->load([
+            'collections:id,name',
             'images:id,product_id,path,alt_text,sort_order,is_primary',
             'variants' => fn ($query) => $query->orderBy('size')->orderBy('color'),
         ]);
 
         return Inertia::render('admin/products/Form', [
             'categories' => $this->categoryOptions(),
+            'collections' => Collection::query()->orderBy('sort_order')->get(['id', 'name']),
             'product' => $this->presentProductDetail($product),
         ]);
     }
@@ -142,6 +146,8 @@ class ProductController extends Controller
             'materials' => $product->materials,
             'care_instructions' => $product->care_instructions,
             'base_price' => $product->base_price,
+            'discount_percent' => $product->discount_percent,
+            'collection_ids' => $product->collections->modelKeys(),
             'is_active' => $product->is_active,
             'is_featured' => $product->is_featured,
             'images' => $product->images->map(fn ($image) => [

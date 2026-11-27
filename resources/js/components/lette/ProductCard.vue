@@ -6,6 +6,7 @@ export type ProductCardProduct = {
     name: string;
     category?: string | { name: string; slug?: string };
     price: string | number;
+    original_price?: number;
     image: string;
     swatches?: string[];
     available_sizes?: string[];
@@ -65,7 +66,24 @@ const sizeLabel = computed(
                 categoryLabel
             }}</span>
             <h3>{{ product.name }}</h3>
-            <p>{{ priceLabel }}</p>
+            <p>
+                <span
+                    v-if="
+                        typeof product.price === 'number' &&
+                        product.original_price &&
+                        product.original_price > product.price
+                    "
+                    class="mr-2 text-muted-foreground line-through"
+                    >{{
+                        new Intl.NumberFormat('id-ID', {
+                            style: 'currency',
+                            currency: 'IDR',
+                            maximumFractionDigits: 0,
+                        }).format(product.original_price)
+                    }}</span
+                >
+                {{ priceLabel }}
+            </p>
             <small v-if="sizeLabel">{{ sizeLabel }}</small>
             <div
                 v-if="product.swatches?.length"

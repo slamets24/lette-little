@@ -3,10 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Collection as ProductCollection;
+use App\Models\EventPromo;
 use App\Models\Product;
+use App\Models\StoreContentSetting;
+use App\Services\Admin\StoreContentManager;
+use App\Services\ProductReviewService;
+use App\Services\Promotions\PromotionCalculator;
 use App\Services\Seo\PageMeta;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,11 +27,14 @@ class ShopController extends Controller
     /**
      * Display the storefront home page.
      */
-    public function home(): Response
+    public function home(ProductReviewService $reviews): Response
     {
+        $event = EventPromo::activeEvent();
         $featuredProducts = Product::query()
             ->active()
-            ->where('is_featured', true)
+            ->when(StoreContentSetting::value('featured_product_ids') !== null,
+                fn ($query) => $query->whereIn('id', StoreContentSetting::value('featured_product_ids', [])),
+                fn ($query) => $query->where('is_featured', true))
             ->whereHas('category', fn ($query) => $query->active())
             ->with([
                 'category:id,name,slug',
@@ -36,8 +46,10 @@ class ShopController extends Controller
             ->get();
 
         return Inertia::render('Welcome', [
+            'approvedReviews' => $reviews->latestApproved(),
+            'storeContent' => app(StoreContentManager::class)->storefront(),
             'featuredProducts' => $featuredProducts->map(
-                fn (Product $product) => $this->presentProduct($product),
+                fn (Product $product) => $this->presentProduct($product, $event),
             ),
             'meta' => PageMeta::make(
                 jsonLd: $this->homeJsonLd(),
@@ -67,12 +79,14 @@ class ShopController extends Controller
     /**
      * Display a single customer product detail page.
      */
-    public function show(Product $product): Response
+    public function show(Request $request, Product $product, ProductReviewService $reviews): Response
     {
+        $event = EventPromo::activeEvent();
+        $prices = app(PromotionCalculator::class);
         abort_unless($product->is_active, 404);
 
         $product->load([
-            'category:id,name,slug,is_active',
+            'category:id,name,slug,is_active,size_chart_path',
             'images:id,product_id,path,alt_text,sort_order,is_primary',
             'variants' => fn ($query) => $query->active()->orderBy('size')->orderBy('color'),
         ]);
@@ -94,6 +108,7 @@ class ShopController extends Controller
             ->get();
 
         return Inertia::render('Product', [
+            'reviews' => $reviews->forProduct($product, $request->user()),
             'product' => [
                 'id' => $product->id,
                 'name' => $product->name,
@@ -104,6 +119,7 @@ class ShopController extends Controller
                 'category' => [
                     'name' => $product->category->name,
                     'slug' => $product->category->slug,
+                    'size_chart_url' => $product->category->size_chart_path ? Storage::disk('public')->url($product->category->size_chart_path) : null,
                 ],
                 'images' => $product->images->map(fn ($image) => [
                     'id' => $image->id,
@@ -117,12 +133,13 @@ class ShopController extends Controller
                     'size' => $variant->size,
                     'color' => $variant->color,
                     'color_hex' => $variant->color_hex,
-                    'price' => $variant->price,
+                    'price' => $prices->unitPrice($product, $variant->price, $event),
+                    'original_price' => $variant->price,
                     'stock' => $variant->stock,
                     'is_available' => $variant->stock > 0,
                 ])->values(),
             ],
-            'relatedProducts' => $relatedProducts->map(fn (Product $product) => $this->presentProduct($product)),
+            'relatedProducts' => $relatedProducts->map(fn (Product $product) => $this->presentProduct($product, $event)),
             'meta' => PageMeta::make(
                 title: $product->name,
                 description: $product->description,
@@ -140,6 +157,7 @@ class ShopController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
             'category' => ['nullable', 'string', 'max:120'],
+            'collection' => ['nullable', 'string', 'max:255'],
             'size' => ['nullable', 'string', 'max:24'],
             'in_stock' => ['nullable', 'boolean'],
             'min_price' => ['nullable', 'integer', 'min:0'],
@@ -149,6 +167,7 @@ class ShopController extends Controller
         $filters = [
             'q' => $filters['q'] ?? '',
             'category' => $filters['category'] ?? '',
+            'collection' => $filters['collection'] ?? '',
             'size' => $filters['size'] ?? '',
             'in_stock' => $request->boolean('in_stock'),
             'min_price' => $filters['min_price'] ?? null,
@@ -159,7 +178,9 @@ class ShopController extends Controller
             $filters['category'] = $categoryPage->slug;
         }
 
-        $products = Product::query()
+        $event = EventPromo::activeEvent();
+        $collection = $filters['collection'] ? ProductCollection::query()->where('slug', $filters['collection'])->where('is_active', true)->firstOrFail() : null;
+        $products = ($collection ? $collection->products() : Product::query())
             ->active()
             ->whereHas('category', fn ($query) => $query->active())
             ->with([
@@ -183,15 +204,19 @@ class ShopController extends Controller
             ->when($filters['in_stock'], function ($query) {
                 $query->whereHas('variants', fn ($query) => $query->active()->where('stock', '>', 0));
             })
-            ->when($filters['min_price'] !== null, function ($query) use ($filters) {
-                $query->whereHas('variants', fn ($query) => $query->active()->where('price', '>=', $filters['min_price']));
-            })
-            ->when($filters['max_price'] !== null, function ($query) use ($filters) {
-                $query->whereHas('variants', fn ($query) => $query->active()->where('price', '<=', $filters['max_price']));
-            })
             ->orderByDesc('is_featured')
             ->orderBy('name')
             ->get();
+
+        if ($filters['min_price'] !== null || $filters['max_price'] !== null) {
+            $calculator = app(PromotionCalculator::class);
+            $products = $products->filter(function (Product $product) use ($filters, $calculator, $event): bool {
+                $prices = $product->variants->map(fn ($variant) => $calculator->unitPrice($product, $variant->price, $event));
+
+                return ($filters['min_price'] === null || $prices->contains(fn (int $price) => $price >= $filters['min_price']))
+                    && ($filters['max_price'] === null || $prices->contains(fn (int $price) => $price <= $filters['max_price']));
+            })->values();
+        }
 
         $categories = Category::query()
             ->active()
@@ -216,7 +241,8 @@ class ShopController extends Controller
 
         return Inertia::render('Shop', [
             'categories' => $categories,
-            'products' => $products->map(fn (Product $product) => $this->presentProduct($product)),
+            'products' => $products->map(fn (Product $product) => $this->presentProduct($product, $event)),
+            'collections' => ProductCollection::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug', 'subtitle', 'description', 'banner_image']),
             'sizes' => $sizes,
             'filters' => $filters,
             'meta' => $this->catalogMeta($request, $products, $categoryPage),
@@ -361,7 +387,9 @@ class ShopController extends Controller
     private function productJsonLd(Product $product): array
     {
         $variants = $product->variants;
-        $prices = $variants->pluck('price');
+        $event = EventPromo::activeEvent();
+        $calculator = app(PromotionCalculator::class);
+        $prices = $variants->map(fn ($variant) => $calculator->unitPrice($product, $variant->price, $event));
         $lowPrice = $prices->min() ?? $product->base_price;
         $highPrice = $prices->max() ?? $product->base_price;
         $inStock = $variants->sum('stock') > 0;
@@ -422,11 +450,12 @@ class ShopController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function presentProduct(Product $product): array
+    private function presentProduct(Product $product, ?EventPromo $event): array
     {
         $variants = $product->variants;
         $stock = $variants->sum('stock');
-        $price = $variants->min('price') ?? $product->base_price;
+        $originalPrice = $variants->min('price') ?? $product->base_price;
+        $price = app(PromotionCalculator::class)->unitPrice($product, $originalPrice, $event);
 
         return [
             'id' => $product->id,
@@ -437,6 +466,7 @@ class ShopController extends Controller
                 'slug' => $product->category->slug,
             ],
             'price' => $price,
+            'original_price' => $originalPrice,
             'href' => route('shop.show', $product),
             'image' => $product->primaryImage?->path ?? '/images/lette/stitch-product-dress.jpg',
             'swatches' => $variants->pluck('color_hex')->filter()->unique()->values(),

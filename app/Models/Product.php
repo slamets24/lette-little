@@ -6,17 +6,24 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /**
      * @var list<string>
      */
-    protected $fillable = ['category_id', 'name', 'slug', 'description', 'materials', 'care_instructions', 'base_price', 'is_active', 'is_featured'];
+    protected $fillable = ['category_id', 'name', 'slug', 'description', 'materials', 'care_instructions', 'base_price', 'discount_percent', 'is_active', 'is_featured'];
+
+    public function collections(): BelongsToMany
+    {
+        return $this->belongsToMany(Collection::class)->withPivot('sort_order');
+    }
 
     /**
      * Use product slugs in storefront URLs.
@@ -76,6 +83,7 @@ class Product extends Model
     {
         return [
             'base_price' => 'integer',
+            'discount_percent' => 'decimal:2',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
         ];

@@ -39,13 +39,16 @@ class UpdateProductRequest extends FormRequest
         $product = $this->route('product');
 
         return [
-            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
+            'collection_ids' => ['sometimes', 'array', 'max:100'],
+            'collection_ids.*' => ['integer', 'distinct', Rule::exists('collections', 'id')->whereNull('deleted_at')],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique('products', 'slug')->ignore($product instanceof Product ? $product->id : null)],
             'description' => ['nullable', 'string', 'max:5000'],
             'materials' => ['nullable', 'string', 'max:5000'],
             'care_instructions' => ['nullable', 'string', 'max:5000'],
             'base_price' => ['required', 'integer', 'min:0', 'max:999999999'],
+            'discount_percent' => ['sometimes', 'numeric', 'between:0,100'],
             'is_active' => ['required', 'boolean'],
             'is_featured' => ['required', 'boolean'],
             'variants' => ['required', 'array', 'min:1', 'max:50'],

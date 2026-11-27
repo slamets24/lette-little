@@ -20,7 +20,8 @@ class ProductCatalogManager
     {
         return DB::transaction(function () use ($data): Product {
             $variants = $data['variants'];
-            $product = Product::query()->create(Arr::except($data, ['variants']));
+            $product = Product::query()->create(Arr::except($data, ['variants', 'collection_ids']));
+            $product->collections()->sync($data['collection_ids'] ?? []);
 
             foreach ($variants as $variantData) {
                 $variant = $product->variants()->create(Arr::except($variantData, ['id']));
@@ -43,7 +44,10 @@ class ProductCatalogManager
             $variants = $data['variants'];
             $submittedVariantIds = [];
 
-            $product->update(Arr::except($data, ['variants']));
+            $product->update(Arr::except($data, ['variants', 'collection_ids']));
+            if (array_key_exists('collection_ids', $data)) {
+                $product->collections()->sync($data['collection_ids']);
+            }
 
             foreach ($variants as $variantData) {
                 $variantId = $variantData['id'] ?? null;

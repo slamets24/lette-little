@@ -24,6 +24,8 @@ export type AdminProductDetail = {
     materials: string | null;
     care_instructions: string | null;
     base_price: number;
+    discount_percent: number | string;
+    collection_ids: number[];
     is_active: boolean;
     is_featured: boolean;
     images: AdminProductImage[];
@@ -67,6 +69,8 @@ export type ProductFormData = {
     materials: string;
     care_instructions: string;
     base_price: number | string;
+    discount_percent: number | string;
+    collection_ids: number[];
     is_active: boolean;
     is_featured: boolean;
     images: File[];

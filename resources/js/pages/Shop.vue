@@ -20,6 +20,7 @@ type CategoryOption = {
 type ShopFilters = {
     q: string;
     category: string;
+    collection: string;
     size: string;
     in_stock: boolean;
     min_price: number | null;
@@ -28,6 +29,11 @@ type ShopFilters = {
 
 const props = defineProps<{
     categories?: CategoryOption[];
+    collections?: (CategoryOption & {
+        subtitle?: string | null;
+        description?: string | null;
+        banner_image?: string | null;
+    })[];
     products?: ProductCardProduct[];
     sizes?: string[];
     filters?: ShopFilters;
@@ -36,6 +42,7 @@ const props = defineProps<{
 const defaultFilters: ShopFilters = {
     q: '',
     category: '',
+    collection: '',
     size: '',
     in_stock: false,
     min_price: null,
@@ -43,6 +50,16 @@ const defaultFilters: ShopFilters = {
 };
 
 const form = reactive<ShopFilters>({ ...defaultFilters, ...props.filters });
+const selectedCollection = computed(() =>
+    props.collections?.find(
+        (collection) => collection.slug === form.collection,
+    ),
+);
+function collectionImage(path: string) {
+    return path.startsWith('/') || path.startsWith('http')
+        ? path
+        : '/storage/' + path;
+}
 const fallbackCategoryOptions = fallbackCategories.map((category, index) => ({
     id: index + 1,
     name: category.name,
@@ -67,6 +84,7 @@ const hasActiveFilters = computed(
     () =>
         Boolean(form.q) ||
         Boolean(form.category) ||
+        Boolean(form.collection) ||
         Boolean(form.size) ||
         form.in_stock ||
         Boolean(form.min_price) ||
@@ -108,6 +126,7 @@ function setSize(size: string) {
 function resetFilters() {
     form.q = '';
     form.category = '';
+    form.collection = '';
     form.size = '';
     form.in_stock = false;
     form.min_price = null;
@@ -121,12 +140,23 @@ function resetFilters() {
         <Head title="Shop" />
 
         <section class="shop-hero">
-            <p>SHOP</p>
-            <h1>Soft essentials for every little beginning.</h1>
-            <span
-                >Browse calm, breathable pieces designed for newborn gifting,
-                daily dressing, and slow family mornings.</span
-            >
+            <p>{{ selectedCollection?.subtitle || 'SHOP' }}</p>
+            <h1>
+                {{
+                    selectedCollection?.name ||
+                    'Soft essentials for every little beginning.'
+                }}
+            </h1>
+            <span>{{
+                selectedCollection?.description ||
+                'Browse calm, breathable pieces designed for newborn gifting, daily dressing, and slow family mornings.'
+            }}</span>
+            <img
+                v-if="selectedCollection?.banner_image"
+                :src="collectionImage(selectedCollection.banner_image)"
+                :alt="selectedCollection.name"
+                class="mt-6 aspect-[3/1] w-full object-cover"
+            />
         </section>
 
         <form class="shop-toolbar" @submit.prevent="applyFilters">
@@ -196,6 +226,35 @@ function resetFilters() {
                 @click="setCategory(category.slug)"
             >
                 {{ category.name }}
+            </button>
+        </section>
+
+        <section
+            v-if="collections?.length"
+            class="category-tabs"
+            aria-label="Koleksi produk"
+        >
+            <button
+                type="button"
+                :class="{ active: !form.collection }"
+                @click="
+                    form.collection = '';
+                    applyFilters();
+                "
+            >
+                Semua koleksi
+            </button>
+            <button
+                v-for="collection in collections"
+                :key="collection.id"
+                type="button"
+                :class="{ active: form.collection === collection.slug }"
+                @click="
+                    form.collection = collection.slug;
+                    applyFilters();
+                "
+            >
+                {{ collection.name }}
             </button>
         </section>
 
