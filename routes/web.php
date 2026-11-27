@@ -56,6 +56,13 @@ foreach ($storefrontPages as [$uri, $component, $name, $title, $description]) {
 }
 
 Route::middleware(['auth', 'verified', 'admin'])->group(function () {
+    require __DIR__.'/admin-catalog.php';
+    require __DIR__.'/admin-operations.php';
+    require __DIR__.'/admin-shipping.php';
+    Route::prefix('admin')->name('admin.')->group(function (): void {
+        require __DIR__.'/admin-settings.php';
+    });
+
     Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::resource('admin/orders', AdminOrderController::class)
         ->names('admin.orders')
@@ -70,3 +77,5 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+require __DIR__.'/reviews.php';
+require __DIR__.'/shipping.php';

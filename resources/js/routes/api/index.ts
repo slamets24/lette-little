@@ -1,6 +1,6 @@
-import webhooks from './webhooks'
+import webhooks from './webhooks';
 const api = {
     webhooks: Object.assign(webhooks, webhooks),
-}
+};
 
-export default api
+export default api;

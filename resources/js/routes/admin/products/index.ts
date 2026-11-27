@@ -1,435 +1,569 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
+import {
+    queryParams,
+    type RouteQueryOptions,
+    type RouteDefinition,
+    type RouteFormDefinition,
+    applyUrlDefaults,
+} from './../../../wayfinder';
 /**
-* @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:20
+ * @see \App\Http\Controllers\Admin\ProductController::index
+ * @see app/Http/Controllers/Admin/ProductController.php:21
  * @route '/admin/products'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-})
+});
 
 index.definition = {
-    methods: ["get","head"],
+    methods: ['get', 'head'],
     url: '/admin/products',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<['get', 'head']>;
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:20
+ * @see \App\Http\Controllers\Admin\ProductController::index
+ * @see app/Http/Controllers/Admin/ProductController.php:21
  * @route '/admin/products'
  */
 index.url = (options?: RouteQueryOptions) => {
-    return index.definition.url + queryParams(options)
-}
+    return index.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:20
+ * @see \App\Http\Controllers\Admin\ProductController::index
+ * @see app/Http/Controllers/Admin/ProductController.php:21
  * @route '/admin/products'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-})
+});
 /**
-* @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:20
+ * @see \App\Http\Controllers\Admin\ProductController::index
+ * @see app/Http/Controllers/Admin/ProductController.php:21
  * @route '/admin/products'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
     method: 'head',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:20
- * @route '/admin/products'
- */
-    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: index.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:20
- * @route '/admin/products'
- */
-        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:20
- * @route '/admin/products'
- */
-        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    index.form = indexForm
 /**
-* @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:43
+ * @see \App\Http\Controllers\Admin\ProductController::index
+ * @see app/Http/Controllers/Admin/ProductController.php:21
+ * @route '/admin/products'
+ */
+const indexForm = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::index
+ * @see app/Http/Controllers/Admin/ProductController.php:21
+ * @route '/admin/products'
+ */
+indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+});
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::index
+ * @see app/Http/Controllers/Admin/ProductController.php:21
+ * @route '/admin/products'
+ */
+indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+index.form = indexForm;
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::create
+ * @see app/Http/Controllers/Admin/ProductController.php:44
  * @route '/admin/products/create'
  */
-export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const create = (
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
     url: create.url(options),
     method: 'get',
-})
+});
 
 create.definition = {
-    methods: ["get","head"],
+    methods: ['get', 'head'],
     url: '/admin/products/create',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<['get', 'head']>;
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:43
+ * @see \App\Http\Controllers\Admin\ProductController::create
+ * @see app/Http/Controllers/Admin/ProductController.php:44
  * @route '/admin/products/create'
  */
 create.url = (options?: RouteQueryOptions) => {
-    return create.definition.url + queryParams(options)
-}
+    return create.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:43
+ * @see \App\Http\Controllers\Admin\ProductController::create
+ * @see app/Http/Controllers/Admin/ProductController.php:44
  * @route '/admin/products/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: create.url(options),
     method: 'get',
-})
+});
 /**
-* @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:43
+ * @see \App\Http\Controllers\Admin\ProductController::create
+ * @see app/Http/Controllers/Admin/ProductController.php:44
  * @route '/admin/products/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: create.url(options),
     method: 'head',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:43
- * @route '/admin/products/create'
- */
-    const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: create.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:43
- * @route '/admin/products/create'
- */
-        createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: create.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:43
- * @route '/admin/products/create'
- */
-        createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: create.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    create.form = createForm
 /**
-* @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:54
+ * @see \App\Http\Controllers\Admin\ProductController::create
+ * @see app/Http/Controllers/Admin/ProductController.php:44
+ * @route '/admin/products/create'
+ */
+const createForm = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: create.url(options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::create
+ * @see app/Http/Controllers/Admin/ProductController.php:44
+ * @route '/admin/products/create'
+ */
+createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: create.url(options),
+    method: 'get',
+});
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::create
+ * @see app/Http/Controllers/Admin/ProductController.php:44
+ * @route '/admin/products/create'
+ */
+createForm.head = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: create.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+create.form = createForm;
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::store
+ * @see app/Http/Controllers/Admin/ProductController.php:56
  * @route '/admin/products'
  */
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const store = (
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
-})
+});
 
 store.definition = {
-    methods: ["post"],
+    methods: ['post'],
     url: '/admin/products',
-} satisfies RouteDefinition<["post"]>
+} satisfies RouteDefinition<['post']>;
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:54
+ * @see \App\Http\Controllers\Admin\ProductController::store
+ * @see app/Http/Controllers/Admin/ProductController.php:56
  * @route '/admin/products'
  */
 store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
+    return store.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:54
+ * @see \App\Http\Controllers\Admin\ProductController::store
+ * @see app/Http/Controllers/Admin/ProductController.php:56
  * @route '/admin/products'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:54
- * @route '/admin/products'
- */
-    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: store.url(options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:54
- * @route '/admin/products'
- */
-        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: store.url(options),
-            method: 'post',
-        })
-    
-    store.form = storeForm
 /**
-* @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:66
+ * @see \App\Http\Controllers\Admin\ProductController::store
+ * @see app/Http/Controllers/Admin/ProductController.php:56
+ * @route '/admin/products'
+ */
+const storeForm = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::store
+ * @see app/Http/Controllers/Admin/ProductController.php:56
+ * @route '/admin/products'
+ */
+storeForm.post = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+});
+
+store.form = storeForm;
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::edit
+ * @see app/Http/Controllers/Admin/ProductController.php:68
  * @route '/admin/products/{product}/edit'
  */
-export const edit = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const edit = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
-})
+});
 
 edit.definition = {
-    methods: ["get","head"],
+    methods: ['get', 'head'],
     url: '/admin/products/{product}/edit',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<['get', 'head']>;
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:66
+ * @see \App\Http\Controllers\Admin\ProductController::edit
+ * @see app/Http/Controllers/Admin/ProductController.php:68
  * @route '/admin/products/{product}/edit'
  */
-edit.url = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions) => {
+edit.url = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { product: args }
+        args = { product: args };
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'slug' in args) {
-            args = { product: args.slug }
-        }
-    
+    if (typeof args === 'object' && !Array.isArray(args) && 'slug' in args) {
+        args = { product: args.slug };
+    }
+
     if (Array.isArray(args)) {
         args = {
-                    product: args[0],
-                }
+            product: args[0],
+        };
     }
 
-    args = applyUrlDefaults(args)
+    args = applyUrlDefaults(args);
 
     const parsedArgs = {
-                        product: typeof args.product === 'object'
-                ? args.product.slug
-                : args.product,
-                }
+        product:
+            typeof args.product === 'object' ? args.product.slug : args.product,
+    };
 
-    return edit.definition.url
+    return (
+        edit.definition.url
             .replace('{product}', parsedArgs.product.toString())
             .replace(/\/+$/, '') + queryParams(options)
-}
+    );
+};
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:66
+ * @see \App\Http\Controllers\Admin\ProductController::edit
+ * @see app/Http/Controllers/Admin/ProductController.php:68
  * @route '/admin/products/{product}/edit'
  */
-edit.get = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+edit.get = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
-})
+});
 /**
-* @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:66
+ * @see \App\Http\Controllers\Admin\ProductController::edit
+ * @see app/Http/Controllers/Admin/ProductController.php:68
  * @route '/admin/products/{product}/edit'
  */
-edit.head = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+edit.head = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'head'> => ({
     url: edit.url(args, options),
     method: 'head',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:66
- * @route '/admin/products/{product}/edit'
- */
-    const editForm = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: edit.url(args, options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:66
- * @route '/admin/products/{product}/edit'
- */
-        editForm.get = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: edit.url(args, options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:66
- * @route '/admin/products/{product}/edit'
- */
-        editForm.head = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: edit.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    edit.form = editForm
 /**
-* @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:82
+ * @see \App\Http\Controllers\Admin\ProductController::edit
+ * @see app/Http/Controllers/Admin/ProductController.php:68
+ * @route '/admin/products/{product}/edit'
+ */
+const editForm = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: edit.url(args, options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::edit
+ * @see app/Http/Controllers/Admin/ProductController.php:68
+ * @route '/admin/products/{product}/edit'
+ */
+editForm.get = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: edit.url(args, options),
+    method: 'get',
+});
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::edit
+ * @see app/Http/Controllers/Admin/ProductController.php:68
+ * @route '/admin/products/{product}/edit'
+ */
+editForm.head = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: edit.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+edit.form = editForm;
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::update
+ * @see app/Http/Controllers/Admin/ProductController.php:86
  * @route '/admin/products/{product}'
  */
-export const update = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
-})
+});
 
 update.definition = {
-    methods: ["put","patch"],
+    methods: ['put', 'patch'],
     url: '/admin/products/{product}',
-} satisfies RouteDefinition<["put","patch"]>
+} satisfies RouteDefinition<['put', 'patch']>;
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:82
+ * @see \App\Http\Controllers\Admin\ProductController::update
+ * @see app/Http/Controllers/Admin/ProductController.php:86
  * @route '/admin/products/{product}'
  */
-update.url = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions) => {
+update.url = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { product: args }
+        args = { product: args };
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'slug' in args) {
-            args = { product: args.slug }
-        }
-    
+    if (typeof args === 'object' && !Array.isArray(args) && 'slug' in args) {
+        args = { product: args.slug };
+    }
+
     if (Array.isArray(args)) {
         args = {
-                    product: args[0],
-                }
+            product: args[0],
+        };
     }
 
-    args = applyUrlDefaults(args)
+    args = applyUrlDefaults(args);
 
     const parsedArgs = {
-                        product: typeof args.product === 'object'
-                ? args.product.slug
-                : args.product,
-                }
+        product:
+            typeof args.product === 'object' ? args.product.slug : args.product,
+    };
 
-    return update.definition.url
+    return (
+        update.definition.url
             .replace('{product}', parsedArgs.product.toString())
             .replace(/\/+$/, '') + queryParams(options)
-}
+    );
+};
 
 /**
-* @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:82
+ * @see \App\Http\Controllers\Admin\ProductController::update
+ * @see app/Http/Controllers/Admin/ProductController.php:86
  * @route '/admin/products/{product}'
  */
-update.put = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
-})
+});
 /**
-* @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:82
+ * @see \App\Http\Controllers\Admin\ProductController::update
+ * @see app/Http/Controllers/Admin/ProductController.php:86
  * @route '/admin/products/{product}'
  */
-update.patch = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:82
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::update
+ * @see app/Http/Controllers/Admin/ProductController.php:86
  * @route '/admin/products/{product}'
  */
-    const updateForm = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: update.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'PUT',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
+const updateForm = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: update.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'PUT',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'post',
+});
 
-            /**
-* @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:82
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::update
+ * @see app/Http/Controllers/Admin/ProductController.php:86
  * @route '/admin/products/{product}'
  */
-        updateForm.put = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: update.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PUT',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-            /**
-* @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:82
+updateForm.put = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: update.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'PUT',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'post',
+});
+/**
+ * @see \App\Http\Controllers\Admin\ProductController::update
+ * @see app/Http/Controllers/Admin/ProductController.php:86
  * @route '/admin/products/{product}'
  */
-        updateForm.patch = (args: { product: string | number | { slug: string | number } } | [product: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: update.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PATCH',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    update.form = updateForm
+updateForm.patch = (
+    args:
+        | { product: string | number | { slug: string | number } }
+        | [product: string | number | { slug: string | number }]
+        | string
+        | number
+        | { slug: string | number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: update.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'PATCH',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'post',
+});
+
+update.form = updateForm;
 const products = {
     index: Object.assign(index, index),
-create: Object.assign(create, create),
-store: Object.assign(store, store),
-edit: Object.assign(edit, edit),
-update: Object.assign(update, update),
-}
+    create: Object.assign(create, create),
+    store: Object.assign(store, store),
+    edit: Object.assign(edit, edit),
+    update: Object.assign(update, update),
+};
 
-export default products
+export default products;
