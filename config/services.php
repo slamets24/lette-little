@@ -47,6 +47,21 @@ return [
         'account_number' => env('BANK_TRANSFER_ACCOUNT_NUMBER'),
     ],
 
+    'biteship' => [
+        'api_key' => env('BITESHIP_API_KEY'),
+        'base_url' => env('BITESHIP_BASE_URL', 'https://api.biteship.com'),
+        'enabled' => env('BITESHIP_ENABLED', false),
+        'couriers' => env('BITESHIP_COURIERS', 'jne,sicepat,jnt'),
+        'fallback_shipping_cost' => (int) env('FLAT_SHIPPING_COST', 0),
+        'origin_postal_code' => env('BITESHIP_ORIGIN_POSTAL_CODE'),
+        'origin_contact_name' => env('BITESHIP_ORIGIN_CONTACT_NAME', env('APP_NAME', 'Lette Little')),
+        'origin_contact_phone' => env('BITESHIP_ORIGIN_CONTACT_PHONE'),
+        'origin_address' => env('BITESHIP_ORIGIN_ADDRESS'),
+        'item_weight_grams' => (int) env('BITESHIP_ITEM_WEIGHT_GRAMS', 250),
+        'webhook_secret' => env('BITESHIP_WEBHOOK_SECRET'),
+        'webhook_header' => env('BITESHIP_WEBHOOK_HEADER', 'X-Biteship-Token'),
+    ],
+
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
         'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
