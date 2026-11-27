@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\StoreContentSetting;
 use App\Services\Cart\CartManager;
 use App\Services\Seo\PageMeta;
 use Illuminate\Http\Request;
@@ -40,6 +41,10 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'storeSocial' => fn () => [
+                'links' => StoreContentSetting::value('social_links', [['name' => 'Instagram', 'url' => 'https://instagram.com/lettelittle.id']]),
+                'whatsappNumber' => StoreContentSetting::value('whatsapp_number', config('services.whatsapp.number')),
+            ],
             'meta' => $this->defaultMeta($request),
             'auth' => [
                 'user' => $request->user(),

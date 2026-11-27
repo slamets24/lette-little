@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\StoreContentSetting;
 use App\Services\GeminiChatService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class AiChatController extends Controller
 
         $result = $this->chatService->reply($history, $message);
 
-        $waNumber = config('services.whatsapp.number', '6283822458988');
+        $waNumber = StoreContentSetting::value('whatsapp_number', config('services.whatsapp.number'));
         $waNumberSanitized = preg_replace('/\D+/', '', (string) $waNumber);
         if (str_starts_with($waNumberSanitized, '0')) {
             $waNumberSanitized = '62'.substr($waNumberSanitized, 1);

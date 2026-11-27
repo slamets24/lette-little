@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import {
     Check,
     Leaf,
@@ -12,8 +12,10 @@ import { computed, ref } from 'vue';
 import ProductCard from '@/components/lette/ProductCard.vue';
 import type { ProductCardProduct } from '@/components/lette/ProductCard.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
+import { Button } from '@/components/ui/button';
 import { useCart } from '@/composables/useCart';
 import { careGuide, cart, shop, sizeGuide } from '@/routes';
+import { store as reviewStore } from '@/routes/reviews';
 import { category as shopCategory } from '@/routes/shop';
 
 type ProductImage = {
@@ -30,6 +32,7 @@ type ProductVariant = {
     color: string;
     color_hex: string | null;
     price: number;
+    original_price?: number;
     stock: number;
     is_available: boolean;
 };
@@ -44,6 +47,7 @@ type ProductDetail = {
     category: {
         name: string;
         slug: string;
+        size_chart_url?: string | null;
     };
     images: ProductImage[];
     variants: ProductVariant[];
@@ -52,7 +56,35 @@ type ProductDetail = {
 const props = defineProps<{
     product: ProductDetail;
     relatedProducts: ProductCardProduct[];
+    reviews: {
+        total: number;
+        average: number | null;
+        data: {
+            id: number;
+            customer_name: string;
+            rating: number;
+            comment: string;
+            created_at: string;
+        }[];
+        eligibleItems: { id: number; order_number: string; variant: string }[];
+    };
 }>();
+
+const reviewForm = useForm({
+    order_item_id: props.reviews.eligibleItems[0]?.id ?? '',
+    rating: 5,
+    comment: '',
+});
+function submitReview(): void {
+    if (!reviewForm.order_item_id) {
+        return;
+    }
+
+    reviewForm.post(reviewStore.url(reviewForm.order_item_id), {
+        preserveScroll: true,
+        onSuccess: () => reviewForm.reset('comment'),
+    });
+}
 
 const fallbackImage = '/images/lette/stitch-product-dress.jpg';
 const currentImage = ref(props.product.images[0]?.path ?? fallbackImage);
@@ -175,6 +207,17 @@ function money(value: number) {
                 <article class="product-copy">
                     <p class="eyebrow">{{ product.category.name }}</p>
                     <h1>{{ product.name }}</h1>
+                    <p
+                        v-if="
+                            selectedVariant?.original_price &&
+                            selectedVariant.original_price >
+                                selectedVariant.price
+                        "
+                        class="text-sm text-muted-foreground"
+                    >
+                        <span class="sr-only">Harga sebelum diskon</span
+                        ><del>{{ money(selectedVariant.original_price) }}</del>
+                    </p>
                     <strong>{{
                         selectedVariant
                             ? money(selectedVariant.price)
@@ -289,8 +332,135 @@ function money(value: number) {
                     Choose by baby's current height and weight. If between
                     sizes, pick the larger size for longer wear.
                 </p>
-                <Link :href="sizeGuide.url()">View size chart</Link>
+                <a
+                    v-if="product.category.size_chart_url"
+                    :href="product.category.size_chart_url"
+                    target="_blank"
+                    rel="noopener"
+                    >Lihat panduan ukuran kategori</a
+                >
+                <Link v-else :href="sizeGuide.url()">View size chart</Link>
             </article>
+        </section>
+
+        <section
+            class="related-section space-y-6"
+            aria-labelledby="customer-reviews"
+        >
+            <div class="space-y-2">
+                <h2 id="customer-reviews" class="text-2xl">Ulasan pembeli</h2>
+                <p class="text-sm">
+                    {{
+                        reviews.total
+                            ? reviews.average +
+                              ' dari 5 · ' +
+                              reviews.total +
+                              ' ulasan'
+                            : 'Belum ada ulasan pembeli.'
+                    }}
+                </p>
+            </div>
+            <div
+                v-if="reviews.data.length"
+                class="divide-y border-y border-[var(--lette-line)]"
+            >
+                <article
+                    v-for="review in reviews.data"
+                    :key="review.id"
+                    class="space-y-2 py-5"
+                >
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h3 class="font-semibold">
+                            {{ review.customer_name }}
+                        </h3>
+                        <span class="text-sm"
+                            >{{ review.rating }} dari 5 bintang</span
+                        >
+                    </div>
+                    <p
+                        class="text-sm leading-relaxed break-words whitespace-pre-wrap"
+                    >
+                        {{ review.comment }}
+                    </p>
+                    <time class="text-xs">{{ review.created_at }}</time>
+                </article>
+            </div>
+            <form
+                v-if="reviews.eligibleItems.length"
+                class="grid max-w-xl gap-4 rounded-lg border border-[var(--lette-line)] p-5"
+                @submit.prevent="submitReview"
+            >
+                <h3 class="text-lg">Bagikan pengalaman belanja Anda</h3>
+                <label class="grid gap-2 text-sm"
+                    >Produk pesanan<select
+                        v-model="reviewForm.order_item_id"
+                        required
+                        class="h-11 min-w-0 rounded-md border border-input bg-background px-3 focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <option
+                            v-for="item in reviews.eligibleItems"
+                            :key="item.id"
+                            :value="item.id"
+                        >
+                            {{ item.order_number }} · {{ item.variant }}
+                        </option>
+                    </select></label
+                >
+                <label class="grid gap-2 text-sm"
+                    >Penilaian<select
+                        v-model.number="reviewForm.rating"
+                        required
+                        class="h-11 rounded-md border border-input bg-background px-3 focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <option
+                            v-for="rating in [1, 2, 3, 4, 5]"
+                            :key="rating"
+                            :value="rating"
+                        >
+                            {{ rating }} dari 5 bintang
+                        </option>
+                    </select></label
+                >
+                <label class="grid gap-2 text-sm"
+                    >Ulasan<textarea
+                        v-model="reviewForm.comment"
+                        required
+                        minlength="10"
+                        maxlength="1000"
+                        rows="4"
+                        class="w-full rounded-md border border-input bg-background p-3 focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                </label>
+                <p class="text-xs">
+                    Ulasan akan tampil setelah diperiksa admin.
+                </p>
+                <div
+                    v-if="reviewForm.hasErrors"
+                    class="text-sm text-destructive"
+                    role="alert"
+                >
+                    <p v-for="error in reviewForm.errors" :key="error">
+                        {{ error }}
+                    </p>
+                </div>
+                <p
+                    v-if="reviewForm.recentlySuccessful"
+                    class="text-sm"
+                    role="status"
+                >
+                    Ulasan terkirim. Terima kasih.
+                </p>
+                <Button
+                    type="submit"
+                    :disabled="reviewForm.processing"
+                    class="w-fit"
+                    >{{
+                        reviewForm.processing ? 'Mengirim…' : 'Kirim ulasan'
+                    }}</Button
+                >
+            </form>
         </section>
 
         <section v-if="relatedProducts.length" class="related-section">

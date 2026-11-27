@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class TrustPageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_size_guide_page_renders(): void
     {
         $this->get(route('size-guide'))

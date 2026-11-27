@@ -1,16 +1,53 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Cloud, Gift, Heart, Leaf, Package } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import ProductCard from '@/components/lette/ProductCard.vue';
 import type { ProductCardProduct } from '@/components/lette/ProductCard.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { asset, benefits, categories } from '@/data/lette';
 import { shop } from '@/routes';
 import { category as shopCategory } from '@/routes/shop';
 
-defineProps<{
+const props = defineProps<{
     featuredProducts: ProductCardProduct[];
+    approvedReviews?: {
+        id: number;
+        customer_name: string;
+        rating: number;
+        comment: string;
+        product_name: string;
+        product_url: string;
+    }[];
+    storeContent?: {
+        hero: {
+            id: string;
+            link: string | null;
+            desktop_url: string;
+            mobile_url: string;
+        }[];
+        promoPopup: {
+            title: string;
+            subtitle: string;
+            cta_text: string;
+            cta_url: string;
+            image_url: string;
+            version: number;
+        } | null;
+    };
 }>();
+
+const bannerIndex = ref(0);
+const currentBanner = computed(
+    () => props.storeContent?.hero[bannerIndex.value],
+);
+const popupOpen = ref(Boolean(props.storeContent?.promoPopup));
 
 const benefitIcons = [Leaf, Cloud, Heart, Gift];
 const instagramImages = [
@@ -28,7 +65,21 @@ const instagramImages = [
         <Head title="Lette Little" />
 
         <section class="home-hero">
+            <picture v-if="currentBanner">
+                <source
+                    media="(max-width: 680px)"
+                    :srcset="currentBanner.mobile_url"
+                />
+                <img
+                    :src="currentBanner.desktop_url"
+                    alt="Lette Little collection"
+                    width="1920"
+                    height="800"
+                    fetchpriority="high"
+                />
+            </picture>
             <img
+                v-else
                 :src="asset('stitch-hero.jpg')"
                 alt="Lette Little soft baby essentials"
                 width="444"
@@ -36,13 +87,55 @@ const instagramImages = [
                 fetchpriority="high"
                 decoding="async"
             />
-            <div class="hero-content">
+            <a
+                v-if="currentBanner?.link"
+                :href="currentBanner.link"
+                class="banner-link"
+                aria-label="View banner collection"
+            ></a>
+            <div v-if="!currentBanner" class="hero-content">
                 <p>Lette Little</p>
                 <h1>Made Light.<br />Made Gentle.</h1>
                 <span>Soft essentials for little beginnings.</span>
                 <Link :href="shop.url()">SHOP COLLECTION</Link>
             </div>
+            <div
+                v-if="(storeContent?.hero.length ?? 0) > 1"
+                class="banner-controls"
+            >
+                <button
+                    v-for="(banner, i) in storeContent?.hero"
+                    :key="banner.id"
+                    type="button"
+                    :aria-label="`Banner ${i + 1}`"
+                    :aria-pressed="bannerIndex === i"
+                    @click="bannerIndex = i"
+                >
+                    {{ i + 1 }}
+                </button>
+            </div>
         </section>
+
+        <Dialog v-if="storeContent?.promoPopup" v-model:open="popupOpen">
+            <DialogContent class="overflow-hidden bg-background p-6">
+                <img
+                    :src="storeContent.promoPopup.image_url"
+                    :alt="storeContent.promoPopup.title"
+                    width="800"
+                    height="600"
+                    class="aspect-4/3 w-full object-cover"
+                />
+                <DialogTitle>{{ storeContent.promoPopup.title }}</DialogTitle>
+                <DialogDescription>{{
+                    storeContent.promoPopup.subtitle
+                }}</DialogDescription>
+                <a
+                    :href="storeContent.promoPopup.cta_url"
+                    class="inline-flex min-h-11 items-center justify-center border bg-primary px-4 text-primary-foreground"
+                    >{{ storeContent.promoPopup.cta_text }}</a
+                >
+            </DialogContent>
+        </Dialog>
 
         <section class="collection-section section-shell">
             <div class="section-title">
@@ -119,6 +212,38 @@ const instagramImages = [
             </article>
         </section>
 
+        <section
+            v-if="approvedReviews?.length"
+            class="section-shell space-y-6 py-12"
+            aria-labelledby="home-reviews-title"
+        >
+            <h2 id="home-reviews-title" class="text-center text-3xl">
+                Ulasan pembeli
+            </h2>
+            <div class="grid gap-x-8 gap-y-6 md:grid-cols-2">
+                <figure
+                    v-for="review in approvedReviews"
+                    :key="review.id"
+                    class="space-y-3 border-t border-[var(--lette-line)] py-5"
+                >
+                    <p class="text-sm">{{ review.rating }} dari 5 bintang</p>
+                    <blockquote
+                        class="text-sm leading-relaxed break-words whitespace-pre-wrap"
+                    >
+                        {{ review.comment }}
+                    </blockquote>
+                    <figcaption class="space-y-1 text-sm">
+                        <p class="font-semibold">{{ review.customer_name }}</p>
+                        <Link
+                            :href="review.product_url"
+                            class="underline underline-offset-4"
+                            >{{ review.product_name }}</Link
+                        >
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
         <section class="instagram-section section-shell">
             <h2>@LETTELITTLE.ID</h2>
             <div class="instagram-grid">
@@ -140,6 +265,36 @@ const instagramImages = [
 </template>
 
 <style scoped>
+.banner-link {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+}
+.banner-controls {
+    position: absolute;
+    bottom: 16px;
+    right: 24px;
+    z-index: 3;
+    display: flex;
+    gap: 8px;
+}
+.banner-controls button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--lette-brand);
+    background: var(--lette-surface);
+    color: var(--lette-ink);
+    cursor: pointer;
+}
+.banner-controls button[aria-pressed='true'] {
+    background: var(--lette-brand);
+    color: var(--lette-surface);
+}
+.banner-link:focus-visible,
+.banner-controls button:focus-visible {
+    outline: 3px solid var(--lette-ink);
+    outline-offset: 2px;
+}
 .home-hero {
     position: relative;
     min-height: clamp(430px, 45vw, 560px);

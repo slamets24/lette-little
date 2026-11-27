@@ -22,7 +22,7 @@ const isLoading = ref(false);
 const messagesContainer = ref<HTMLDivElement | null>(null);
 const inputField = ref<HTMLInputElement | null>(null);
 const chatModalRef = ref<HTMLDivElement | null>(null);
-const whatsappUrl = ref<string>('https://wa.me/6283822458988');
+const whatsappUrl = ref<string>(`https://wa.me/${(page.props.storeSocial as { whatsappNumber?: string } | undefined)?.whatsappNumber ?? ''}`);
 
 const quickChips = [
     { label: '💬 Chat WhatsApp CS', query: 'Bagaimana cara terhubung langsung ke WhatsApp Customer Service Lette Little?' },

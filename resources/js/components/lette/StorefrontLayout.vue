@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import {
-    Mail,
-    Menu,
-    Search,
-    ShoppingBag,
-    UserRound,
-    X,
-} from '@lucide/vue';
+import { Mail, Menu, Search, ShoppingBag, UserRound, X } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import LazyAIChatBubble from '@/components/LazyAIChatBubble.vue';
 import {
     about,
     careGuide,
@@ -26,7 +20,6 @@ import {
 } from '@/routes';
 import { index as ordersIndex } from '@/routes/orders';
 import { category as shopCategory } from '@/routes/shop';
-import LazyAIChatBubble from '@/components/LazyAIChatBubble.vue';
 
 defineProps<{
     active:
@@ -41,6 +34,12 @@ defineProps<{
 }>();
 
 const page = usePage();
+const social = computed(
+    () =>
+        page.props.storeSocial as
+            | { links: { name: string; url: string }[]; whatsappNumber: string }
+            | undefined,
+);
 const menuOpen = ref(false);
 const cartCount = computed(() => page.props.cart?.count ?? 0);
 const accountHref = computed(() =>
@@ -277,21 +276,19 @@ onBeforeUnmount(() => {
                     </p>
                     <div class="social-row">
                         <a
-                            href="https://instagram.com/lettelittle.id"
-                            aria-label="Instagram"
-                            ><img
-                                src="/images/lette/instagram-logo.png"
-                                alt=""
-                                width="96"
-                                height="96"
-                        /></a>
-                        <a href="https://facebook.com" aria-label="Facebook"
-                            ><img
-                                src="/images/lette/facebook.png"
-                                alt=""
-                                width="96"
-                                height="96"
-                        /></a>
+                            v-for="link in social?.links"
+                            :key="link.url"
+                            :href="link.url"
+                            :aria-label="link.name"
+                            class="social-text"
+                            >{{ link.name }}</a
+                        >
+                        <a
+                            v-if="social?.whatsappNumber"
+                            :href="`https://wa.me/${social.whatsappNumber}`"
+                            class="social-text"
+                            >WhatsApp</a
+                        >
                         <a href="mailto:hello@lettelittle.id" aria-label="Email"
                             ><Mail
                         /></a>
@@ -600,6 +597,7 @@ onBeforeUnmount(() => {
     gap: 4px;
     margin: 12px 0;
     margin-left: -10px;
+    flex-wrap: wrap;
 }
 
 .social-row a {
@@ -618,6 +616,12 @@ onBeforeUnmount(() => {
     width: 18px;
     height: 18px;
     object-fit: contain;
+}
+.social-row .social-text {
+    width: auto;
+    min-height: 44px;
+    padding-inline: 10px;
+    font-size: 12px;
 }
 
 .footer-group,
