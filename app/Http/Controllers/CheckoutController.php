@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Enums\PaymentProvider;
 use App\Enums\PaymentStatus;
 use App\Http\Requests\StoreOrderRequest;
+use App\Models\StoreContentSetting;
 use App\Services\Cart\CartManager;
+use App\Services\Order\OrderFulfillmentManager;
 use App\Services\Order\OrderMailer;
 use App\Services\Order\OrderManager;
 use App\Services\Payment\MidtransService;
@@ -38,11 +41,9 @@ class CheckoutController extends Controller
         return Inertia::render('Checkout', [
             'cart' => $cartPayload,
             'cartAdjustments' => $adjustments,
-            'bankTransfer' => [
-                'bank' => config('services.bank_transfer.bank') ?: null,
-                'account_name' => config('services.bank_transfer.account_name') ?: null,
-                'account_number' => config('services.bank_transfer.account_number') ?: null,
-            ],
+            'bankTransfer' => StoreContentSetting::bankTransferSettings(),
+            'paymentSettings' => StoreContentSetting::paymentSettings(),
+            'shippingSettings' => StoreContentSetting::shippingSettings() + ['free_shipping_window_open' => StoreContentSetting::freeShippingWindowOpen()],
             'meta' => PageMeta::make(
                 title: 'Checkout',
                 description: 'Confirm your contact, delivery, and payment details to place your Lette Little order.',
@@ -54,7 +55,7 @@ class CheckoutController extends Controller
     /**
      * Create an order from the current cart.
      */
-    public function store(StoreOrderRequest $request, OrderManager $orderManager, MidtransService $midtransService, OrderMailer $orderMailer): RedirectResponse|SymfonyResponse
+    public function store(StoreOrderRequest $request, OrderManager $orderManager, MidtransService $midtransService, OrderMailer $orderMailer, OrderFulfillmentManager $fulfillment): RedirectResponse|SymfonyResponse
     {
         $order = $orderManager->checkout($request, $request->validated());
         $completedOrderIds = $request->session()->get('completed_order_ids', []);
@@ -62,6 +63,12 @@ class CheckoutController extends Controller
 
         $request->session()->put('completed_order_ids', array_values(array_unique($completedOrderIds)));
         $orderMailer->placed($order);
+
+        if ($order->total === 0) {
+            $order = $fulfillment->transition($order, OrderStatus::Paid);
+
+            return redirect()->route('orders.show', $order);
+        }
 
         $paymentMethod = PaymentProvider::from($request->validated('payment_method'));
 

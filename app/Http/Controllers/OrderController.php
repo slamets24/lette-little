@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Services\Order\OrderManager;
+use App\Services\PaymentProofService;
 use App\Services\Seo\PageMeta;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -37,12 +38,13 @@ class OrderController extends Controller
     /**
      * Display a customer order confirmation page.
      */
-    public function show(Request $request, Order $order, OrderManager $orderManager): Response
+    public function show(Request $request, Order $order, OrderManager $orderManager, PaymentProofService $proofs): Response
     {
         abort_unless($this->canView($request, $order), 404);
 
         return Inertia::render('OrderConfirmation', [
             'order' => $orderManager->present($order),
+            'paymentProof' => $proofs->present($order, $proofs->canAccess($request, $order)),
             'meta' => PageMeta::make(
                 title: 'Order confirmation',
                 description: 'Your Lette Little order has been received.',

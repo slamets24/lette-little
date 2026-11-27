@@ -11,6 +11,9 @@ type Cart = {
     items: CartItem[];
     count: number;
     subtotal: number;
+    discount?: number;
+    total?: number;
+    promo_name?: string | null;
 };
 
 defineProps<{
@@ -111,6 +114,16 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
                     <div>
                         <span>Subtotal</span>
                         <strong>{{ formatMoney(cart.subtotal) }}</strong>
+                    </div>
+                    <div v-if="cart.discount">
+                        <span>{{ cart.promo_name ?? 'Promo' }}</span>
+                        <strong>−{{ formatMoney(cart.discount) }}</strong>
+                    </div>
+                    <div v-if="cart.discount">
+                        <span>Total setelah promo</span>
+                        <strong>{{
+                            formatMoney(cart.total ?? cart.subtotal)
+                        }}</strong>
                     </div>
                     <small>
                         Shipping and payment will be confirmed in the secure

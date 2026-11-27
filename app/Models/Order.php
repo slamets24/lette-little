@@ -8,15 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Order extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /**
      * @var list<string>
      */
-    protected $fillable = ['order_number', 'user_id', 'customer_id', 'address_id', 'subtotal', 'shipping_cost', 'total', 'notes', 'courier', 'tracking_number', 'status'];
+    protected $fillable = ['order_number', 'user_id', 'customer_id', 'address_id', 'subtotal', 'shipping_cost', 'total', 'discount_total', 'promo_name', 'notes', 'courier', 'tracking_number', 'status', 'testimonial_submitted_at', 'shipping_details', 'biteship_order_id', 'shipping_status', 'payment_proof_path', 'payment_proof_disk', 'payment_proof_uploaded_at', 'payment_proof_rejection_reason'];
 
     /**
      * @return BelongsTo<User, $this>
@@ -77,6 +78,10 @@ class Order extends Model
             'subtotal' => 'integer',
             'shipping_cost' => 'integer',
             'total' => 'integer',
+            'discount_total' => 'integer',
+            'testimonial_submitted_at' => 'datetime',
+            'shipping_details' => 'array',
+            'payment_proof_uploaded_at' => 'datetime',
             'status' => OrderStatus::class,
         ];
     }

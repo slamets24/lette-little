@@ -9,6 +9,8 @@ use App\Http\Requests\Admin\ListOrdersRequest;
 use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Models\Order;
 use App\Services\Order\OrderFulfillmentManager;
+use App\Services\PaymentProofService;
+use App\Services\RestoreService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -16,6 +18,13 @@ use Inertia\Response;
 
 class OrderController extends Controller
 {
+    public function destroy(Order $order, RestoreService $restore): RedirectResponse
+    {
+        $restore->archiveOrder($order);
+
+        return to_route('admin.orders.index')->with('success', 'Pesanan dipindahkan ke pemulihan data.');
+    }
+
     /**
      * Display the admin order inbox.
      */
@@ -52,6 +61,7 @@ class OrderController extends Controller
 
         return Inertia::render('admin/orders/Show', [
             'order' => $this->presentOrderDetail($order),
+            'paymentProof' => app(PaymentProofService::class)->present($order),
             'filters' => $this->filters($request->validated()),
             'availableTransitions' => $fulfillment->availableTransitions($order),
         ]);
@@ -219,6 +229,9 @@ class OrderController extends Controller
             'notes' => $order->notes,
             'courier' => $order->courier,
             'tracking_number' => $order->tracking_number,
+            'biteship_order_id' => $order->biteship_order_id,
+            'shipping_status' => $order->shipping_status,
+            'shipping_details' => $order->shipping_details,
             'payment' => $order->payment ? [
                 'provider' => $order->payment->provider,
                 'status' => $order->payment->status->value,

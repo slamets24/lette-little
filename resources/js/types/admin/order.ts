@@ -40,6 +40,12 @@ export type AdminOrderDetail = AdminOrder & {
     notes: string | null;
     courier: string | null;
     tracking_number: string | null;
+    biteship_order_id: string | null;
+    shipping_status: string | null;
+    shipping_details: {
+        courier_code?: string;
+        courier_service_code?: string;
+    } | null;
     payment: {
         provider: string;
         status: PaymentStatus;

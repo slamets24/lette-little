@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { CheckCircle2, CreditCard, Home, PackageCheck } from '@lucide/vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
+import OrderPaymentProof from '@/components/OrderPaymentProof.vue';
 import { useCart } from '@/composables/useCart';
 import { home, shop } from '@/routes';
 
@@ -58,6 +59,12 @@ type Order = {
 
 const props = defineProps<{
     order: Order;
+    paymentProof: {
+        uploaded_at: string | null;
+        rejection_reason: string | null;
+        download_url: string | null;
+        can_upload: boolean;
+    };
 }>();
 
 const { formatMoney } = useCart();
@@ -124,6 +131,12 @@ const addressLines = [
 
             <div class="confirmation-layout">
                 <section class="details-column">
+                    <OrderPaymentProof
+                        :order-number="order.order_number"
+                        :status="order.status"
+                        :provider="order.payment.provider"
+                        :payment-proof="paymentProof"
+                    />
                     <article class="info-card">
                         <div class="card-heading">
                             <PackageCheck />

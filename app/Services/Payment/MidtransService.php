@@ -3,6 +3,7 @@
 namespace App\Services\Payment;
 
 use App\Models\Order;
+use App\Models\StoreContentSetting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -39,6 +40,7 @@ class MidtransService
         $order->load(['items', 'customer', 'address']);
 
         $payload = [
+            'enabled_payments' => StoreContentSetting::paymentSettings()['midtrans_channels'],
             'transaction_details' => [
                 'order_id' => $order->order_number,
                 'gross_amount' => $order->total,
@@ -57,6 +59,15 @@ class MidtransService
                 ];
             })->toArray(),
         ];
+
+        if ($order->discount_total > 0) {
+            $payload['item_details'][] = [
+                'id' => 'DISCOUNT',
+                'price' => -$order->discount_total,
+                'quantity' => 1,
+                'name' => $order->promo_name ?: 'Promotion discount',
+            ];
+        }
 
         // Add shipping cost as separate item if exists
         if ($order->shipping_cost > 0) {

@@ -4,7 +4,9 @@ namespace App\Services\Cart;
 
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\EventPromo;
 use App\Models\ProductVariant;
+use App\Services\Promotions\PromotionCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
@@ -49,10 +51,10 @@ class CartManager
         foreach ($cart->items as $item) {
             $variant = $item->variant;
             $product = $variant->product;
-            $category = $product->category;
+            $category = $product?->category;
 
-            if (! $variant->is_active || ! $product->is_active || ! $category->is_active || $variant->stock < 1) {
-                $adjustments[] = "{$product->name} is no longer available and was removed from your cart.";
+            if (! $variant->is_active || ! $product?->is_active || ! $category?->is_active || $variant->stock < 1) {
+                $adjustments[] = "{$product?->name} is no longer available and was removed from your cart.";
                 $item->delete();
 
                 continue;
@@ -152,6 +154,9 @@ class CartManager
                 'items' => [],
                 'count' => 0,
                 'subtotal' => 0,
+                'discount' => 0,
+                'total' => 0,
+                'promo_name' => null,
             ];
         }
 
@@ -160,9 +165,12 @@ class CartManager
             'items.variant.product.primaryImage',
         ]);
 
-        $items = $cart->items->map(function (CartItem $item) {
+        $event = EventPromo::activeEvent();
+        $prices = app(PromotionCalculator::class);
+        $items = $cart->items->filter(fn (CartItem $item) => $item->variant?->product !== null)->map(function (CartItem $item) use ($event, $prices) {
             $variant = $item->variant;
             $product = $variant->product;
+            $unitPrice = $prices->unitPrice($product, $variant->price, $event);
             $image = $product->primaryImage?->path ?? '/images/lette/stitch-product-dress.jpg';
 
             return [
@@ -178,18 +186,28 @@ class CartManager
                     'sku' => $variant->sku,
                     'size' => $variant->size,
                     'color' => $variant->color,
-                    'price' => $variant->price,
+                    'price' => $unitPrice,
                     'stock' => $variant->stock,
                 ],
                 'quantity' => $item->quantity,
-                'line_total' => $variant->price * $item->quantity,
+                'line_total' => $unitPrice * $item->quantity,
+                'product_id' => $product->id,
+                'category_id' => $product->category_id,
+                'variant_id' => $variant->id,
+                'unit_price' => $unitPrice,
             ];
         })->values();
+
+        $subtotal = (int) $items->sum('line_total');
+        $promotion = $prices->cartDiscount($items->all());
 
         return [
             'items' => $items->all(),
             'count' => (int) $items->sum('quantity'),
-            'subtotal' => (int) $items->sum('line_total'),
+            'subtotal' => $subtotal,
+            'discount' => $promotion['discount'],
+            'promo_name' => $promotion['promo_name'],
+            'total' => max(0, $subtotal - $promotion['discount']),
         ];
     }
 
@@ -244,7 +262,7 @@ class CartManager
             ->with('product.category')
             ->find($productVariantId);
 
-        if (! $variant || ! $variant->is_active || ! $variant->product->is_active || ! $variant->product->category->is_active) {
+        if (! $variant || ! $variant->is_active || ! $variant->product?->is_active || ! $variant->product?->category?->is_active) {
             throw ValidationException::withMessages([
                 'product_variant_id' => __('This product is not available.'),
             ]);

@@ -11,10 +11,14 @@ use App\Models\Address;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
+use App\Models\EventPromo;
 use App\Models\Order;
 use App\Models\ProductVariant;
 use App\Models\StockMovement;
+use App\Models\StoreContentSetting;
 use App\Services\Cart\CartManager;
+use App\Services\Promotions\PromotionCalculator;
+use App\Services\Shipping\BiteshipService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -45,12 +49,21 @@ class OrderManager
         }
 
         return DB::transaction(function () use ($request, $data, $cart) {
+            $variants = ProductVariant::query()->with('product.category')->whereIn('id', $cart->items->pluck('product_variant_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            foreach ($cart->items as $item) {
+                $variant = $variants->get($item->product_variant_id);
+                if (! $variant || ! $variant->product?->is_active || ! $variant->product?->category?->is_active || ! $variant->is_active || $variant->stock < $item->quantity) {
+                    throw ValidationException::withMessages(['cart' => __('One of your cart items is no longer available in the requested quantity.')]);
+                }
+                $item->setRelation('variant', $variant);
+            }
+            $event = EventPromo::activeEvent();
             $customer = $this->customer($data);
             $address = $this->address($customer, $data);
-            $order = $this->createOrder($request, $customer, $address, $data, $cart);
+            $order = $this->createOrder($request, $customer, $address, $data, $cart, $event);
 
             foreach ($cart->items as $item) {
-                $this->createOrderItem($order, $item);
+                $this->createOrderItem($order, $item, $event);
             }
 
             $order->payment()->create([
@@ -82,6 +95,8 @@ class OrderManager
             'status' => $order->status->value,
             'subtotal' => $order->subtotal,
             'shipping_cost' => $order->shipping_cost,
+            'discount_total' => $order->discount_total,
+            'promo_name' => $order->promo_name,
             'total' => $order->total,
             'notes' => $order->notes,
             'created_at' => $order->created_at?->toISOString(),
@@ -161,12 +176,12 @@ class OrderManager
     public function generateOrderNumber(): string
     {
         $prefix = 'LL-'.now()->format('Ym');
-        $sequence = Order::query()->where('order_number', 'like', "{$prefix}-%")->count() + 1;
+        $sequence = Order::withTrashed()->where('order_number', 'like', "{$prefix}-%")->count() + 1;
 
         do {
             $orderNumber = sprintf('%s-%04d', $prefix, $sequence);
             $sequence++;
-        } while (Order::query()->where('order_number', $orderNumber)->exists());
+        } while (Order::withTrashed()->where('order_number', $orderNumber)->exists());
 
         return $orderNumber;
     }
@@ -203,10 +218,20 @@ class OrderManager
     /**
      * @param  array<string, mixed>  $data
      */
-    private function createOrder(Request $request, Customer $customer, Address $address, array $data, Cart $cart): Order
+    private function createOrder(Request $request, Customer $customer, Address $address, array $data, Cart $cart, ?EventPromo $event): Order
     {
-        $subtotal = $cart->items->sum(fn (CartItem $item) => $item->variant->price * $item->quantity);
-        $shippingCost = 0;
+        $prices = app(PromotionCalculator::class);
+        $lines = $cart->items->map(fn (CartItem $item) => [
+            'product_id' => $item->variant->product_id,
+            'category_id' => $item->variant->product->category_id,
+            'variant_id' => $item->variant->id,
+            'quantity' => $item->quantity,
+            'unit_price' => $prices->unitPrice($item->variant->product, $item->variant->price, $event),
+        ])->all();
+        $subtotal = array_sum(array_map(fn (array $line) => $line['unit_price'] * $line['quantity'], $lines));
+        $promotion = $prices->cartDiscount($lines);
+        $rate = app(BiteshipService::class)->selectedRateForCart($cart->items, $data['postal_code'], $data['courier_code'] ?? null, $data['courier_service_code'] ?? null, $subtotal - $promotion['discount']);
+        $shippingCost = $rate['price'];
 
         return Order::query()->create([
             'order_number' => $this->generateOrderNumber(),
@@ -215,20 +240,24 @@ class OrderManager
             'address_id' => $address->id,
             'subtotal' => $subtotal,
             'shipping_cost' => $shippingCost,
-            'total' => $subtotal + $shippingCost,
+            'shipping_details' => $rate,
+            'courier' => trim(($rate['courier_name'] ?? $rate['courier_code']).' '.($rate['courier_service_name'] ?? $rate['courier_service_code'])),
+            'discount_total' => $promotion['discount'],
+            'promo_name' => $promotion['promo_name'],
+            'total' => $subtotal - $promotion['discount'] + $shippingCost,
             'notes' => $data['notes'] ?? null,
             'status' => OrderStatus::PendingPayment,
         ]);
     }
 
-    private function createOrderItem(Order $order, CartItem $item): void
+    private function createOrderItem(Order $order, CartItem $item, ?EventPromo $event): void
     {
         $variant = ProductVariant::query()
             ->with('product.category')
             ->lockForUpdate()
             ->findOrFail($item->product_variant_id);
 
-        if (! $variant->is_active || ! $variant->product->is_active || ! $variant->product->category->is_active) {
+        if (! $variant->is_active || ! $variant->product?->is_active || ! $variant->product?->category?->is_active) {
             throw ValidationException::withMessages([
                 'cart' => __('One of your cart items is no longer available.'),
             ]);
@@ -240,15 +269,16 @@ class OrderManager
             ]);
         }
 
+        $unitPrice = app(PromotionCalculator::class)->unitPrice($variant->product, $variant->price, $event);
         $orderItem = $order->items()->create([
             'product_variant_id' => $variant->id,
             'product_name' => $variant->product->name,
             'variant_sku' => $variant->sku,
             'variant_size' => $variant->size,
             'variant_color' => $variant->color,
-            'unit_price' => $variant->price,
+            'unit_price' => $unitPrice,
             'quantity' => $item->quantity,
-            'line_total' => $variant->price * $item->quantity,
+            'line_total' => $unitPrice * $item->quantity,
         ]);
 
         $variant->decrement('stock', $item->quantity);
@@ -273,10 +303,6 @@ class OrderManager
      */
     private function bankTransferDetails(): array
     {
-        return [
-            'bank' => config('services.bank_transfer.bank') ?: null,
-            'account_name' => config('services.bank_transfer.account_name') ?: null,
-            'account_number' => config('services.bank_transfer.account_number') ?: null,
-        ];
+        return StoreContentSetting::bankTransferSettings();
     }
 }

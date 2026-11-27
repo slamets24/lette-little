@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { CreditCard, PackageCheck, ReceiptText, Truck } from '@lucide/vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import { useCart } from '@/composables/useCart';
-import { shop } from '@/routes';
+import { logout, shop } from '@/routes';
 import { show as orderShow } from '@/routes/orders';
 
 type OrderSummary = {
@@ -95,6 +95,16 @@ function statusIcon(status: string) {
                 Review payment status, fulfilment progress, and order details
                 from one calm place.
             </span>
+            <div class="mt-6">
+                <Link
+                    :href="logout()"
+                    as="button"
+                    class="min-h-11 border border-[var(--lette-brand)] px-6 text-xs font-semibold tracking-widest text-[var(--lette-brand)] uppercase transition-colors hover:bg-[var(--lette-brand)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+                    @click="router.flushAll()"
+                >
+                    Log out
+                </Link>
+            </div>
         </section>
 
         <section class="orders-shell">

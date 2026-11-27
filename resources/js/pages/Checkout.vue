@@ -1,16 +1,21 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, useHttp } from '@inertiajs/vue3';
 import { ArrowLeft, Landmark, LockKeyhole, PackageCheck } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import CheckoutController from '@/actions/App/Http/Controllers/CheckoutController';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import type { CartItem } from '@/composables/useCart';
 import { useCart } from '@/composables/useCart';
 import { cart as cartRoute } from '@/routes';
+import { rates as shippingRates } from '@/routes/shipping';
 
 type Cart = {
     items: CartItem[];
     count: number;
     subtotal: number;
+    discount?: number;
+    total?: number;
+    promo_name?: string | null;
 };
 
 type BankTransfer = {
@@ -19,13 +24,88 @@ type BankTransfer = {
     account_number: string | null;
 };
 
-defineProps<{
+const props = defineProps<{
     cart: Cart;
     cartAdjustments?: string[];
     bankTransfer?: BankTransfer;
+    paymentSettings?: { enabled: boolean; methods: string[] };
+    shippingSettings?: {
+        biteship_enabled: boolean;
+        flat_shipping_cost: number;
+        free_shipping_enabled: boolean;
+        free_shipping_threshold: number;
+        free_shipping_max_subsidy: number | null;
+        free_shipping_window_open: boolean;
+    };
 }>();
 
 const { formatMoney } = useCart();
+type Rate = {
+    courier_code: string;
+    courier_name: string;
+    courier_service_code: string;
+    courier_service_name: string;
+    duration: string;
+    price: number;
+};
+const rates = ref<Rate[]>([]);
+const selectedRate = ref('');
+const quoteError = ref('');
+const quote = useHttp<{ postal_code: string }, { rates: Rate[] }>({
+    postal_code: '',
+});
+const chosenRate = computed(() =>
+    rates.value.find(
+        (rate) =>
+            `${rate.courier_code}:${rate.courier_service_code}` ===
+            selectedRate.value,
+    ),
+);
+const netSubtotal = computed(() => props.cart.total ?? props.cart.subtotal);
+const shippingCost = computed(() => {
+    if (props.shippingSettings?.biteship_enabled) {
+        return chosenRate.value?.price ?? 0;
+    }
+
+    const original = props.shippingSettings?.flat_shipping_cost ?? 0;
+    const free =
+        props.shippingSettings?.free_shipping_enabled &&
+        props.shippingSettings.free_shipping_window_open &&
+        netSubtotal.value >= props.shippingSettings.free_shipping_threshold;
+
+    return free
+        ? Math.max(
+              0,
+              original -
+                  (props.shippingSettings?.free_shipping_max_subsidy ??
+                      original),
+          )
+        : original;
+});
+const total = computed(() => netSubtotal.value + shippingCost.value);
+const methods = computed(() =>
+    props.paymentSettings?.enabled === false
+        ? []
+        : (props.paymentSettings?.methods ?? ['midtrans', 'bank_transfer']),
+);
+async function getRates() {
+    quoteError.value = '';
+    selectedRate.value = '';
+    rates.value = [];
+
+    try {
+        const response = await quote.post(shippingRates.url());
+        rates.value = response.rates;
+
+        if (!rates.value.length) {
+            quoteError.value =
+                'No courier rates are available for this postal code.';
+        }
+    } catch {
+        quoteError.value =
+            'Shipping rates could not be loaded. Check your postal code and try again.';
+    }
+}
 </script>
 
 <template>
@@ -38,8 +118,8 @@ const { formatMoney } = useCart();
                 <h1>Almost ready for your little one.</h1>
                 <span>
                     Share your contact, delivery, and payment details. We will
-                    reserve stock from your cart. Courier shipping will be
-                    quoted after this order.
+                    reserve stock from your cart and include the selected
+                    delivery rate.
                 </span>
             </div>
 
@@ -117,8 +197,8 @@ const { formatMoney } = useCart();
                             <div>
                                 <p>Delivery Address</p>
                                 <span
-                                    >Courier rate will be quoted after this
-                                    order.</span
+                                    >Choose a delivery option before placing
+                                    your order.</span
                                 >
                             </div>
                         </div>
@@ -185,6 +265,7 @@ const { formatMoney } = useCart();
                                 <span>Postal code</span>
                                 <input
                                     name="postal_code"
+                                    v-model="quote.postal_code"
                                     type="text"
                                     autocomplete="postal-code"
                                     inputmode="numeric"
@@ -212,6 +293,66 @@ const { formatMoney } = useCart();
                             </label>
                         </div>
 
+                        <div
+                            v-if="shippingSettings?.biteship_enabled"
+                            class="field-grid"
+                        >
+                            <button
+                                type="button"
+                                class="shipping-quote-button"
+                                :disabled="
+                                    quote.processing || !quote.postal_code
+                                "
+                                @click="getRates"
+                            >
+                                {{
+                                    quote.processing
+                                        ? 'Loading rates...'
+                                        : 'Check shipping rates'
+                                }}
+                            </button>
+                            <p
+                                v-if="quoteError"
+                                class="cart-error"
+                                role="alert"
+                            >
+                                {{ quoteError }}
+                            </p>
+                            <label
+                                v-for="rate in rates"
+                                :key="`${rate.courier_code}:${rate.courier_service_code}`"
+                                class="payment-option"
+                                ><input
+                                    v-model="selectedRate"
+                                    type="radio"
+                                    name="shipping_selection"
+                                    :value="`${rate.courier_code}:${rate.courier_service_code}`"
+                                    required
+                                /><span
+                                    ><strong
+                                        >{{ rate.courier_name }}
+                                        {{ rate.courier_service_name }}</strong
+                                    >{{ rate.duration }} ·
+                                    {{ formatMoney(rate.price) }}</span
+                                ></label
+                            >
+                            <input
+                                type="hidden"
+                                name="courier_code"
+                                :value="chosenRate?.courier_code ?? ''"
+                            />
+                            <input
+                                type="hidden"
+                                name="courier_service_code"
+                                :value="chosenRate?.courier_service_code ?? ''"
+                            />
+                            <small
+                                v-if="errors.courier_code"
+                                class="cart-error"
+                                >{{ errors.courier_code }}</small
+                            >
+                        </div>
+
                         <label>
                             <span>Notes</span>
                             <textarea
@@ -237,12 +378,15 @@ const { formatMoney } = useCart();
                             </div>
                         </div>
 
-                        <label class="payment-option">
+                        <label
+                            v-if="methods.includes('midtrans')"
+                            class="payment-option"
+                        >
                             <input
                                 type="radio"
                                 name="payment_method"
                                 value="midtrans"
-                                checked
+                                :checked="methods[0] === 'midtrans'"
                             />
                             <span>
                                 <strong>Midtrans</strong>
@@ -250,11 +394,15 @@ const { formatMoney } = useCart();
                             </span>
                         </label>
 
-                        <label class="payment-option">
+                        <label
+                            v-if="methods.includes('bank_transfer')"
+                            class="payment-option"
+                        >
                             <input
                                 type="radio"
                                 name="payment_method"
                                 value="bank_transfer"
+                                :checked="methods[0] === 'bank_transfer'"
                             />
                             <span>
                                 <strong>Bank transfer</strong>
@@ -271,6 +419,13 @@ const { formatMoney } = useCart();
                                 </em>
                             </span>
                         </label>
+                        <p
+                            v-if="!methods.length"
+                            class="cart-error"
+                            role="alert"
+                        >
+                            Checkout is temporarily closed.
+                        </p>
                         <small v-if="errors.payment_method">
                             {{ errors.payment_method }}
                         </small>
@@ -310,22 +465,38 @@ const { formatMoney } = useCart();
                     </div>
                     <div class="summary-row muted">
                         <span>Shipping</span>
-                        <span>Quoted after order</span>
+                        <span>{{
+                            shippingSettings?.biteship_enabled && !chosenRate
+                                ? 'Select courier'
+                                : formatMoney(shippingCost)
+                        }}</span>
+                    </div>
+                    <div v-if="cart.discount" class="summary-row">
+                        <span>{{ cart.promo_name || 'Promotion' }}</span
+                        ><strong>-{{ formatMoney(cart.discount) }}</strong>
                     </div>
                     <div class="summary-row total">
                         <span>Total</span>
-                        <strong>{{ formatMoney(cart.subtotal) }}</strong>
+                        <strong>{{ formatMoney(total) }}</strong>
                     </div>
                     <p class="total-note">
-                        Shipping is added once we confirm your courier rate.
+                        Includes the delivery cost shown above.
                     </p>
 
                     <div class="summary-submit">
-                        <button type="submit" :disabled="processing">
+                        <button
+                            type="submit"
+                            :disabled="
+                                processing ||
+                                !methods.length ||
+                                (shippingSettings?.biteship_enabled &&
+                                    !chosenRate)
+                            "
+                        >
                             {{
                                 processing
                                     ? 'Creating order...'
-                                    : `Place Order · ${formatMoney(cart.subtotal)}`
+                                    : `Place Order · ${formatMoney(total)}`
                             }}
                         </button>
                     </div>
@@ -340,6 +511,18 @@ const { formatMoney } = useCart();
 </template>
 
 <style scoped>
+.shipping-quote-button {
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--lette-brand);
+    background: var(--lette-surface);
+    color: var(--lette-ink);
+    cursor: pointer;
+}
+.shipping-quote-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
 .checkout-shell {
     width: min(100% - 48px, 1220px);
     margin: 0 auto;

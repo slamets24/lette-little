@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\PaymentProvider;
+use App\Models\StoreContentSetting;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,7 +35,9 @@ class StoreOrderRequest extends FormRequest
             'postal_code' => ['required', 'string', 'max:16'],
             'country' => ['required', 'string', 'size:2'],
             'notes' => ['nullable', 'string', 'max:500'],
-            'payment_method' => ['required', Rule::enum(PaymentProvider::class)],
+            'payment_method' => ['required', Rule::enum(PaymentProvider::class), Rule::in(StoreContentSetting::paymentSettings()['enabled'] ? StoreContentSetting::paymentSettings()['methods'] : [])],
+            'courier_code' => ['nullable', 'string', 'max:50'],
+            'courier_service_code' => ['nullable', 'string', 'max:100'],
         ];
     }
 }
