@@ -27,6 +27,17 @@ const browserPath = process.env.CHROME_PATH;
             hasTouch: name === 'mobile',
         });
         await page.goto(`${base}/login`);
+        await page.locator('#password').focus();
+        await page.keyboard.press('Tab');
+        const toggle = page.getByRole('button', { name: 'Show password' });
+        assert.ok(await toggle.evaluate((element) => element === document.activeElement));
+        assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+        await page.keyboard.press('Space');
+        assert.equal(await page.locator('#password').getAttribute('type'), 'text');
+        assert.equal(await toggle.getAttribute('aria-label'), 'Hide password');
+        assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+        await page.keyboard.press('Space');
+        assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
         await page.locator('#email').fill('unknown@example.test');
         await page.locator('#password').fill('WrongPassword123!');
         await page.locator('button[type=submit]').click();
@@ -52,6 +63,15 @@ const browserPath = process.env.CHROME_PATH;
         await page.screenshot({
             path: `reports/auth-errors/register-${name}.png`,
         });
+        await page.locator('#password').fill('short');
+        await page.locator('#password_confirmation').fill('different');
+        await page.locator('button[type=submit]').click();
+        await page.locator('#password[aria-invalid=true]').waitFor();
+        await page.waitForFunction(() => document.activeElement?.id === 'email');
+        assert.equal(await page.locator('#email').getAttribute('aria-invalid'), 'true');
+        await page.locator('#password').focus();
+        await page.keyboard.press('Tab');
+        assert.ok(await page.locator('#password + button').evaluate((element) => element === document.activeElement));
         await page.goto(`${base}/login`);
         await page.locator('#email').fill('qa52.otp@example.test');
         await page.locator('#password').fill('Password123!x');
@@ -69,6 +89,13 @@ const browserPath = process.env.CHROME_PATH;
         );
         assert.ok(await page.locator('#otp-error[role=alert]').isVisible());
         await page.screenshot({ path: `reports/auth-errors/otp-${name}.png` });
+        await page.getByRole('button', { name: 'login using a recovery code' }).click();
+        await page.locator('#recovery_code').fill('wrong-recovery-code');
+        await page.locator('button[type=submit]').click();
+        await page.locator('#recovery_code[aria-invalid=true]').waitFor();
+        await page.waitForFunction(() => document.activeElement?.id === 'recovery_code');
+        assert.equal(await page.locator('#recovery_code').getAttribute('aria-describedby'), 'recovery_code-error');
+        assert.ok(await page.locator('#recovery_code-error[role=alert]').isVisible());
         await page.close();
     }
 

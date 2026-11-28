@@ -15,6 +15,7 @@ import type { TwoFactorConfigContent } from '@/types';
 const showRecoveryInput = ref<boolean>(false);
 const code = ref<string>('');
 let focusOtp = false;
+let focusRecovery = false;
 let active = true;
 onUnmounted(() => {
     active = false;
@@ -23,6 +24,16 @@ onUnmounted(() => {
 const handleOtpError = (errors: Record<string, string>): void => {
     code.value = '';
     focusOtp = !!errors.code;
+};
+
+const finishRecovery = async (): Promise<void> => {
+    if (!focusRecovery) return;
+
+    focusRecovery = false;
+    await nextTick();
+    if (active && showRecoveryInput.value) {
+        document.getElementById('recovery_code')?.focus();
+    }
 };
 
 const finishOtp = async (): Promise<void> => {
@@ -135,6 +146,8 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 v-bind="store.form()"
                 class="space-y-4"
                 reset-on-error
+                @error="(errors) => (focusRecovery = !!errors.recovery_code)"
+                @finish="finishRecovery"
                 #default="{ errors, processing, clearErrors }"
             >
                 <Input
@@ -151,6 +164,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 />
                 <InputError
                     id="recovery_code-error"
+                    role="alert"
                     :message="errors.recovery_code"
                 />
                 <LetteButton type="submit" block :disabled="processing"
