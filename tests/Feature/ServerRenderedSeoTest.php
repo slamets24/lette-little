@@ -48,6 +48,11 @@ class ServerRenderedSeoTest extends TestCase
             'canonical' => rtrim(route('home'), '/').'/',
         ]);
         $response->assertSee('<meta property="og:title" content="Lette Little — Premium Baby Clothes Indonesia">', false);
+        $response->assertSee('<html lang="en"', false);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Welcome')
+            ->where('seo.title', 'Lette Little — Premium Baby Clothes Indonesia')
+        );
     }
 
     #[DataProvider('configuredPages')]
