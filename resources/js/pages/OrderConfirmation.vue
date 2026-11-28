@@ -1,10 +1,19 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { CheckCircle2, CreditCard, Home, PackageCheck } from '@lucide/vue';
+import { Head, usePage } from '@inertiajs/vue3';
+import { Check } from '@lucide/vue';
+import { computed } from 'vue';
+import CopyButton from '@/components/lette/CopyButton.vue';
+import LetteButton from '@/components/lette/LetteButton.vue';
+import StatusBadge from '@/components/lette/StatusBadge.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import OrderPaymentProof from '@/components/OrderPaymentProof.vue';
 import { useCart } from '@/composables/useCart';
-import { home, shop } from '@/routes';
+import {
+    isAwaitingPayment,
+    orderStatusBadge,
+    paymentStatusBadge,
+} from '@/lib/orderStatus';
+import { shop } from '@/routes';
 
 type OrderItem = {
     id: number;
@@ -68,17 +77,39 @@ const props = defineProps<{
 }>();
 
 const { formatMoney } = useCart();
+const page = usePage();
 
-function readableStatus(value: string | null) {
-    if (!value) {
-        return 'Waiting';
+const firstName = computed(
+    () => props.order.customer.name.trim().split(/\s+/)[0] || 'there',
+);
+const isBankTransfer = computed(
+    () => props.order.payment.provider === 'bank_transfer',
+);
+const isPaymentPending = computed(
+    () => props.order.payment.status === 'pending',
+);
+const showOrderBadge = computed(
+    () => !isAwaitingPayment(props.order.status, props.order.payment.status),
+);
+const whatsappNumber = computed(
+    () =>
+        (page.props.storeSocial as { whatsappNumber?: string } | undefined)
+            ?.whatsappNumber ?? '',
+);
+const proofWhatsappUrl = computed(() => {
+    if (!whatsappNumber.value) {
+        return null;
     }
 
-    return value
-        .split('_')
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
-}
+    const message = `Hi Lette Little, here is my payment proof for order ${props.order.order_number} (${formatMoney(props.order.total)}).`;
+
+    return `https://wa.me/${whatsappNumber.value}?text=${encodeURIComponent(message)}`;
+});
+const supportUrl = computed(() =>
+    whatsappNumber.value
+        ? `https://wa.me/${whatsappNumber.value}`
+        : 'mailto:hello@lettelittle.com',
+);
 
 const addressLines = [
     props.order.address.address_line_1,
@@ -93,246 +124,213 @@ const addressLines = [
         <Head :title="$page.props.seo.title" />
 
         <section class="confirmation-shell">
-            <div class="success-card">
-                <CheckCircle2 />
-                <p>ORDER RECEIVED</p>
-                <h1>Thank you, {{ order.customer.name }}.</h1>
-                <span
-                    v-if="
-                        order.payment.status === 'pending' &&
-                        order.payment.provider === 'bank_transfer'
-                    "
-                >
-                    Your order {{ order.order_number }} is reserved. Transfer
-                    the total to our bank account, then we will mark it paid
-                    after the funds arrive.
-                </span>
-                <span
-                    v-else-if="
-                        order.payment.status === 'pending' &&
-                        order.payment.snap_url
-                    "
-                >
-                    Your order {{ order.order_number }} has been created.
-                    Complete payment through the secure Midtrans page so we can
-                    prepare it for fulfilment.
-                </span>
-                <span v-else-if="order.payment.status === 'pending'">
-                    Your order {{ order.order_number }} has been created, but
-                    the payment page is temporarily unavailable. Contact us and
-                    we will help continue the payment manually.
-                </span>
-                <span v-else>
-                    Your order {{ order.order_number }} has been created.
-                    Shipping will be confirmed after we review your delivery
-                    details.
-                </span>
-            </div>
-
-            <div class="confirmation-layout">
-                <section class="details-column">
-                    <OrderPaymentProof
-                        :order-number="order.order_number"
-                        :status="order.status"
-                        :provider="order.payment.provider"
-                        :payment-proof="paymentProof"
-                    />
-                    <article class="info-card">
-                        <div class="card-heading">
-                            <PackageCheck />
-                            <div>
-                                <p>Order Details</p>
-                                <span>{{ order.order_number }}</span>
-                            </div>
-                        </div>
-
-                        <div class="status-grid">
-                            <div>
-                                <span>Order Status</span>
-                                <strong>{{
-                                    readableStatus(order.status)
-                                }}</strong>
-                            </div>
-                            <div>
-                                <span>Payment Status</span>
-                                <strong>{{
-                                    readableStatus(order.payment.status)
-                                }}</strong>
-                            </div>
-                        </div>
-
-                        <div class="item-list">
-                            <article v-for="item in order.items" :key="item.id">
-                                <div>
-                                    <strong>{{ item.product_name }}</strong>
-                                    <span>
-                                        {{ item.variant_color }} /
-                                        {{ item.variant_size }} · SKU
-                                        {{ item.variant_sku }} · Qty
-                                        {{ item.quantity }}
-                                    </span>
-                                </div>
-                                <em>{{ formatMoney(item.line_total) }}</em>
-                            </article>
-                        </div>
-                    </article>
-
-                    <article class="info-card">
-                        <div class="card-heading">
-                            <Home />
-                            <div>
-                                <p>Delivery Details</p>
-                                <span
-                                    v-if="
-                                        order.courier && order.tracking_number
-                                    "
-                                >
-                                    {{ order.courier }} ·
-                                    {{ order.tracking_number }}
-                                </span>
-                                <span v-else
-                                    >Courier shipping will be quoted after this
-                                    order.</span
-                                >
-                            </div>
-                        </div>
-
-                        <div class="customer-grid">
-                            <div>
-                                <span>Name</span>
-                                <strong>{{ order.customer.name }}</strong>
-                            </div>
-                            <div>
-                                <span>Email</span>
-                                <strong>{{ order.customer.email }}</strong>
-                            </div>
-                            <div>
-                                <span>Phone</span>
-                                <strong>{{ order.customer.phone }}</strong>
-                            </div>
-                        </div>
-
-                        <address>
-                            <span v-for="line in addressLines" :key="line">
-                                {{ line }}
-                            </span>
-                        </address>
-
-                        <p
-                            v-if="order.courier && order.tracking_number"
-                            class="order-notes"
-                        >
-                            Shipped with {{ order.courier }}. Tracking
-                            {{ order.tracking_number }}.
-                        </p>
-                        <p v-if="order.notes" class="order-notes">
-                            “{{ order.notes }}”
-                        </p>
-                    </article>
-                </section>
-
-                <aside class="payment-card">
-                    <CreditCard />
-                    <p>Payment</p>
-                    <h2>{{ formatMoney(order.total) }}</h2>
-                    <span v-if="order.payment.status === 'completed'">
-                        Payment received. We will prepare the order and quote
-                        courier shipping before fulfilment.
-                    </span>
-                    <span v-else-if="order.payment.status === 'failed'">
-                        Payment was not completed. Please contact us if you
-                        still want to continue this order.
-                    </span>
-                    <span
-                        v-else-if="order.payment.provider === 'bank_transfer'"
+            <div class="confirmation-top">
+                <header class="confirmation-head">
+                    <p class="received">
+                        <Check aria-hidden="true" /> Order received ·
+                        {{ order.order_number }}
+                    </p>
+                    <h1>Thank you, {{ firstName }}.</h1>
+                    <div class="badges">
+                        <StatusBadge
+                            :badge="paymentStatusBadge(order.payment.status)"
+                        />
+                        <StatusBadge
+                            v-if="showOrderBadge"
+                            :badge="orderStatusBadge(order.status)"
+                        />
+                    </div>
+                    <p v-if="isPaymentPending && isBankTransfer" class="intro">
+                        Transfer {{ formatMoney(order.total) }} to the account
+                        shown here. We confirm the payment, then quote your
+                        courier shipping by WhatsApp.
+                    </p>
+                    <p
+                        v-else-if="isPaymentPending && order.payment.snap_url"
+                        class="intro"
                     >
-                        Transfer the order total to the account below, then wait
-                        for us to confirm the payment.
-                    </span>
-                    <span v-else-if="order.payment.snap_url">
-                        Complete your payment through the secure Midtrans page.
-                        If you already paid, this status will update after
-                        Midtrans confirms the payment.
-                    </span>
-                    <span v-else>
+                        Complete payment through the secure Midtrans page so we
+                        can prepare your order. If you already paid, this page
+                        updates after Midtrans confirms it.
+                    </p>
+                    <p v-else-if="isPaymentPending" class="intro">
                         The payment page is temporarily unavailable. Contact us
-                        and share your order number so we can help continue this
-                        order.
-                    </span>
+                        with your order number and we will help you finish the
+                        payment.
+                    </p>
+                    <p
+                        v-else-if="order.payment.status === 'failed'"
+                        class="intro"
+                    >
+                        Payment was not completed. Contact us if you still want
+                        to continue this order.
+                    </p>
+                    <p v-else class="intro">
+                        Payment received. We will prepare your order and confirm
+                        courier shipping before it leaves.
+                    </p>
+                </header>
 
-                    <div
+                <aside class="payment-card" aria-label="Payment">
+                    <template
                         v-if="
-                            order.payment.provider === 'bank_transfer' &&
+                            isBankTransfer &&
+                            isPaymentPending &&
                             order.payment.bank_transfer
                         "
-                        class="bank-details"
                     >
-                        <div>
-                            <span>Bank</span>
-                            <strong>{{
-                                order.payment.bank_transfer.bank ||
-                                'Shared after order'
-                            }}</strong>
-                        </div>
-                        <div>
-                            <span>Account name</span>
-                            <strong>{{
+                        <p class="payment-eyebrow">
+                            {{ order.payment.bank_transfer.bank || 'Bank' }} ·
+                            {{
                                 order.payment.bank_transfer.account_name ||
                                 'Lette Little'
-                            }}</strong>
-                        </div>
-                        <div>
-                            <span>Account number</span>
-                            <strong>{{
+                            }}
+                        </p>
+                        <div class="copy-row">
+                            <strong class="account-number">{{
                                 order.payment.bank_transfer.account_number ||
                                 'Contact us for the number'
                             }}</strong>
+                            <CopyButton
+                                v-if="
+                                    order.payment.bank_transfer.account_number
+                                "
+                                :value="
+                                    order.payment.bank_transfer.account_number
+                                "
+                                label="account number"
+                            />
                         </div>
-                    </div>
+                        <div class="copy-row">
+                            <span
+                                >Amount
+                                <strong>{{
+                                    formatMoney(order.total)
+                                }}</strong></span
+                            >
+                            <CopyButton
+                                :value="String(order.total)"
+                                label="amount"
+                            />
+                        </div>
+                        <LetteButton
+                            v-if="proofWhatsappUrl"
+                            :href="proofWhatsappUrl"
+                            external
+                            block
+                            target="_blank"
+                            rel="noopener"
+                        >
+                            Send proof on WhatsApp
+                        </LetteButton>
+                    </template>
 
-                    <div class="summary-row">
-                        <span>Subtotal</span>
-                        <strong>{{ formatMoney(order.subtotal) }}</strong>
-                    </div>
-                    <div class="summary-row">
-                        <span>Shipping</span>
-                        <strong>
-                            {{
-                                order.shipping_cost > 0
-                                    ? formatMoney(order.shipping_cost)
-                                    : 'Quoted after order'
-                            }}
-                        </strong>
-                    </div>
-                    <div class="summary-row total-row">
-                        <span>Total</span>
-                        <strong>{{ formatMoney(order.total) }}</strong>
-                    </div>
+                    <template v-else>
+                        <p class="payment-eyebrow">Total</p>
+                        <strong class="account-number">{{
+                            formatMoney(order.total)
+                        }}</strong>
+                        <LetteButton
+                            v-if="isPaymentPending && order.payment.snap_url"
+                            :href="order.payment.snap_url"
+                            external
+                            block
+                        >
+                            Continue payment
+                        </LetteButton>
+                        <LetteButton
+                            v-else-if="
+                                isPaymentPending ||
+                                order.payment.status === 'failed'
+                            "
+                            :href="supportUrl"
+                            external
+                            block
+                            target="_blank"
+                            rel="noopener"
+                        >
+                            Contact us
+                        </LetteButton>
+                    </template>
 
-                    <a
-                        v-if="
-                            order.payment.status === 'pending' &&
-                            order.payment.snap_url
+                    <LetteButton
+                        :variant="
+                            isPaymentPending ||
+                            order.payment.status === 'failed'
+                                ? 'secondary'
+                                : 'primary'
                         "
-                        :href="order.payment.snap_url"
-                        class="primary-link"
+                        :href="shop.url()"
+                        block
                     >
-                        Continue Payment
-                    </a>
-                    <a
-                        v-else-if="order.payment.status === 'pending'"
-                        href="mailto:hello@lettelittle.com"
-                        class="primary-link"
-                    >
-                        Contact Support
-                    </a>
-                    <Link v-else :href="shop.url()" class="primary-link">
-                        Continue Shopping
-                    </Link>
-                    <Link :href="home.url()" class="secondary-link"
-                        >Back Home</Link
-                    >
+                        Continue shopping
+                    </LetteButton>
                 </aside>
+            </div>
+
+            <div class="confirmation-details">
+                <OrderPaymentProof
+                    :order-number="order.order_number"
+                    :status="order.status"
+                    :provider="order.payment.provider"
+                    :payment-proof="paymentProof"
+                />
+
+                <section class="detail-block" aria-labelledby="order-items">
+                    <h2 id="order-items">Your order</h2>
+                    <ul class="item-list">
+                        <li v-for="item in order.items" :key="item.id">
+                            <span>
+                                <strong>{{ item.product_name }}</strong>
+                                {{ item.variant_color }} /
+                                {{ item.variant_size }} ×
+                                {{ item.quantity }}
+                            </span>
+                            <span>{{ formatMoney(item.line_total) }}</span>
+                        </li>
+                    </ul>
+                    <dl class="totals">
+                        <div>
+                            <dt>Subtotal</dt>
+                            <dd>{{ formatMoney(order.subtotal) }}</dd>
+                        </div>
+                        <div>
+                            <dt>Shipping</dt>
+                            <dd>
+                                {{
+                                    order.shipping_cost > 0
+                                        ? formatMoney(order.shipping_cost)
+                                        : 'Quoted after order'
+                                }}
+                            </dd>
+                        </div>
+                        <div class="totals-total">
+                            <dt>Total</dt>
+                            <dd>{{ formatMoney(order.total) }}</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="detail-block" aria-labelledby="order-delivery">
+                    <h2 id="order-delivery">Delivery</h2>
+                    <p>
+                        {{ order.customer.name }} · {{ order.customer.phone }} ·
+                        {{ order.customer.email }}
+                    </p>
+                    <address>
+                        <span v-for="line in addressLines" :key="line">
+                            {{ line }}
+                        </span>
+                    </address>
+                    <p v-if="order.courier && order.tracking_number">
+                        Shipped with {{ order.courier }}. Tracking
+                        {{ order.tracking_number }}.
+                    </p>
+                    <p v-else class="muted">
+                        Courier shipping is confirmed after payment.
+                    </p>
+                    <p v-if="order.notes" class="muted">“{{ order.notes }}”</p>
+                </section>
             </div>
         </section>
     </StorefrontLayout>
@@ -340,267 +338,174 @@ const addressLines = [
 
 <style scoped>
 .confirmation-shell {
-    width: min(100% - 48px, 1220px);
+    width: min(100% - 2 * var(--lette-page-gutter), var(--lette-shop-width));
     margin: 0 auto;
-    padding: 70px 0 86px;
+    padding: var(--lette-page-head-top) 0 var(--lette-section-gap);
 }
 
-.success-card {
+.confirmation-top {
     display: grid;
-    justify-items: center;
-    gap: 14px;
-    margin-bottom: 30px;
-    border: 1px solid var(--lette-border);
-    background: var(--lette-surface);
-    padding: 48px 24px;
-    text-align: center;
-}
-
-.success-card > svg {
-    width: 42px;
-    height: 42px;
-    color: var(--lette-success);
-    stroke-width: 1.45;
-}
-
-.success-card p,
-.info-card p,
-.payment-card p {
-    color: var(--lette-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-}
-
-.success-card h1,
-.payment-card h2 {
-    color: var(--lette-brand);
-    font-family: var(--lette-heading-font);
-    font-weight: 400;
-}
-
-.success-card h1 {
-    max-width: 720px;
-    font-size: clamp(38px, 5vw, 62px);
-    line-height: 1.12;
-}
-
-.success-card span,
-.card-heading span,
-.item-list span,
-.customer-grid span,
-.payment-card > span,
-.summary-row,
-address,
-.order-notes {
-    color: var(--lette-muted);
-    font-size: 13px;
-    line-height: 1.75;
-}
-
-.success-card > span {
-    max-width: 650px;
-}
-
-.confirmation-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 40px;
     align-items: start;
 }
 
-.details-column,
-.info-card,
-.item-list,
-.payment-card {
+.confirmation-head {
     display: grid;
     gap: 16px;
+    justify-items: start;
 }
 
-.info-card,
-.payment-card {
-    border: 1px solid var(--lette-border);
-    background: var(--lette-surface);
-    padding: 24px;
-}
-
-.bank-details {
-    display: grid;
-    gap: 10px;
-    border: 1px solid var(--lette-line);
-    background: var(--lette-sand);
-    padding: 14px;
-}
-
-.bank-details span {
-    display: block;
-    color: var(--lette-muted);
-    font-size: 11px;
-    letter-spacing: 0.08em;
+.received {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--lette-success);
+    font-size: var(--lette-eyebrow-size);
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: var(--lette-eyebrow-tracking);
     text-transform: uppercase;
 }
 
-.bank-details strong {
-    color: var(--lette-ink);
-    font-size: 14px;
+.received svg {
+    width: 14px;
+    height: 14px;
 }
 
-.card-heading {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    border-bottom: 1px solid var(--lette-line);
-    padding-bottom: 16px;
-}
-
-.card-heading svg,
-.payment-card > svg {
-    width: 20px;
-    height: 20px;
+.confirmation-head h1 {
     color: var(--lette-brand);
-    stroke-width: 1.5;
+    font-family: var(--lette-heading-font);
+    font-size: var(--lette-h1-size);
+    font-weight: 400;
+    line-height: var(--lette-h1-line);
 }
 
-.status-grid,
-.customer-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
-.status-grid div,
-.customer-grid div {
-    display: grid;
-    gap: 3px;
-    border: 1px solid var(--lette-line);
-    background: var(--lette-canvas);
-    padding: 14px;
-}
-
-.status-grid strong,
-.customer-grid strong,
-.item-list strong,
-.summary-row strong {
-    color: var(--lette-ink);
-    font-weight: 600;
-}
-
-.item-list {
-    border-top: 1px solid var(--lette-line);
-    padding-top: 16px;
-}
-
-.item-list article {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 18px;
-}
-
-.item-list div {
-    display: grid;
-    gap: 3px;
-}
-
-.item-list em {
-    color: var(--lette-ink);
-    font-size: 13px;
-    font-style: normal;
-    font-weight: 600;
-}
-
-address {
-    display: grid;
-    gap: 2px;
-    border-top: 1px solid var(--lette-line);
-    padding-top: 16px;
-    font-style: normal;
-}
-
-.order-notes {
-    border-left: 2px solid var(--lette-border);
-    padding-left: 12px;
+.intro,
+.detail-block p,
+.detail-block address {
+    max-width: 60ch;
+    color: var(--lette-text);
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
 }
 
 .payment-card {
-    position: sticky;
-    top: 128px;
+    display: grid;
+    gap: 16px;
+    border: 1px solid var(--lette-line);
     background: var(--lette-sand);
+    padding: 24px;
 }
 
-.payment-card > svg {
-    width: 28px;
-    height: 28px;
+.payment-eyebrow {
+    color: var(--lette-muted);
+    font-size: var(--lette-eyebrow-size);
+    font-weight: 700;
+    letter-spacing: var(--lette-eyebrow-tracking);
+    text-transform: uppercase;
 }
 
-.payment-card h2 {
-    font-size: 34px;
+.copy-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--lette-text);
+    font-size: var(--lette-body-size);
 }
 
-.summary-row {
+.copy-row strong {
+    color: var(--lette-ink);
+    font-weight: 600;
+}
+
+.account-number,
+.copy-row .account-number {
+    color: var(--lette-brand);
+    font-family: var(--lette-heading-font);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 32px;
+    letter-spacing: 0.04em;
+}
+
+.confirmation-details {
+    display: grid;
+    gap: 40px;
+    max-width: 760px;
+    margin-top: 56px;
+}
+
+.detail-block {
+    display: grid;
+    gap: 12px;
+    border-top: 1px solid var(--lette-line);
+    padding-top: 24px;
+}
+
+.detail-block h2 {
+    color: var(--lette-brand);
+    font-family: var(--lette-heading-font);
+    font-size: var(--lette-h3-size);
+    font-weight: 400;
+    line-height: var(--lette-h3-line);
+}
+
+.detail-block address {
+    display: grid;
+    font-style: normal;
+}
+
+.detail-block .muted {
+    color: var(--lette-muted);
+}
+
+.item-list {
+    display: grid;
+    gap: 8px;
+}
+
+.item-list li,
+.totals div {
     display: flex;
     justify-content: space-between;
     gap: 16px;
+    color: var(--lette-text);
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
+}
+
+.item-list strong {
+    margin-right: 6px;
+    color: var(--lette-ink);
+    font-weight: 600;
+}
+
+.totals {
+    display: grid;
+    gap: 6px;
     border-top: 1px solid var(--lette-line);
     padding-top: 12px;
 }
 
-.total-row strong,
-.total-row span {
-    color: var(--lette-ink);
-}
-
-.primary-link,
-.secondary-link {
-    display: inline-flex;
-    min-height: var(--lette-cta-height);
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--lette-brand);
-    padding: 0 var(--lette-cta-padding);
-    font-size: var(--lette-cta-size);
-    font-weight: 700;
-    letter-spacing: var(--lette-cta-tracking);
-    text-transform: uppercase;
-}
-
-.primary-link {
-    background: var(--lette-brand);
-    color: var(--lette-surface);
-}
-
-.secondary-link {
-    background: var(--lette-surface);
-    color: var(--lette-text);
+.totals .totals-total {
+    color: var(--lette-brand);
+    font-family: var(--lette-heading-font);
+    font-size: var(--lette-h3-size);
+    line-height: var(--lette-h3-line);
 }
 
 @media (max-width: 900px) {
-    .confirmation-shell {
-        width: min(100% - 32px, 1220px);
-        padding-top: 52px;
-    }
-
-    .confirmation-layout,
-    .status-grid,
-    .customer-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .payment-card {
-        position: static;
-    }
-}
-
-@media (max-width: 560px) {
-    .success-card,
-    .info-card,
-    .payment-card {
-        padding: 18px;
-    }
-
-    .item-list article {
-        grid-template-columns: 1fr;
-        gap: 6px;
+    .confirmation-top {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
     }
 }
 </style>

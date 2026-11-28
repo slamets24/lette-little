@@ -251,8 +251,7 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 
 .quantity-control {
     display: grid;
-    grid-template-columns: 44px 42px 44px;
-    min-height: 44px;
+    grid-template-columns: 48px 44px 48px;
     border: 1px solid var(--lette-border);
     background: var(--lette-canvas);
 }
@@ -263,6 +262,10 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
     display: grid;
     place-items: center;
     color: var(--lette-text);
+}
+
+.quantity-control button {
+    min-height: 48px;
 }
 
 .quantity-control span {
@@ -356,7 +359,7 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
     .quantity-control {
         grid-column: 2 / 3;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        width: min(100%, 156px);
+        width: min(100%, 160px);
     }
 
     .line-total {
