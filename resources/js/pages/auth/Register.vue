@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { nextTick, onUnmounted } from 'vue';
 import InputError from '@/components/InputError.vue';
 import LetteButton from '@/components/lette/LetteButton.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
@@ -21,6 +22,16 @@ defineOptions({
             'Signup is for customers. Admin accounts are created by superadmin.',
     },
 });
+
+let active = true;
+onUnmounted(() => { active = false; });
+
+const focusFirstError = async (errors: Record<string, string>): Promise<void> => {
+    await nextTick();
+    if (!active) return;
+    const field = ['name', 'email', 'password', 'password_confirmation'].find((name) => errors[name]);
+    if (field) document.getElementById(field)?.focus();
+};
 </script>
 
 <template>
@@ -28,6 +39,7 @@ defineOptions({
 
     <Form
         v-bind="store.form()"
+        @error="focusFirstError"
         :reset-on-success="['password', 'password_confirmation']"
         v-slot="{ errors, processing }"
         class="flex flex-col gap-6"

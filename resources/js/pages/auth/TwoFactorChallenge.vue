@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, nextTick, onUnmounted, ref, watchEffect } from 'vue';
 import InputError from '@/components/InputError.vue';
 import LetteButton from '@/components/lette/LetteButton.vue';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,21 @@ import type { TwoFactorConfigContent } from '@/types';
 
 const showRecoveryInput = ref<boolean>(false);
 const code = ref<string>('');
+let focusOtp = false;
+let active = true;
+onUnmounted(() => { active = false; });
+
+const handleOtpError = (errors: Record<string, string>): void => {
+    code.value = '';
+    focusOtp = !!errors.code;
+};
+
+const finishOtp = async (): Promise<void> => {
+    if (!focusOtp) return;
+    focusOtp = false;
+    await nextTick();
+    if (active && !showRecoveryInput.value) document.getElementById('otp')?.focus();
+};
 
 const authConfigContent = computed<TwoFactorConfigContent>(() => {
     if (showRecoveryInput.value) {
@@ -56,7 +71,8 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 v-bind="store.form()"
                 class="space-y-4"
                 reset-on-error
-                @error="code = ''"
+                @error="handleOtpError"
+                @finish="finishOtp"
                 #default="{ errors, processing, clearErrors }"
             >
                 <input type="hidden" name="code" :value="code" />
@@ -67,6 +83,8 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                         <InputOTP
                             id="otp"
                             v-model="code"
+                            :aria-invalid="errors.code ? 'true' : undefined"
+                            :aria-describedby="errors.code ? 'otp-error' : undefined"
                             :maxlength="6"
                             :disabled="processing"
                             autofocus
@@ -80,7 +98,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                             </InputOTPGroup>
                         </InputOTP>
                     </div>
-                    <InputError :message="errors.code" />
+                    <InputError id="otp-error" role="alert" :message="errors.code" />
                 </div>
                 <LetteButton type="submit" block :disabled="processing"
                     >Continue</LetteButton
