@@ -5,7 +5,9 @@ namespace App\Services\Order;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\StockMovementType;
+use App\Jobs\SyncStockAcrossChannelsJob;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use App\Models\StockMovement;
 use Illuminate\Support\Facades\DB;
@@ -108,22 +110,30 @@ class OrderFulfillmentManager
             $order->loadMissing('items');
 
             foreach ($order->items as $item) {
-                ProductVariant::query()
-                    ->whereKey($item->product_variant_id)
-                    ->lockForUpdate()
-                    ->firstOrFail()
-                    ->increment('stock', $item->quantity);
-
-                StockMovement::query()->create([
-                    'product_variant_id' => $item->product_variant_id,
-                    'quantity' => $item->quantity,
-                    'type' => StockMovementType::Cancellation,
-                    'reference_type' => Order::class,
-                    'reference_id' => $order->id,
-                    'notes' => "Cancelled order {$order->order_number} item {$item->id}",
-                ]);
+                $this->releaseItemStock($order, $item);
             }
         }, attempts: 3);
+    }
+
+    private function releaseItemStock(Order $order, OrderItem $item): void
+    {
+        $variant = ProductVariant::query()
+            ->whereKey($item->product_variant_id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $variant->increment('stock', $item->quantity);
+
+        StockMovement::query()->create([
+            'product_variant_id' => $item->product_variant_id,
+            'quantity' => $item->quantity,
+            'type' => StockMovementType::Cancellation,
+            'reference_type' => Order::class,
+            'reference_id' => $order->id,
+            'notes' => "Cancelled order {$order->order_number} item {$item->id}",
+        ]);
+
+        SyncStockAcrossChannelsJob::dispatch($variant->id, $variant->available_stock)->afterCommit();
     }
 
     public function canTransition(OrderStatus $from, OrderStatus $to): bool

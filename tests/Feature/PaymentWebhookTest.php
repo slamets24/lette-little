@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\StockMovementType;
+use App\Jobs\SyncStockAcrossChannelsJob;
 use App\Mail\OrderPaidMail;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -13,6 +14,7 @@ use App\Models\ProductVariant;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class PaymentWebhookTest extends TestCase
@@ -88,6 +90,7 @@ class PaymentWebhookTest extends TestCase
 
     public function test_expired_webhook_marks_failed_cancels_order_and_releases_stock_once(): void
     {
+        Queue::fake();
         [$order, $variant] = $this->createReservedOrder();
         $reservedStock = $variant->fresh()->stock;
 
@@ -110,6 +113,8 @@ class PaymentWebhookTest extends TestCase
             'reference_type' => Order::class,
             'reference_id' => $order->id,
         ]);
+        Queue::assertPushedTimes(SyncStockAcrossChannelsJob::class, 1);
+        Queue::assertPushed(SyncStockAcrossChannelsJob::class, fn (SyncStockAcrossChannelsJob $job): bool => $job->variantId === $variant->id && $job->newStock === $variant->fresh()->available_stock);
     }
 
     public function test_completed_payment_cannot_be_downgraded_by_late_failed_webhook(): void

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\StockMovementType;
+use App\Jobs\SyncStockAcrossChannelsJob;
 use App\Mail\OrderPaidMail;
 use App\Mail\OrderShippedMail;
 use App\Models\Address;
@@ -17,6 +18,7 @@ use App\Models\User;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -278,6 +280,7 @@ class AdminOrderTest extends TestCase
 
     public function test_admin_can_cancel_pending_order_and_release_stock_once(): void
     {
+        Queue::fake();
         [$order, $variant] = $this->createReservedOrder();
         $reservedStock = $variant->fresh()->stock;
         $admin = User::factory()->admin()->create();
@@ -296,6 +299,8 @@ class AdminOrderTest extends TestCase
             ->where('type', StockMovementType::Cancellation)
             ->where('reference_id', $order->id)
             ->count());
+        Queue::assertPushedTimes(SyncStockAcrossChannelsJob::class, 1);
+        Queue::assertPushed(SyncStockAcrossChannelsJob::class, fn (SyncStockAcrossChannelsJob $job): bool => $job->variantId === $variant->id && $job->newStock === $variant->fresh()->available_stock);
     }
 
     /**
