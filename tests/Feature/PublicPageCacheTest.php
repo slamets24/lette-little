@@ -7,6 +7,7 @@ use App\Models\Collection;
 use App\Models\EventPromo;
 use App\Models\Product;
 use App\Models\StoreContentSetting;
+use App\Services\PublicPageCache;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -128,6 +129,47 @@ class PublicPageCacheTest extends TestCase
         Product::withTrashed()->where('slug', 'cloud-dress')->firstOrFail()->restore();
 
         $this->assertSame(['Cloud Dress'], $this->productNames($this->get(route('shop'))));
+    }
+
+    public function test_a_read_that_finishes_after_a_flush_does_not_store_stale_data(): void
+    {
+        $cache = app(PublicPageCache::class);
+
+        $staleRead = $cache->remember(PublicPageCache::SHOP_PRODUCTS, PublicPageCache::NO_VARIANT, function () use ($cache): array {
+            $cache->flush();
+
+            return ['old'];
+        });
+
+        $nextRead = $cache->remember(PublicPageCache::SHOP_PRODUCTS, PublicPageCache::NO_VARIANT, fn (): array => ['new']);
+
+        $this->assertSame(['old'], $staleRead);
+        $this->assertSame(['new'], $nextRead);
+    }
+
+    public function test_a_product_saved_while_the_listing_is_being_built_shows_on_the_next_visit(): void
+    {
+        $cache = app(PublicPageCache::class);
+
+        $cache->remember(PublicPageCache::SHOP_PRODUCTS, PublicPageCache::NO_VARIANT, function (): array {
+            Product::query()->where('slug', 'cloud-dress')->firstOrFail()->update(['name' => 'Cloud Dress Renamed']);
+
+            return [];
+        });
+
+        $this->assertContains('Cloud Dress Renamed', $this->productNames($this->get(route('shop'))));
+    }
+
+    public function test_entries_are_reused_until_the_next_flush(): void
+    {
+        $cache = app(PublicPageCache::class);
+        $cache->remember(PublicPageCache::HOME, PublicPageCache::NO_VARIANT, fn (): array => ['first']);
+
+        $this->assertSame(['first'], $cache->remember(PublicPageCache::HOME, PublicPageCache::NO_VARIANT, fn (): array => ['second']));
+
+        $cache->flush();
+
+        $this->assertSame(['third'], $cache->remember(PublicPageCache::HOME, PublicPageCache::NO_VARIANT, fn (): array => ['third']));
     }
 
     /**

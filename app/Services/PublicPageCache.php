@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\EventPromo;
 use Closure;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 /**
  * Caches the catalog data behind the public storefront pages.
@@ -13,6 +14,10 @@ use Illuminate\Support\Facades\Cache;
  * Each entry remembers the variant it was built for, such as the active
  * promotion, so a different variant rebuilds it instead of serving stale
  * prices. Catalog models flush every entry when they change.
+ *
+ * Entry keys include a generation token. A flush starts a new generation, so
+ * a slow read that began before the flush stores its result under the old
+ * generation, where no later read looks; the stale result simply expires.
  */
 class PublicPageCache
 {
@@ -22,9 +27,9 @@ class PublicPageCache
 
     public const CATALOG_FACETS = 'catalog-facets';
 
-    private const KEYS = [self::HOME, self::SHOP_PRODUCTS, self::CATALOG_FACETS];
-
     private const PREFIX = 'public-pages.';
+
+    private const GENERATION_KEY = self::PREFIX.'generation';
 
     public const NO_VARIANT = 'all';
 
@@ -40,26 +45,43 @@ class PublicPageCache
      */
     public function remember(string $key, string $variant, Closure $callback): array
     {
-        $cached = Cache::get(self::PREFIX.$key);
+        $entryKey = self::PREFIX.$this->generation().'.'.$key;
+        $cached = Cache::get($entryKey);
 
         if (is_array($cached) && ($cached['variant'] ?? null) === $variant) {
             return $cached['data'];
         }
 
         $data = $callback();
-        Cache::put(self::PREFIX.$key, ['variant' => $variant, 'data' => $data], (int) config('cache.public_pages_ttl'));
+        Cache::put($entryKey, ['variant' => $variant, 'data' => $data], (int) config('cache.public_pages_ttl'));
 
         return $data;
     }
 
     /**
-     * Drop every public page entry.
+     * Retire every public page entry by starting a new generation.
      */
     public function flush(): void
     {
-        foreach (self::KEYS as $key) {
-            Cache::forget(self::PREFIX.$key);
+        Cache::forever(self::GENERATION_KEY, $this->newGeneration());
+    }
+
+    private function generation(): string
+    {
+        $generation = Cache::get(self::GENERATION_KEY);
+
+        if (is_string($generation)) {
+            return $generation;
         }
+
+        Cache::add(self::GENERATION_KEY, $this->newGeneration());
+
+        return (string) Cache::get(self::GENERATION_KEY);
+    }
+
+    private function newGeneration(): string
+    {
+        return Str::random(16);
     }
 
     /**
