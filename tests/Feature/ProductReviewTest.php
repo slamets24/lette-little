@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Services\ProductReviewService;
+use App\Services\PublicPageCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -112,6 +113,50 @@ class ProductReviewTest extends TestCase
         $item->order->update(['notes' => 'Tolong bungkus kado.']);
 
         $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 0));
+    }
+
+    public function test_order_status_changes_that_keep_reviews_visible_do_not_flush_the_cache(): void
+    {
+        $order = Order::factory()->create(['status' => OrderStatus::Packed]);
+        $cache = $this->spy(PublicPageCache::class);
+
+        $order->update(['status' => OrderStatus::Shipped]);
+
+        $cache->shouldNotHaveReceived('flush');
+    }
+
+    public function test_cancelling_an_order_flushes_the_cache(): void
+    {
+        $order = Order::factory()->create(['status' => OrderStatus::Shipped]);
+        $cache = $this->spy(PublicPageCache::class);
+
+        $order->update(['status' => OrderStatus::Cancelled]);
+
+        $cache->shouldHaveReceived('flush')->once();
+    }
+
+    public function test_payment_status_changes_flush_only_when_entering_or_leaving_completed(): void
+    {
+        $payment = Payment::factory()->for(Order::factory())->create(['status' => PaymentStatus::Pending]);
+        $cache = $this->spy(PublicPageCache::class);
+
+        $payment->update(['status' => PaymentStatus::Failed]);
+        $cache->shouldNotHaveReceived('flush');
+
+        $payment->update(['status' => PaymentStatus::Completed]);
+        $cache->shouldHaveReceived('flush')->once();
+    }
+
+    public function test_restoring_a_deleted_order_shows_its_review_on_the_cached_home_page_again(): void
+    {
+        $item = $this->paidItem(User::factory()->create());
+        Testimonial::factory()->for($item, 'orderItem')->create(['approved_at' => now()]);
+        $item->order->delete();
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 0));
+
+        Order::withTrashed()->findOrFail($item->order_id)->restore();
+
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 1));
     }
 
     private function paidItem(User $user): OrderItem
