@@ -10,7 +10,8 @@ use Illuminate\Support\Str;
 /**
  * Caches the catalog data behind the public storefront pages.
  *
- * Entries are plain arrays (the cache store does not unserialize objects).
+ * Entries are stored as plain JSON-shaped arrays: the cache store does not
+ * unserialize objects, so a collection left inside would come back broken.
  * Each entry remembers the variant it was built for, such as the active
  * promotion, so a different variant rebuilds it instead of serving stale
  * prices. Catalog models flush every entry when they change.
@@ -52,7 +53,7 @@ class PublicPageCache
             return $cached['data'];
         }
 
-        $data = $callback();
+        $data = $this->toPlainArray($callback());
         Cache::put($entryKey, ['variant' => $variant, 'data' => $data], (int) config('cache.public_pages_ttl'));
 
         return $data;
@@ -64,6 +65,18 @@ class PublicPageCache
     public function flush(): void
     {
         Cache::forever(self::GENERATION_KEY, $this->newGeneration());
+    }
+
+    /**
+     * Turn collections and other serializable objects into plain arrays, the
+     * same shape Inertia sends to the browser.
+     *
+     * @param  array<array-key, mixed>  $data
+     * @return array<array-key, mixed>
+     */
+    private function toPlainArray(array $data): array
+    {
+        return json_decode(json_encode($data, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
     }
 
     private function generation(): string

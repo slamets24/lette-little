@@ -10,6 +10,7 @@ use App\Models\StoreContentSetting;
 use App\Services\PublicPageCache;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -129,6 +130,19 @@ class PublicPageCacheTest extends TestCase
         Product::withTrashed()->where('slug', 'cloud-dress')->firstOrFail()->restore();
 
         $this->assertSame(['Cloud Dress'], $this->productNames($this->get(route('shop'))));
+    }
+
+    public function test_cached_listings_keep_their_lists_when_the_store_serializes_values(): void
+    {
+        config(['cache.stores.array.serialize' => true]);
+        Cache::forgetDriver('array');
+
+        $this->get(route('shop'))->assertOk();
+        $listed = collect($this->get(route('shop'))->viewData('page')['props']['products'])->firstWhere('slug', 'cloud-dress');
+
+        $this->assertTrue(array_is_list($listed['available_sizes']));
+        $this->assertTrue(array_is_list($listed['swatches']));
+        $this->assertNotEmpty($listed['available_sizes']);
     }
 
     public function test_a_read_that_finishes_after_a_flush_does_not_store_stale_data(): void
