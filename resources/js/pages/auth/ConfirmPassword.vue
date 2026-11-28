@@ -44,6 +44,10 @@ defineOptions({
                 <Label htmlFor="password">Password</Label>
                 <PasswordInput
                     id="password"
+                    :aria-invalid="errors.password ? 'true' : undefined"
+                    :aria-describedby="
+                        errors.password ? 'password-error' : undefined
+                    "
                     name="password"
                     class="mt-1 block w-full"
                     required
@@ -51,7 +55,7 @@ defineOptions({
                     autofocus
                 />
 
-                <InputError :message="errors.password" />
+                <InputError id="password-error" :message="errors.password" />
             </div>
 
             <div class="flex items-center">

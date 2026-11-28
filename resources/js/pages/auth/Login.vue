@@ -49,6 +49,8 @@ defineProps<{
                 <Label for="email">Email address</Label>
                 <Input
                     id="email"
+                    :aria-invalid="errors.email ? 'true' : undefined"
+                    :aria-describedby="errors.email ? 'email-error' : undefined"
                     type="email"
                     name="email"
                     required
@@ -57,7 +59,7 @@ defineProps<{
                     autocomplete="email"
                     placeholder="you@example.com"
                 />
-                <InputError :message="errors.email" />
+                <InputError id="email-error" :message="errors.email" />
             </div>
 
             <div class="grid gap-2">
@@ -74,13 +76,17 @@ defineProps<{
                 </div>
                 <PasswordInput
                     id="password"
+                    :aria-invalid="errors.password ? 'true' : undefined"
+                    :aria-describedby="
+                        errors.password ? 'password-error' : undefined
+                    "
                     name="password"
                     required
                     :tabindex="2"
                     autocomplete="current-password"
                     placeholder="Password"
                 />
-                <InputError :message="errors.password" />
+                <InputError id="password-error" :message="errors.password" />
             </div>
 
             <div class="flex items-center justify-between">

@@ -106,13 +106,21 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 #default="{ errors, processing, clearErrors }"
             >
                 <Input
+                    id="recovery_code"
+                    :aria-invalid="errors.recovery_code ? 'true' : undefined"
+                    :aria-describedby="
+                        errors.recovery_code ? 'recovery_code-error' : undefined
+                    "
                     name="recovery_code"
                     type="text"
                     placeholder="Enter recovery code"
                     :autofocus="showRecoveryInput"
                     required
                 />
-                <InputError :message="errors.recovery_code" />
+                <InputError
+                    id="recovery_code-error"
+                    :message="errors.recovery_code"
+                />
                 <LetteButton type="submit" block :disabled="processing"
                     >Continue</LetteButton
                 >

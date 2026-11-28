@@ -39,6 +39,8 @@ const inputEmail = ref(props.email);
                 <Label for="email">Email</Label>
                 <Input
                     id="email"
+                    :aria-invalid="errors.email ? 'true' : undefined"
+                    :aria-describedby="errors.email ? 'email-error' : undefined"
                     type="email"
                     name="email"
                     autocomplete="email"
@@ -46,13 +48,21 @@ const inputEmail = ref(props.email);
                     class="mt-1 block w-full"
                     readonly
                 />
-                <InputError :message="errors.email" class="mt-2" />
+                <InputError
+                    id="email-error"
+                    :message="errors.email"
+                    class="mt-2"
+                />
             </div>
 
             <div class="grid gap-2">
                 <Label for="password">Password</Label>
                 <PasswordInput
                     id="password"
+                    :aria-invalid="errors.password ? 'true' : undefined"
+                    :aria-describedby="
+                        errors.password ? 'password-error' : undefined
+                    "
                     name="password"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
@@ -60,20 +70,31 @@ const inputEmail = ref(props.email);
                     placeholder="Password"
                     :passwordrules="passwordRules"
                 />
-                <InputError :message="errors.password" />
+                <InputError id="password-error" :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
                 <Label for="password_confirmation"> Confirm password </Label>
                 <PasswordInput
                     id="password_confirmation"
+                    :aria-invalid="
+                        errors.password_confirmation ? 'true' : undefined
+                    "
+                    :aria-describedby="
+                        errors.password_confirmation
+                            ? 'password_confirmation-error'
+                            : undefined
+                    "
                     name="password_confirmation"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
                     placeholder="Confirm password"
                     :passwordrules="passwordRules"
                 />
-                <InputError :message="errors.password_confirmation" />
+                <InputError
+                    id="password_confirmation-error"
+                    :message="errors.password_confirmation"
+                />
             </div>
 
             <LetteButton

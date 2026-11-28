@@ -37,13 +37,15 @@ defineProps<{
                 <Label for="email">Email address</Label>
                 <Input
                     id="email"
+                    :aria-invalid="errors.email ? 'true' : undefined"
+                    :aria-describedby="errors.email ? 'email-error' : undefined"
                     type="email"
                     name="email"
                     autocomplete="off"
                     autofocus
                     placeholder="email@example.com"
                 />
-                <InputError :message="errors.email" />
+                <InputError id="email-error" :message="errors.email" />
             </div>
 
             <div class="my-6">
