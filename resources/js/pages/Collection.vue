@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import { categories } from '@/data/lette';
 import { category as shopCategory } from '@/routes/shop';
@@ -29,8 +30,10 @@ import { category as shopCategory } from '@/routes/shop';
                 <div>
                     <span>{{ category.name }}</span>
                     <p>{{ category.intro }}</p>
-                    <Link :href="shopCategory.url(category.slug)"
-                        >SHOP {{ category.name.toUpperCase() }}</Link
+                    <LetteButton
+                        variant="text"
+                        :href="shopCategory.url(category.slug)"
+                        >Shop {{ category.name }}</LetteButton
                     >
                 </div>
             </article>
@@ -110,14 +113,8 @@ import { category as shopCategory } from '@/routes/shop';
     line-height: var(--lette-body-line);
 }
 
-.collection-card a {
-    width: fit-content;
-    margin-top: 24px;
-    border-bottom: 1px solid var(--lette-brand);
-    color: var(--lette-text);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+.collection-card .lette-button {
+    margin-top: 12px;
 }
 
 @media (max-width: 900px) {

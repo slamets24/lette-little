@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { Minus, Plus, ShoppingBag, Trash2 } from '@lucide/vue';
 import { show as checkout } from '@/actions/App/Http/Controllers/CheckoutController';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import type { CartItem } from '@/composables/useCart';
 import { useCart } from '@/composables/useCart';
@@ -129,10 +130,12 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
                         Shipping and payment will be confirmed in the secure
                         checkout flow.
                     </small>
-                    <Link :href="checkout.url()" class="checkout-link">
+                    <LetteButton :href="checkout.url()" block>
                         Checkout
-                    </Link>
-                    <Link :href="shop.url()">Continue Shopping</Link>
+                    </LetteButton>
+                    <LetteButton variant="secondary" :href="shop.url()" block>
+                        Continue Shopping
+                    </LetteButton>
                 </aside>
             </div>
 
@@ -143,7 +146,7 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
                     Add your favorite soft essentials first, then continue to
                     checkout.
                 </p>
-                <Link :href="shop.url()">Shop Now</Link>
+                <LetteButton :href="shop.url()">Shop Now</LetteButton>
             </section>
         </section>
     </StorefrontLayout>
@@ -222,7 +225,7 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 
 .cart-item {
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr) auto auto 42px;
+    grid-template-columns: 112px minmax(0, 1fr) auto auto 44px;
     gap: 18px;
     align-items: center;
     border: 1px solid var(--lette-line);
@@ -268,8 +271,8 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 
 .quantity-control {
     display: grid;
-    grid-template-columns: 36px 42px 36px;
-    min-height: 38px;
+    grid-template-columns: 44px 42px 44px;
+    min-height: 44px;
     border: 1px solid var(--lette-border);
     background: var(--lette-canvas);
 }
@@ -303,8 +306,8 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 }
 
 .remove-button {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--lette-line);
     background: var(--lette-canvas);
 }
@@ -328,37 +331,6 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
     padding: 16px 0;
     color: var(--lette-text);
     font-size: 14px;
-}
-
-.summary-card button,
-.summary-card a,
-.empty-cart a {
-    display: inline-flex;
-    min-height: var(--lette-cta-height);
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--lette-brand);
-    padding: 0 var(--lette-cta-padding);
-    font-size: var(--lette-cta-size);
-    font-weight: 700;
-    letter-spacing: var(--lette-cta-tracking);
-    text-transform: uppercase;
-}
-
-.summary-card button,
-.summary-card a.checkout-link,
-.empty-cart a {
-    background: var(--lette-brand);
-    color: var(--lette-surface);
-}
-
-.summary-card a {
-    background: var(--lette-surface);
-    color: var(--lette-text);
-}
-
-.summary-card a.checkout-link {
-    color: var(--lette-surface);
 }
 
 .empty-cart {
@@ -398,7 +370,7 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 
 @media (max-width: 640px) {
     .cart-item {
-        grid-template-columns: 86px minmax(0, 1fr) 42px;
+        grid-template-columns: 86px minmax(0, 1fr) 44px;
         gap: 12px;
     }
 

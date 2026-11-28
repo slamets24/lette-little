@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { Cloud } from '@lucide/vue';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import { asset, benefits } from '@/data/lette';
+import { collection } from '@/routes';
 </script>
 
 <template>
@@ -19,7 +21,9 @@ import { asset, benefits } from '@/data/lette';
                     Every piece starts with soft fabric, easy movement, and a
                     promise to keep little beginnings beautifully simple.
                 </span>
-                <Link href="/collection">EXPLORE COLLECTION</Link>
+                <LetteButton :href="collection.url()"
+                    >Explore collection</LetteButton
+                >
             </div>
             <img
                 :src="asset('story.jpg')"
@@ -97,20 +101,8 @@ import { asset, benefits } from '@/data/lette';
     line-height: var(--lette-body-line);
 }
 
-.about-hero a {
-    display: inline-flex;
-    min-height: var(--lette-cta-height);
-    align-items: center;
-    justify-content: center;
-    margin-top: 30px;
-    border: 1px solid var(--lette-border);
-    background: var(--lette-surface);
-    padding: 0 var(--lette-cta-padding);
-    color: var(--lette-text);
-    font-size: var(--lette-cta-size);
-    font-weight: 700;
-    letter-spacing: var(--lette-cta-tracking);
-    text-transform: uppercase;
+.about-hero .lette-button {
+    margin-top: 32px;
 }
 
 .about-hero img {

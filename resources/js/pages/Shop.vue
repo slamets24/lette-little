@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Search, SlidersHorizontal } from '@lucide/vue';
 import { computed, onMounted, reactive, ref } from 'vue';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import ProductCard from '@/components/lette/ProductCard.vue';
 import type { ProductCardProduct } from '@/components/lette/ProductCard.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
@@ -207,26 +208,26 @@ function resetFilters() {
                 In stock
             </label>
 
-            <button type="submit"><SlidersHorizontal /> Apply</button>
+            <LetteButton type="submit"><SlidersHorizontal /> Apply</LetteButton>
         </form>
 
         <section class="category-tabs" aria-label="Product categories">
-            <button
-                type="button"
-                :class="{ active: form.category === '' }"
+            <LetteButton
+                variant="chip"
+                :selected="form.category === ''"
                 @click="setCategory('')"
             >
                 All Products
-            </button>
-            <button
+            </LetteButton>
+            <LetteButton
                 v-for="category in categoryOptions"
                 :key="category.slug"
-                type="button"
-                :class="{ active: form.category === category.slug }"
+                variant="chip"
+                :selected="form.category === category.slug"
                 @click="setCategory(category.slug)"
             >
                 {{ category.name }}
-            </button>
+            </LetteButton>
         </section>
 
         <section
@@ -234,47 +235,51 @@ function resetFilters() {
             class="category-tabs"
             aria-label="Koleksi produk"
         >
-            <button
-                type="button"
-                :class="{ active: !form.collection }"
+            <LetteButton
+                variant="chip"
+                :selected="!form.collection"
                 @click="
                     form.collection = '';
                     applyFilters();
                 "
             >
                 Semua koleksi
-            </button>
-            <button
+            </LetteButton>
+            <LetteButton
                 v-for="collection in collections"
                 :key="collection.id"
-                type="button"
-                :class="{ active: form.collection === collection.slug }"
+                variant="chip"
+                :selected="form.collection === collection.slug"
                 @click="
                     form.collection = collection.slug;
                     applyFilters();
                 "
             >
                 {{ collection.name }}
-            </button>
+            </LetteButton>
         </section>
 
         <section class="size-tabs" aria-label="Product sizes">
-            <button
+            <LetteButton
                 v-for="size in sizeOptions"
                 :key="size"
-                type="button"
-                :class="{ active: form.size === size }"
+                variant="chip"
+                :selected="form.size === size"
                 @click="setSize(size)"
             >
                 {{ size }}
-            </button>
+            </LetteButton>
         </section>
 
         <div class="shop-results">
             <p aria-live="polite">Showing {{ resultLabel }}</p>
-            <button v-if="hasActiveFilters" type="button" @click="resetFilters">
+            <LetteButton
+                v-if="hasActiveFilters"
+                variant="secondary"
+                @click="resetFilters"
+            >
                 Clear filters
-            </button>
+            </LetteButton>
         </div>
 
         <section
@@ -292,7 +297,9 @@ function resetFilters() {
         <section v-else class="empty-state">
             <h2>No products found.</h2>
             <p>Try a different category, size, or search term.</p>
-            <button type="button" @click="resetFilters">Reset filters</button>
+            <LetteButton variant="secondary" @click="resetFilters">
+                Reset filters
+            </LetteButton>
         </section>
     </StorefrontLayout>
 </template>
@@ -347,11 +354,7 @@ function resetFilters() {
 }
 
 .shop-search-field,
-.price-field label,
-.shop-toolbar button,
-.category-tabs button,
-.size-tabs button,
-.empty-state button {
+.price-field label {
     border: 1px solid var(--lette-border);
     background: var(--lette-surface);
     color: var(--lette-text);
@@ -403,17 +406,6 @@ function resetFilters() {
     letter-spacing: 0.04em;
 }
 
-.shop-results button {
-    min-height: 32px;
-    border: 0;
-    background: transparent;
-    color: var(--lette-text);
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
 .shop-toolbar svg {
     width: 18px;
     height: 18px;
@@ -428,18 +420,6 @@ function resetFilters() {
     background: transparent;
     color: var(--lette-text);
     font-size: 13px;
-}
-
-.shop-toolbar button {
-    display: inline-flex;
-    min-height: var(--lette-cta-height);
-    align-items: center;
-    gap: 8px;
-    padding: 0 var(--lette-cta-padding);
-    font-size: var(--lette-cta-size);
-    font-weight: 700;
-    letter-spacing: var(--lette-cta-tracking);
-    text-transform: uppercase;
 }
 
 .stock-toggle {
@@ -477,22 +457,6 @@ function resetFilters() {
     margin-bottom: 34px;
 }
 
-.category-tabs button,
-.size-tabs button {
-    min-height: 38px;
-    padding: 0 15px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.category-tabs button.active,
-.size-tabs button.active {
-    border-color: var(--lette-brand);
-    background: var(--lette-brand);
-    color: var(--lette-surface);
-}
-
 .product-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -524,13 +488,8 @@ function resetFilters() {
     line-height: var(--lette-body-line);
 }
 
-.empty-state button {
-    min-height: 42px;
+.empty-state .lette-button {
     margin-top: 8px;
-    padding: 0 var(--lette-cta-padding);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
 }
 
 @media (max-width: 780px) {
@@ -552,7 +511,7 @@ function resetFilters() {
     }
 
     .stock-toggle {
-        min-height: 42px;
+        min-height: var(--lette-cta-height);
     }
 }
 </style>
