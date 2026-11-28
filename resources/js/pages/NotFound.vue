@@ -105,10 +105,12 @@ h1 {
 @media (max-width: 767px) {
     .not-found-actions {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         width: 100%;
     }
 
-    .not-found-actions > * {
+    /* LetteButton sizes itself to its label, so phones stretch it here. */
+    .not-found-actions > .lette-button {
         width: 100%;
     }
 }
