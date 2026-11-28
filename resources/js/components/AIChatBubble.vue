@@ -2,6 +2,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { Cloud, Send, X } from '@lucide/vue';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { OPEN_SUPPORT_CHAT_EVENT } from '@/lib/supportChat';
 
 interface ChatMessage {
     id: string;
@@ -81,7 +82,7 @@ function handleOutsideClick(e: MouseEvent) {
 
     if (modal && !modal.contains(e.target as Node)) {
         const btn = (e.target as HTMLElement)?.closest(
-            '[aria-label="Buka Chat Customer Support Lette Little"]',
+            '[aria-label="Buka Chat Customer Support Lette Little"], [data-opens-chat]',
         );
 
         if (!btn) {
@@ -109,6 +110,11 @@ function toggleChat() {
             inputField.value?.focus();
         });
     }
+}
+
+function openChat() {
+    isOpen.value = true;
+    showTooltip.value = false;
 }
 
 function openWhatsApp() {
@@ -251,6 +257,7 @@ onMounted(() => {
     checkMobile();
     window.addEventListener('resize', checkMobile);
     document.addEventListener('click', handleOutsideClick);
+    window.addEventListener(OPEN_SUPPORT_CHAT_EVENT, openChat);
 
     if (props.startOpen) {
         isOpen.value = true;
@@ -271,6 +278,7 @@ onMounted(() => {
 onUnmounted(() => {
     window.removeEventListener('resize', checkMobile);
     document.removeEventListener('click', handleOutsideClick);
+    window.removeEventListener(OPEN_SUPPORT_CHAT_EVENT, openChat);
 });
 
 watch(isOpen, (newVal) => {

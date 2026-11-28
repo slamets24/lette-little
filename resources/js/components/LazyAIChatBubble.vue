@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue';
+import { OPEN_SUPPORT_CHAT_EVENT } from '@/lib/supportChat';
 
 const ready = ref(false);
 const startOpen = ref(false);
@@ -11,7 +12,7 @@ function wake() {
 }
 
 onMounted(() => {
-    window.addEventListener('lette:open-chat', wake);
+    window.addEventListener(OPEN_SUPPORT_CHAT_EVENT, wake);
 
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
         window.requestIdleCallback(
@@ -28,7 +29,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-    window.removeEventListener('lette:open-chat', wake);
+    window.removeEventListener(OPEN_SUPPORT_CHAT_EVENT, wake);
 });
 </script>
 

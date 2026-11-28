@@ -9,11 +9,14 @@ import {
     ShoppingBag,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import ProductCard from '@/components/lette/ProductCard.vue';
 import type { ProductCardProduct } from '@/components/lette/ProductCard.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/composables/useCart';
+import { initialVariantId, isSoldOut } from '@/lib/productVariants';
+import { openSupportChat } from '@/lib/supportChat';
 import { careGuide, cart, shop, sizeGuide } from '@/routes';
 import { store as reviewStore } from '@/routes/reviews';
 import { category as shopCategory } from '@/routes/shop';
@@ -92,25 +95,29 @@ const quantity = ref(1);
 const justAdded = ref(false);
 const { addItem } = useCart();
 const selectedVariantId = ref<number | null>(
-    props.product.variants.find((variant) => variant.is_available)?.id ??
-        props.product.variants[0]?.id ??
-        null,
+    initialVariantId(props.product.variants),
 );
+const soldOut = computed(() => isSoldOut(props.product.variants));
 
 const selectedVariant = computed(
     () =>
         props.product.variants.find(
             (variant) => variant.id === selectedVariantId.value,
-        ) ??
-        props.product.variants[0] ??
-        null,
+        ) ?? null,
+);
+const displayPrice = computed(
+    () => selectedVariant.value?.price ?? props.product.variants[0]?.price ?? 0,
 );
 const totalStock = computed(() =>
     props.product.variants.reduce((total, variant) => total + variant.stock, 0),
 );
 const stockLabel = computed(() => {
+    if (soldOut.value) {
+        return 'Sold out';
+    }
+
     if (!selectedVariant.value) {
-        return 'Unavailable';
+        return 'Choose a size';
     }
 
     if (selectedVariant.value.stock === 0) {
@@ -218,11 +225,7 @@ function money(value: number) {
                         <span class="sr-only">Harga sebelum diskon</span
                         ><del>{{ money(selectedVariant.original_price) }}</del>
                     </p>
-                    <strong>{{
-                        selectedVariant
-                            ? money(selectedVariant.price)
-                            : money(0)
-                    }}</strong>
+                    <strong>{{ money(displayPrice) }}</strong>
                     <p class="description">{{ product.description }}</p>
 
                     <section
@@ -293,6 +296,16 @@ function money(value: number) {
                             <Link :href="cart.url()">View Cart</Link>
                         </div>
 
+                        <LetteButton
+                            v-if="soldOut"
+                            variant="secondary"
+                            block
+                            data-opens-chat
+                            @click="openSupportChat"
+                        >
+                            Ask about restock
+                        </LetteButton>
+
                         <p v-if="justAdded" class="cart-notice">
                             Added to cart. You can continue shopping or continue
                             to checkout.
@@ -302,7 +315,9 @@ function money(value: number) {
                     <div class="trust-grid">
                         <article>
                             <ShieldCheck />
-                            <span>Checkout ready</span>
+                            <span>{{
+                                soldOut ? 'Sold out' : 'Checkout ready'
+                            }}</span>
                         </article>
                         <article>
                             <Package />
