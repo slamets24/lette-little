@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import { Cloud } from '@lucide/vue';
 import LetteButton from '@/components/lette/LetteButton.vue';
+import PageHeader from '@/components/lette/PageHeader.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import { asset, benefits } from '@/data/lette';
 import { collection } from '@/routes';
@@ -12,19 +13,16 @@ import { collection } from '@/routes';
         <Head :title="$page.props.seo.title" />
 
         <section class="about-hero">
-            <div>
-                <p>OUR STORY</p>
-                <h1>As light as love, as gentle as a touch.</h1>
-                <span>
-                    Lette Little was created for parents who want baby
-                    essentials that feel calm, refined, and deeply practical.
-                    Every piece starts with soft fabric, easy movement, and a
-                    promise to keep little beginnings beautifully simple.
-                </span>
+            <PageHeader
+                align="start"
+                eyebrow="OUR STORY"
+                title="As light as love, as gentle as a touch."
+                intro="Lette Little was created for parents who want baby essentials that feel calm, refined, and deeply practical. Every piece starts with soft fabric, easy movement, and a promise to keep little beginnings beautifully simple."
+            >
                 <LetteButton :href="collection.url()"
                     >Explore collection</LetteButton
                 >
-            </div>
+            </PageHeader>
             <img
                 :src="asset('story.jpg')"
                 alt="Lette Little design notes and packaging"
@@ -57,55 +55,24 @@ import { collection } from '@/routes';
     display: grid;
     grid-template-columns: 0.92fr 1.08fr;
     gap: 52px;
-    align-items: center;
-    padding: 72px 0 62px;
+    align-items: start;
+    padding-bottom: var(--lette-page-head-bottom);
 }
 
-.about-hero > div {
-    display: grid;
-    justify-items: start;
-}
-
-.about-hero p {
-    color: var(--lette-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-}
-
-.about-hero h1,
 .principles h2 {
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-weight: 400;
-}
-
-.about-hero h1 {
-    font-size: var(--lette-h1-size);
-    line-height: var(--lette-h1-line);
-}
-
-.principles h2 {
     font-size: var(--lette-h2-size);
+    font-weight: 400;
     line-height: var(--lette-h2-line);
 }
 
-.about-hero h1 {
-    margin-top: 18px;
-}
-
-.about-hero span {
-    margin-top: 22px;
-    color: var(--lette-text);
-    font-size: var(--lette-body-size);
-    line-height: var(--lette-body-line);
-}
-
 .about-hero .lette-button {
-    margin-top: 32px;
+    margin-top: 16px;
 }
 
 .about-hero img {
+    margin-top: var(--lette-page-head-top);
     width: 100%;
     height: auto;
     aspect-ratio: 1.15;
@@ -169,6 +136,10 @@ import { collection } from '@/routes';
     .about-hero,
     .principles > div {
         grid-template-columns: 1fr;
+    }
+
+    .about-hero img {
+        margin-top: 0;
     }
 }
 </style>

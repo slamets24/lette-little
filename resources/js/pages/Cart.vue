@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { Minus, Plus, ShoppingBag, Trash2 } from '@lucide/vue';
 import { show as checkout } from '@/actions/App/Http/Controllers/CheckoutController';
 import LetteButton from '@/components/lette/LetteButton.vue';
+import PageHeader from '@/components/lette/PageHeader.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import type { CartItem } from '@/composables/useCart';
 import { useCart } from '@/composables/useCart';
@@ -30,14 +31,11 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
         <Head :title="$page.props.seo.title" />
 
         <section class="cart-shell">
-            <div class="cart-heading">
-                <p>CART</p>
-                <h1>Your gentle picks.</h1>
-                <span>
-                    Review sizes, colors, and quantity before placing your order
-                    securely.
-                </span>
-            </div>
+            <PageHeader
+                eyebrow="CART"
+                title="Your gentle picks."
+                intro="Review sizes, colors, and quantity before placing your order securely."
+            />
 
             <div v-if="cart.items.length" class="cart-layout">
                 <section class="cart-items" aria-label="Cart items">
@@ -156,22 +154,15 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 .cart-shell {
     width: min(100% - 48px, 1220px);
     margin: 0 auto;
-    padding: 70px 0 86px;
+    padding: 0 0 86px;
 }
 
-.cart-heading,
 .empty-cart {
     display: grid;
     justify-items: center;
     text-align: center;
 }
 
-.cart-heading {
-    gap: 14px;
-    margin-bottom: 36px;
-}
-
-.cart-heading p,
 .summary-card p {
     color: var(--lette-muted);
     font-size: 11px;
@@ -180,19 +171,12 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
     text-transform: uppercase;
 }
 
-.cart-heading h1,
 .empty-cart h2 {
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
     font-weight: 400;
 }
 
-.cart-heading h1 {
-    font-size: var(--lette-h1-size);
-    line-height: var(--lette-h1-line);
-}
-
-.cart-heading span,
 .empty-cart p {
     color: var(--lette-text);
     font-size: var(--lette-body-size);
@@ -205,10 +189,6 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
     color: var(--lette-muted);
     font-size: 13px;
     line-height: 1.75;
-}
-
-.cart-heading span {
-    max-width: 560px;
 }
 
 .cart-layout {
@@ -356,7 +336,6 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 @media (max-width: 900px) {
     .cart-shell {
         width: min(100% - 32px, 1220px);
-        padding-top: 52px;
     }
 
     .cart-layout {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import LetteButton from '@/components/lette/LetteButton.vue';
+import PageHeader from '@/components/lette/PageHeader.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import { categories } from '@/data/lette';
 import { category as shopCategory } from '@/routes/shop';
@@ -10,10 +11,11 @@ import { category as shopCategory } from '@/routes/shop';
     <StorefrontLayout active="collection">
         <Head :title="$page.props.seo.title" />
 
-        <section class="collection-hero">
-            <p>CLOUD BEGINNING COLLECTION</p>
-            <h1>A calm wardrobe built around softness, movement, and care.</h1>
-        </section>
+        <PageHeader
+            class="collection-hero"
+            eyebrow="CLOUD BEGINNING COLLECTION"
+            title="A calm wardrobe built around softness, movement, and care."
+        />
 
         <section class="collection-grid">
             <article
@@ -46,30 +48,6 @@ import { category as shopCategory } from '@/routes/shop';
 .collection-grid {
     width: min(100% - 48px, 1220px);
     margin: 0 auto;
-}
-
-.collection-hero {
-    display: grid;
-    justify-items: center;
-    padding: 74px 0 42px;
-    text-align: center;
-}
-
-.collection-hero p {
-    color: var(--lette-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-}
-
-.collection-hero h1 {
-    max-width: 780px;
-    margin-top: 18px;
-    color: var(--lette-brand);
-    font-family: var(--lette-heading-font);
-    font-size: var(--lette-h1-size);
-    font-weight: 400;
-    line-height: var(--lette-h1-line);
 }
 
 .collection-grid {

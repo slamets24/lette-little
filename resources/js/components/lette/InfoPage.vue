@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import PageHeader from '@/components/lette/PageHeader.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 
 defineProps<{
@@ -13,10 +14,7 @@ defineProps<{
         <Head :title="$page.props.seo.title" />
 
         <article class="info-page">
-            <header>
-                <p>{{ eyebrow }}</p>
-                <h1>{{ title }}</h1>
-            </header>
+            <PageHeader align="start" :eyebrow="eyebrow" :title="title" />
             <div class="info-body">
                 <slot />
             </div>
@@ -28,29 +26,7 @@ defineProps<{
 .info-page {
     width: min(100% - 48px, 760px);
     margin: 0 auto;
-    padding: 74px 0 88px;
-}
-
-header {
-    display: grid;
-    justify-items: start;
-    margin-bottom: 36px;
-}
-
-p {
-    color: var(--lette-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-}
-
-h1 {
-    margin-top: 18px;
-    color: var(--lette-brand);
-    font-family: var(--lette-heading-font);
-    font-size: var(--lette-h1-size);
-    font-weight: 400;
-    line-height: var(--lette-h1-line);
+    padding: 0 0 88px;
 }
 
 .info-body {
@@ -110,7 +86,7 @@ h1 {
 @media (max-width: 900px) {
     .info-page {
         width: min(100% - 32px, 760px);
-        padding: 52px 0 64px;
+        padding: 0 0 64px;
     }
 }
 </style>

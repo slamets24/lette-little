@@ -3,6 +3,7 @@ import { Head, router } from '@inertiajs/vue3';
 import { Search, SlidersHorizontal } from '@lucide/vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import LetteButton from '@/components/lette/LetteButton.vue';
+import PageHeader from '@/components/lette/PageHeader.vue';
 import ProductCard from '@/components/lette/ProductCard.vue';
 import type { ProductCardProduct } from '@/components/lette/ProductCard.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
@@ -140,25 +141,25 @@ function resetFilters() {
     <StorefrontLayout active="shop">
         <Head :title="$page.props.seo.title" />
 
-        <section class="shop-hero">
-            <p>{{ selectedCollection?.subtitle || 'SHOP' }}</p>
-            <h1>
-                {{
-                    selectedCollection?.name ||
-                    'Soft essentials for every little beginning.'
-                }}
-            </h1>
-            <span>{{
+        <PageHeader
+            class="shop-hero"
+            :eyebrow="selectedCollection?.subtitle || 'SHOP'"
+            :title="
+                selectedCollection?.name ||
+                'Soft essentials for every little beginning.'
+            "
+            :intro="
                 selectedCollection?.description ||
                 'Browse calm, breathable pieces designed for newborn gifting, daily dressing, and slow family mornings.'
-            }}</span>
+            "
+        >
             <img
                 v-if="selectedCollection?.banner_image"
                 :src="collectionImage(selectedCollection.banner_image)"
                 :alt="selectedCollection.name"
                 class="mt-6 aspect-[3/1] w-full object-cover"
             />
-        </section>
+        </PageHeader>
 
         <form class="shop-toolbar" @submit.prevent="applyFilters">
             <label class="shop-search-field">
@@ -312,38 +313,6 @@ function resetFilters() {
 .product-grid {
     width: min(100% - 48px, 1220px);
     margin: 0 auto;
-}
-
-.shop-hero {
-    display: grid;
-    justify-items: center;
-    padding: 74px 0 38px;
-    text-align: center;
-}
-
-.shop-hero p {
-    color: var(--lette-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-}
-
-.shop-hero h1 {
-    max-width: 720px;
-    margin-top: 18px;
-    color: var(--lette-brand);
-    font-family: var(--lette-heading-font);
-    font-size: var(--lette-h1-size);
-    font-weight: 400;
-    line-height: var(--lette-h1-line);
-}
-
-.shop-hero span {
-    max-width: 590px;
-    margin-top: 18px;
-    color: var(--lette-text);
-    font-size: var(--lette-body-size);
-    line-height: var(--lette-body-line);
 }
 
 .shop-toolbar {

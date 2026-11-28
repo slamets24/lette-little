@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import PageHeader from '@/components/lette/PageHeader.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import { journalArticles } from '@/data/lette';
 </script>
@@ -8,12 +9,11 @@ import { journalArticles } from '@/data/lette';
     <StorefrontLayout active="journal">
         <Head :title="$page.props.seo.title" />
 
-        <section class="journal-hero">
-            <p>JOURNAL</p>
-            <h1>
-                Notes on soft beginnings, tiny rituals, and thoughtful dressing.
-            </h1>
-        </section>
+        <PageHeader
+            class="journal-hero"
+            eyebrow="JOURNAL"
+            title="Notes on soft beginnings, tiny rituals, and thoughtful dressing."
+        />
 
         <section class="journal-grid">
             <article v-for="article in journalArticles" :key="article.title">
@@ -39,30 +39,6 @@ import { journalArticles } from '@/data/lette';
 .journal-grid {
     width: min(100% - 48px, 1220px);
     margin: 0 auto;
-}
-
-.journal-hero {
-    display: grid;
-    justify-items: center;
-    padding: 74px 0 44px;
-    text-align: center;
-}
-
-.journal-hero p {
-    color: var(--lette-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-}
-
-.journal-hero h1 {
-    max-width: 780px;
-    margin-top: 18px;
-    color: var(--lette-brand);
-    font-family: var(--lette-heading-font);
-    font-size: var(--lette-h1-size);
-    font-weight: 400;
-    line-height: var(--lette-h1-line);
 }
 
 .journal-grid {
