@@ -120,9 +120,12 @@ function errorMessages(errors: Record<string, string>): string[] {
  */
 function focusFirstInvalidField() {
     nextTick(() => {
-        document
-            .querySelector<HTMLElement>('.checkout-form [aria-invalid="true"]')
-            ?.focus();
+        const invalid = document.querySelector<HTMLElement>(
+            '.checkout-form [aria-invalid="true"]',
+        );
+        (
+            invalid ?? document.querySelector<HTMLElement>('.error-summary')
+        )?.focus();
     });
 }
 </script>
@@ -157,9 +160,10 @@ function focusFirstInvalidField() {
             >
                 <div class="checkout-form">
                     <div
-                        v-if="errorMessages(errors).length > 1"
+                        v-if="errorMessages(errors).length"
                         class="error-summary"
                         role="alert"
+                        tabindex="-1"
                     >
                         <p>Please check these details:</p>
                         <ul>
@@ -369,6 +373,18 @@ function focusFirstInvalidField() {
                                     v-model="selectedRate"
                                     type="radio"
                                     name="shipping_selection"
+                                    :aria-invalid="
+                                        !!(
+                                            errors.courier_code ||
+                                            errors.courier_service_code
+                                        )
+                                    "
+                                    :aria-describedby="
+                                        errors.courier_code ||
+                                        errors.courier_service_code
+                                            ? 'courier-error'
+                                            : undefined
+                                    "
                                     :value="`${rate.courier_code}:${rate.courier_service_code}`"
                                     required
                                 />
@@ -391,8 +407,18 @@ function focusFirstInvalidField() {
                                 name="courier_service_code"
                                 :value="chosenRate?.courier_service_code ?? ''"
                             />
-                            <p v-if="errors.courier_code" class="field-error">
-                                {{ errors.courier_code }}
+                            <p
+                                v-if="
+                                    errors.courier_code ||
+                                    errors.courier_service_code
+                                "
+                                id="courier-error"
+                                class="field-error"
+                            >
+                                {{
+                                    errors.courier_code ||
+                                    errors.courier_service_code
+                                }}
                             </p>
                         </div>
 
@@ -430,6 +456,12 @@ function focusFirstInvalidField() {
                                 <input
                                     type="radio"
                                     name="payment_method"
+                                    :aria-invalid="!!errors.payment_method"
+                                    :aria-describedby="
+                                        errors.payment_method
+                                            ? 'payment-error'
+                                            : undefined
+                                    "
                                     value="midtrans"
                                     :checked="methods[0] === 'midtrans'"
                                 />
@@ -445,6 +477,12 @@ function focusFirstInvalidField() {
                                 <input
                                     type="radio"
                                     name="payment_method"
+                                    :aria-invalid="!!errors.payment_method"
+                                    :aria-describedby="
+                                        errors.payment_method
+                                            ? 'payment-error'
+                                            : undefined
+                                    "
                                     value="bank_transfer"
                                     :checked="methods[0] === 'bank_transfer'"
                                 />
@@ -463,7 +501,11 @@ function focusFirstInvalidField() {
                         >
                             Checkout is temporarily closed.
                         </p>
-                        <p v-if="errors.payment_method" class="field-error">
+                        <p
+                            v-if="errors.payment_method"
+                            id="payment-error"
+                            class="field-error"
+                        >
                             {{ errors.payment_method }}
                         </p>
                     </section>
