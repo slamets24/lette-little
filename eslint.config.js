@@ -25,6 +25,12 @@ export default defineConfigWithVueTs(
     vue.configs['flat/essential'],
     vueTsConfigs.recommended,
     {
+        files: ['tests/js/*.test.ts'],
+        languageOptions: {
+            parserOptions: { projectService: false, project: false },
+        },
+    },
+    {
         plugins: {
             import: importPlugin,
         },

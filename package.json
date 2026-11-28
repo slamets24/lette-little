@@ -10,7 +10,7 @@
                     "format:check":  "prettier --check resources/",
                     "lint":  "eslint . --fix",
                     "lint:check":  "eslint .",
-                    "test:js":  "node --test tests/js/",
+                    "test:js":  "node --test tests/js/*.test.ts",
                     "types:check":  "vue-tsc --noEmit"
                 },
     "devDependencies":  {
@@ -62,6 +62,6 @@
                                  "lightningcss-win32-x64-msvc":  "^1.29.1"
                              },
     "engines":  {
-                    "node":  "22.x"
+                    "node":  ">=22.18.0 <23"
                 }
 }
