@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import {
-    Check,
-    Leaf,
-    Package,
-    Ruler,
-    ShieldCheck,
-    ShoppingBag,
-} from '@lucide/vue';
 import { computed, ref } from 'vue';
 import LetteButton from '@/components/lette/LetteButton.vue';
 import ProductCard from '@/components/lette/ProductCard.vue';
 import type { ProductCardProduct } from '@/components/lette/ProductCard.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
-import { Button } from '@/components/ui/button';
 import { useCart } from '@/composables/useCart';
-import { initialVariantId, isSoldOut } from '@/lib/productVariants';
+import {
+    colorOptions,
+    initialVariantId,
+    isSoldOut,
+    stockMessage,
+    variantIdForColor,
+    variantsForColor,
+} from '@/lib/productVariants';
 import { openSupportChat } from '@/lib/supportChat';
 import { careGuide, cart, shop, sizeGuide } from '@/routes';
 import { store as reviewStore } from '@/routes/reviews';
@@ -90,56 +88,102 @@ function submitReview(): void {
 }
 
 const fallbackImage = '/images/lette/stitch-product-dress.jpg';
-const currentImage = ref(props.product.images[0]?.path ?? fallbackImage);
+const swatchFallback = '#e8dfd4';
+const galleryImages = computed(() =>
+    props.product.images.length
+        ? props.product.images.map((image) => ({
+              id: image.id,
+              path: image.path,
+              alt: image.alt_text || props.product.name,
+          }))
+        : [{ id: 0, path: fallbackImage, alt: props.product.name }],
+);
+const activeImageIndex = ref(0);
+const galleryTrack = ref<HTMLElement | null>(null);
+
 const quantity = ref(1);
 const justAdded = ref(false);
 const { addItem } = useCart();
+
 const selectedVariantId = ref<number | null>(
     initialVariantId(props.product.variants),
 );
 const soldOut = computed(() => isSoldOut(props.product.variants));
-
 const selectedVariant = computed(
     () =>
         props.product.variants.find(
             (variant) => variant.id === selectedVariantId.value,
         ) ?? null,
 );
+const colors = computed(() => colorOptions(props.product.variants));
+const selectedColor = ref<string | null>(
+    selectedVariant.value?.color ?? colors.value[0]?.color ?? null,
+);
+const sizeVariants = computed(() =>
+    variantsForColor(props.product.variants, selectedColor.value),
+);
 const displayPrice = computed(
     () => selectedVariant.value?.price ?? props.product.variants[0]?.price ?? 0,
 );
-const totalStock = computed(() =>
-    props.product.variants.reduce((total, variant) => total + variant.stock, 0),
+const originalPrice = computed(() => {
+    const original = selectedVariant.value?.original_price;
+
+    return original && original > displayPrice.value ? original : null;
+});
+const stock = computed(() =>
+    stockMessage(selectedVariant.value, soldOut.value),
 );
-const stockLabel = computed(() => {
+const soldOutSizesNote = computed(() => {
     if (soldOut.value) {
-        return 'Sold out';
+        return '';
     }
 
-    if (!selectedVariant.value) {
-        return 'Choose a size';
-    }
+    const sizes = sizeVariants.value
+        .filter((variant) => !variant.is_available)
+        .map((variant) => variant.size);
 
-    if (selectedVariant.value.stock === 0) {
-        return 'Sold out';
-    }
-
-    if (selectedVariant.value.stock <= 3) {
-        return `Only ${selectedVariant.value.stock} left`;
-    }
-
-    return 'In stock';
+    return sizes.length
+        ? `(${sizes.join(', ')} ${selectedColor.value} sold out)`
+        : '';
 });
 const maxQuantity = computed(() => selectedVariant.value?.stock ?? 1);
 const canAddToCart = computed(
     () => Boolean(selectedVariant.value?.is_available) && maxQuantity.value > 0,
 );
 
+function showImage(index: number) {
+    const track = galleryTrack.value;
+
+    activeImageIndex.value = index;
+    track?.scrollTo({ left: track.clientWidth * index, behavior: 'smooth' });
+}
+
+function onGalleryScroll() {
+    const track = galleryTrack.value;
+
+    if (!track || track.clientWidth === 0) {
+        return;
+    }
+
+    activeImageIndex.value = Math.round(track.scrollLeft / track.clientWidth);
+}
+
 function changeQuantity(nextQuantity: number) {
     quantity.value = Math.min(
         Math.max(1, nextQuantity),
         maxQuantity.value || 1,
     );
+}
+
+function selectColor(color: string) {
+    selectedColor.value = color;
+    selectedVariantId.value = variantIdForColor(
+        props.product.variants,
+        color,
+        selectedVariant.value?.size ?? null,
+    );
+    changeQuantity(quantity.value);
+    justAdded.value = false;
 }
 
 function selectVariant(variant: ProductVariant) {
@@ -173,101 +217,195 @@ function money(value: number) {
         <section class="product-shell">
             <nav class="breadcrumb" aria-label="Breadcrumb">
                 <Link :href="shop.url()">Shop</Link>
-                <span>/</span>
+                <span aria-hidden="true">/</span>
                 <Link :href="shopCategory.url(product.category.slug)">{{
                     product.category.name
                 }}</Link>
+                <span class="breadcrumb-current" aria-hidden="true">/</span>
+                <span class="breadcrumb-current" aria-current="page">{{
+                    product.name
+                }}</span>
             </nav>
 
-            <div class="product-layout">
-                <div class="media-column">
-                    <div class="main-image">
-                        <img
-                            :src="currentImage"
-                            :alt="product.name"
-                            width="600"
-                            height="600"
-                        />
-                    </div>
-                    <div
-                        v-if="product.images.length > 1"
-                        class="thumbnail-row"
-                        aria-label="Product images"
-                    >
-                        <button
-                            v-for="image in product.images"
-                            :key="image.id"
-                            type="button"
-                            :class="{ active: currentImage === image.path }"
-                            @click="currentImage = image.path"
-                        >
-                            <img
-                                :src="image.path"
-                                :alt="image.alt_text"
-                                width="600"
-                                height="600"
-                            />
-                        </button>
-                    </div>
+            <div class="media-column">
+                <div
+                    ref="galleryTrack"
+                    class="gallery-track"
+                    @scroll.passive="onGalleryScroll"
+                >
+                    <img
+                        v-for="(image, index) in galleryImages"
+                        :key="image.id"
+                        :src="image.path"
+                        :alt="image.alt"
+                        width="600"
+                        height="600"
+                        :loading="index === 0 ? 'eager' : 'lazy'"
+                    />
                 </div>
-
-                <article class="product-copy">
-                    <p class="eyebrow">{{ product.category.name }}</p>
-                    <h1>{{ product.name }}</h1>
-                    <p
-                        v-if="
-                            selectedVariant?.original_price &&
-                            selectedVariant.original_price >
-                                selectedVariant.price
-                        "
-                        class="text-sm text-muted-foreground"
+                <div
+                    v-if="galleryImages.length > 1"
+                    class="gallery-dots"
+                    role="group"
+                    aria-label="Product images"
+                >
+                    <button
+                        v-for="(image, index) in galleryImages"
+                        :key="image.id"
+                        type="button"
+                        :aria-label="`Show image ${index + 1}`"
+                        :aria-pressed="activeImageIndex === index"
+                        @click="showImage(index)"
                     >
-                        <span class="sr-only">Harga sebelum diskon</span
-                        ><del>{{ money(selectedVariant.original_price) }}</del>
-                    </p>
-                    <strong>{{ money(displayPrice) }}</strong>
-                    <p class="description">{{ product.description }}</p>
-
-                    <section
-                        class="variant-panel"
-                        aria-label="Product variants"
+                        <span />
+                    </button>
+                </div>
+                <div
+                    v-if="galleryImages.length > 1"
+                    class="thumbnail-row"
+                    role="group"
+                    aria-label="Product image thumbnails"
+                >
+                    <button
+                        v-for="(image, index) in galleryImages"
+                        :key="image.id"
+                        type="button"
+                        :aria-label="`Show image ${index + 1}`"
+                        :aria-pressed="activeImageIndex === index"
+                        @click="showImage(index)"
                     >
-                        <div class="option-heading">
-                            <span>Choose Size & Color</span>
-                            <em>{{ stockLabel }}</em>
-                        </div>
-                        <div class="variant-grid">
+                        <img
+                            :src="image.path"
+                            alt=""
+                            width="96"
+                            height="96"
+                            loading="lazy"
+                        />
+                    </button>
+                </div>
+            </div>
+
+            <article class="product-copy">
+                <p class="eyebrow">
+                    {{ product.category.name
+                    }}<template v-if="soldOut"> · Sold out</template>
+                </p>
+                <h1>{{ product.name }}</h1>
+                <p class="price">
+                    <del v-if="originalPrice"
+                        ><span class="sr-only">Harga sebelum diskon</span
+                        >{{ money(originalPrice) }}</del
+                    >
+                    {{ money(displayPrice) }}
+                </p>
+                <p v-if="product.description" class="description">
+                    {{ product.description }}
+                </p>
+
+                <section class="options" aria-label="Product options">
+                    <div v-if="colors.length" class="option-group">
+                        <p id="color-label" class="option-label">
+                            Color<template v-if="selectedColor">
+                                · {{ selectedColor }}</template
+                            >
+                        </p>
+                        <div
+                            class="swatches"
+                            role="group"
+                            aria-labelledby="color-label"
+                        >
                             <button
-                                v-for="variant in product.variants"
+                                v-for="color in colors"
+                                :key="color.color"
+                                type="button"
+                                :aria-label="color.color"
+                                :aria-pressed="selectedColor === color.color"
+                                :class="{ unavailable: !color.isAvailable }"
+                                @click="selectColor(color.color)"
+                            >
+                                <span
+                                    :style="{
+                                        background: color.hex ?? swatchFallback,
+                                    }"
+                                />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="option-group">
+                        <div class="option-row">
+                            <p id="size-label" class="option-label">
+                                Size<template v-if="selectedVariant">
+                                    · {{ selectedVariant.size }}</template
+                                >
+                            </p>
+                            <a
+                                v-if="product.category.size_chart_url"
+                                :href="product.category.size_chart_url"
+                                target="_blank"
+                                rel="noopener"
+                                class="size-guide-link"
+                                >Size guide</a
+                            >
+                            <Link
+                                v-else
+                                :href="sizeGuide.url()"
+                                class="size-guide-link"
+                                >Size guide</Link
+                            >
+                        </div>
+                        <div
+                            class="sizes"
+                            role="group"
+                            aria-labelledby="size-label"
+                        >
+                            <button
+                                v-for="variant in sizeVariants"
                                 :key="variant.id"
                                 type="button"
-                                :class="{
-                                    selected: selectedVariantId === variant.id,
-                                }"
+                                :aria-pressed="selectedVariantId === variant.id"
                                 :disabled="!variant.is_available"
                                 @click="selectVariant(variant)"
                             >
-                                <span>
-                                    <i
-                                        v-if="variant.color_hex"
-                                        :style="{
-                                            background: variant.color_hex,
-                                        }"
-                                    />
-                                    {{ variant.color }}
-                                </span>
-                                <strong>{{ variant.size }}</strong>
-                                <small>{{
-                                    variant.stock > 0
-                                        ? `${variant.stock} pcs`
-                                        : 'Sold out'
-                                }}</small>
+                                {{ variant.size }}
                             </button>
                         </div>
-                    </section>
+                    </div>
 
-                    <div class="purchase-panel">
-                        <div class="quantity-control" aria-label="Quantity">
+                    <p
+                        class="stock-note"
+                        :class="`stock-note--${stock.tone}`"
+                        aria-live="polite"
+                    >
+                        {{ stock.text }}
+                        <span v-if="soldOutSizesNote">{{
+                            soldOutSizesNote
+                        }}</span>
+                    </p>
+                </section>
+
+                <div
+                    class="buy-bar"
+                    :class="{ 'buy-bar--sold-out': soldOut }"
+                    data-sticky-buy-bar
+                >
+                    <template v-if="soldOut">
+                        <LetteButton block disabled>Sold out</LetteButton>
+                        <LetteButton
+                            variant="secondary"
+                            block
+                            data-opens-chat
+                            @click="openSupportChat"
+                        >
+                            Ask about restock
+                        </LetteButton>
+                    </template>
+                    <template v-else>
+                        <div
+                            class="quantity-control"
+                            role="group"
+                            aria-label="Quantity"
+                        >
                             <button
                                 type="button"
                                 aria-label="Decrease quantity"
@@ -275,7 +413,7 @@ function money(value: number) {
                             >
                                 −
                             </button>
-                            <span>{{ quantity }}</span>
+                            <span aria-live="polite">{{ quantity }}</span>
                             <button
                                 type="button"
                                 aria-label="Increase quantity"
@@ -284,86 +422,54 @@ function money(value: number) {
                                 +
                             </button>
                         </div>
-
-                        <div class="action-row">
-                            <button
-                                type="button"
-                                :disabled="!canAddToCart"
-                                @click="addToCart"
-                            >
-                                <ShoppingBag /> Add to Cart
-                            </button>
-                            <Link :href="cart.url()">View Cart</Link>
-                        </div>
-
                         <LetteButton
-                            v-if="soldOut"
-                            variant="secondary"
                             block
-                            data-opens-chat
-                            @click="openSupportChat"
+                            :disabled="!canAddToCart"
+                            @click="addToCart"
                         >
-                            Ask about restock
+                            Add to cart · {{ money(displayPrice) }}
                         </LetteButton>
+                    </template>
+                </div>
 
-                        <p v-if="justAdded" class="cart-notice">
-                            Added to cart. You can continue shopping or continue
-                            to checkout.
-                        </p>
-                    </div>
-
-                    <div class="trust-grid">
-                        <article>
-                            <ShieldCheck />
-                            <span>{{
-                                soldOut ? 'Sold out' : 'Checkout ready'
-                            }}</span>
-                        </article>
-                        <article>
-                            <Package />
-                            <span>{{ totalStock }} total stock</span>
-                        </article>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <section class="detail-info">
-            <article>
-                <Leaf />
-                <h2>Materials</h2>
-                <p>{{ product.materials }}</p>
-            </article>
-            <article>
-                <Check />
-                <h2>Care</h2>
-                <p>{{ product.care_instructions }}</p>
-                <Link :href="careGuide.url()">Full care guide</Link>
-            </article>
-            <article>
-                <Ruler />
-                <h2>Size Guide</h2>
-                <p>
-                    Choose by baby's current height and weight. If between
-                    sizes, pick the larger size for longer wear.
+                <p v-if="justAdded" class="cart-toast" role="status">
+                    Added to cart ·
+                    <Link :href="cart.url()">View cart</Link>
                 </p>
-                <a
-                    v-if="product.category.size_chart_url"
-                    :href="product.category.size_chart_url"
-                    target="_blank"
-                    rel="noopener"
-                    >Lihat panduan ukuran kategori</a
-                >
-                <Link v-else :href="sizeGuide.url()">View size chart</Link>
+
+                <p class="shipping-note">
+                    Ships across Indonesia · courier quote after checkout ·
+                    7-day returns on unworn pieces
+                </p>
+
+                <div class="details-accordion">
+                    <details>
+                        <summary><h2>Materials</h2></summary>
+                        <p>{{ product.materials }}</p>
+                    </details>
+                    <details>
+                        <summary><h2>Care</h2></summary>
+                        <p>{{ product.care_instructions }}</p>
+                        <Link :href="careGuide.url()">Full care guide</Link>
+                    </details>
+                    <details>
+                        <summary><h2>Size &amp; fit</h2></summary>
+                        <p>
+                            Choose by baby's current height and weight. If
+                            between sizes, pick the larger size for longer wear.
+                        </p>
+                        <Link :href="sizeGuide.url()">View size chart</Link>
+                    </details>
+                </div>
             </article>
         </section>
 
         <section
-            class="related-section space-y-6"
+            class="reviews-section space-y-6"
             aria-labelledby="customer-reviews"
         >
             <div class="space-y-2">
-                <h2 id="customer-reviews" class="text-2xl">Ulasan pembeli</h2>
+                <h2 id="customer-reviews">Ulasan pembeli</h2>
                 <p class="text-sm">
                     {{
                         reviews.total
@@ -467,14 +573,9 @@ function money(value: number) {
                 >
                     Ulasan terkirim. Terima kasih.
                 </p>
-                <Button
-                    type="submit"
-                    :disabled="reviewForm.processing"
-                    class="w-fit"
-                    >{{
-                        reviewForm.processing ? 'Mengirim…' : 'Kirim ulasan'
-                    }}</Button
-                >
+                <LetteButton type="submit" :disabled="reviewForm.processing">{{
+                    reviewForm.processing ? 'Mengirim…' : 'Kirim ulasan'
+                }}</LetteButton>
             </form>
         </section>
 
@@ -496,57 +597,68 @@ function money(value: number) {
 
 <style scoped>
 .product-shell,
-.detail-info,
+.reviews-section,
 .related-section {
-    width: min(100% - 48px, 1220px);
+    width: min(100% - 2 * var(--lette-page-gutter), var(--lette-shop-width));
     margin: 0 auto;
 }
 
 .product-shell {
-    padding: 38px 0 52px;
+    display: grid;
+    grid-template-columns: minmax(0, 580px) minmax(0, 576px);
+    justify-content: space-between;
+    gap: 32px 64px;
+    align-items: start;
+    padding: 24px 0 var(--lette-section-gap);
 }
 
 .breadcrumb {
     display: flex;
-    gap: 9px;
-    margin-bottom: 24px;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 8px;
+    align-items: center;
     color: var(--lette-muted);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: var(--lette-eyebrow-size);
+    font-weight: 700;
+    letter-spacing: var(--lette-eyebrow-tracking);
     text-transform: uppercase;
 }
 
+.breadcrumb a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+}
+
 .breadcrumb a:hover {
-    color: var(--lette-ink);
+    color: var(--lette-brand);
 }
 
-.product-layout {
-    display: grid;
-    grid-template-columns: minmax(320px, 0.9fr) minmax(420px, 0.78fr);
-    gap: clamp(28px, 4vw, 54px);
-    align-items: start;
-    justify-content: center;
-}
-
-.main-image {
+.gallery-track {
+    display: flex;
     aspect-ratio: 1;
-    max-height: min(68vh, 680px);
     overflow: hidden;
     background: var(--lette-placeholder);
+    scroll-snap-type: x mandatory;
 }
 
-.main-image img,
-.thumbnail-row img {
+.gallery-track img {
+    flex: 0 0 100%;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    scroll-snap-align: start;
+}
+
+.gallery-dots {
+    display: none;
 }
 
 .thumbnail-row {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fill, 96px);
+    gap: 12px;
     margin-top: 12px;
 }
 
@@ -557,355 +669,409 @@ function money(value: number) {
     background: var(--lette-placeholder);
 }
 
-.thumbnail-row button.active {
+.thumbnail-row button[aria-pressed='true'] {
     border-color: var(--lette-brand);
+}
+
+.thumbnail-row img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .product-copy {
     display: grid;
-    gap: 18px;
-    max-width: 620px;
-    padding-top: 10px;
+    align-content: start;
 }
 
 .eyebrow,
+.option-label,
 .section-heading p {
     color: var(--lette-muted);
-    font-size: 11px;
+    font-size: var(--lette-eyebrow-size);
     font-weight: 700;
-    letter-spacing: 0.18em;
+    line-height: 16px;
+    letter-spacing: var(--lette-eyebrow-tracking);
     text-transform: uppercase;
 }
 
 .product-copy h1 {
+    margin-top: 16px;
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-size: clamp(38px, 4vw, 58px);
+    font-size: var(--lette-h1-size);
     font-weight: 400;
-    line-height: 1.1;
+    line-height: var(--lette-h1-line);
 }
 
-.product-copy > strong {
-    color: var(--lette-ink);
+.price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+    margin-top: 16px;
+    color: var(--lette-brand);
     font-size: 20px;
     font-weight: 600;
+    line-height: 28px;
+}
+
+.price del {
+    color: var(--lette-muted);
+    font-size: var(--lette-small-size);
+    font-weight: 400;
 }
 
 .description {
-    max-width: 560px;
+    margin-top: 16px;
     color: var(--lette-text);
-    font-size: 15px;
-    line-height: 1.85;
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
 }
 
-.variant-panel {
+.options {
     display: grid;
-    gap: 14px;
+    gap: 24px;
+    margin-top: 24px;
     border-top: 1px solid var(--lette-line);
-    padding-top: 20px;
+    padding-top: 24px;
 }
 
-.option-heading {
-    display: flex;
-    justify-content: space-between;
-    gap: 18px;
-    color: var(--lette-text);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.option-heading em {
-    color: var(--lette-muted);
-    font-style: normal;
-}
-
-.variant-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: stretch;
-}
-
-.variant-grid button {
-    display: grid;
-    flex: 0 0 112px;
-    gap: 4px;
-    width: 112px;
-    min-height: 86px;
-    box-sizing: border-box;
-    border: 1px solid var(--lette-border);
-    background: var(--lette-surface);
-    padding: 13px;
-    color: var(--lette-text);
-    text-align: left;
-}
-
-.variant-grid button.selected {
-    border-color: var(--lette-brand);
-    box-shadow: inset 0 0 0 1px var(--lette-brand);
-}
-
-.variant-grid button:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
-}
-
-.variant-grid span {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-}
-
-.variant-grid i {
-    width: 13px;
-    height: 13px;
-    border: 1px solid rgba(108, 91, 78, 0.18);
-    border-radius: 999px;
-}
-
-.variant-grid strong {
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.variant-grid small {
-    color: var(--lette-muted);
-    font-size: 11px;
-}
-
-.purchase-panel {
+.option-group {
     display: grid;
     gap: 12px;
 }
 
-.quantity-control {
-    display: inline-grid;
-    grid-template-columns: 48px 60px 48px;
-    width: 156px;
-    height: 48px;
+.option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.size-guide-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--lette-brand);
+    font-size: var(--lette-small-size);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.swatches,
+.sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.swatches button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 999px;
+}
+
+.swatches button[aria-pressed='true'] {
+    border-color: var(--lette-brand);
+}
+
+.swatches span {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--lette-brand-soft);
+    border-radius: 999px;
+}
+
+.swatches button.unavailable span {
+    opacity: 0.4;
+}
+
+.sizes button {
+    min-width: 88px;
+    min-height: var(--lette-cta-height);
     border: 1px solid var(--lette-border);
+    background: var(--lette-surface);
+    padding: 0 16px;
+    color: var(--lette-text);
+    font-size: var(--lette-small-size);
+}
+
+.sizes button[aria-pressed='true'] {
+    border: 2px solid var(--lette-brand);
+}
+
+.sizes button:disabled {
+    border-color: var(--lette-line);
+    background: var(--lette-sand);
+    color: var(--lette-muted);
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+.swatches button:focus-visible,
+.sizes button:focus-visible,
+.quantity-control button:focus-visible,
+.thumbnail-row button:focus-visible,
+.gallery-dots button:focus-visible,
+.details-accordion summary:focus-visible {
+    outline: 2px solid var(--lette-brand);
+    outline-offset: 2px;
+}
+
+.stock-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: center;
+    font-size: var(--lette-small-size);
+    line-height: var(--lette-small-line);
+}
+
+.stock-note--ok {
+    color: var(--lette-success);
+}
+
+.stock-note--low,
+.stock-note--out {
+    color: var(--lette-warning);
+}
+
+.stock-note--none {
+    color: var(--lette-muted);
+}
+
+.stock-note--ok::before,
+.stock-note--low::before {
+    width: 8px;
+    height: 8px;
+    margin-right: -10px;
+    border-radius: 999px;
+    background: currentColor;
+    content: '';
+}
+
+.buy-bar {
+    display: grid;
+    grid-template-columns: 144px minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.buy-bar--sold-out {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.quantity-control {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-height: var(--lette-cta-height);
+    border: 1px solid var(--lette-brand-soft);
     background: var(--lette-surface);
 }
 
 .quantity-control button,
 .quantity-control span {
     display: grid;
-    min-width: 0;
     place-items: center;
     color: var(--lette-text);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--lette-body-size);
 }
 
-.quantity-control span {
-    border-inline: 1px solid var(--lette-line);
-}
-
-.action-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.action-row button,
-.action-row a {
-    display: inline-flex;
-    min-height: var(--lette-cta-height);
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--lette-brand);
-    padding: 0 var(--lette-cta-padding);
-    font-size: var(--lette-cta-size);
-    font-weight: 700;
-    letter-spacing: var(--lette-cta-tracking);
-    text-transform: uppercase;
-}
-
-.action-row button {
-    min-width: 164px;
-    gap: 8px;
-    background: var(--lette-brand);
-    color: var(--lette-surface);
-}
-
-.action-row button svg {
-    width: 16px;
-    height: 16px;
-    stroke-width: 1.5;
-}
-
-.cart-notice {
+.cart-toast {
+    margin-top: 12px;
     color: var(--lette-success);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.6;
+    font-size: var(--lette-small-size);
 }
 
-.action-row button:disabled {
-    cursor: not-allowed;
-    opacity: 0.46;
-}
-
-.action-row a {
-    min-width: 150px;
-    background: var(--lette-surface);
-    color: var(--lette-text);
-}
-
-.trust-grid,
-.detail-info {
-    display: grid;
-    gap: 12px;
-}
-
-.trust-grid {
-    grid-template-columns: repeat(2, minmax(0, 170px));
-}
-
-.trust-grid article,
-.detail-info article {
-    border: 1px solid var(--lette-line);
-    background: var(--lette-sand);
-    color: var(--lette-text);
-}
-
-.trust-grid article {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-height: 52px;
-    padding: 0 14px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.trust-grid svg,
-.detail-info svg {
-    width: 18px;
-    height: 18px;
+.cart-toast a {
     color: var(--lette-brand);
-    stroke-width: 1.45;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
-.detail-info {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-bottom: 58px;
+.shipping-note {
+    margin-top: 16px;
+    color: var(--lette-muted);
+    font-size: var(--lette-small-size);
+    line-height: var(--lette-small-line);
 }
 
-.detail-info article {
-    display: grid;
-    gap: 10px;
-    align-content: start;
-    padding: 24px;
+.details-accordion {
+    margin-top: 32px;
+    border-top: 1px solid var(--lette-line);
 }
 
-.detail-info h2,
-.section-heading h2 {
+.details-accordion details {
+    border-bottom: 1px solid var(--lette-line);
+}
+
+.details-accordion summary {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+}
+
+.details-accordion summary::-webkit-details-marker {
+    display: none;
+}
+
+.details-accordion summary::after {
+    color: var(--lette-brand);
+    font-size: 20px;
+    content: '+';
+}
+
+.details-accordion details[open] summary::after {
+    content: '−';
+}
+
+.details-accordion h2,
+.section-heading h2,
+.reviews-section h2 {
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
     font-weight: 400;
 }
 
-.detail-info h2 {
-    font-size: 22px;
+.details-accordion h2 {
+    font-size: var(--lette-h3-size);
+    line-height: var(--lette-h3-line);
 }
 
-.detail-info p,
-.detail-info a {
+.details-accordion details > p {
     color: var(--lette-text);
-    font-size: 13px;
-    line-height: 1.75;
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
 }
 
-.detail-info a {
-    width: fit-content;
+.details-accordion details > a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-bottom: 8px;
+    color: var(--lette-brand);
+    font-size: var(--lette-small-size);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
+.section-heading h2,
+.reviews-section h2 {
+    font-size: var(--lette-h2-size);
+    line-height: var(--lette-h2-line);
+}
+
+.reviews-section,
 .related-section {
-    padding-bottom: 76px;
+    padding-bottom: var(--lette-section-gap);
 }
 
 .section-heading {
     display: grid;
-    justify-items: center;
-    gap: 8px;
-    margin-bottom: 28px;
-    text-align: center;
-}
-
-.section-heading h2 {
-    font-size: clamp(26px, 3vw, 36px);
+    gap: 16px;
+    margin-bottom: 32px;
 }
 
 .related-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 28px 16px;
+    gap: 32px 16px;
 }
 
-@media (max-width: 900px) {
-    .product-shell,
-    .detail-info,
-    .related-section {
-        width: min(100% - 32px, 1220px);
+.related-grid :deep(h3) {
+    font-size: var(--lette-body-size);
+}
+
+.related-grid :deep(.product-meta > p) {
+    font-size: var(--lette-small-size);
+    font-weight: 600;
+}
+
+@media (max-width: 767px) {
+    .product-shell {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding-top: 0;
     }
 
-    .product-layout,
-    .detail-info {
-        grid-template-columns: 1fr;
+    .media-column {
+        order: -1;
+        margin-inline: calc(-1 * var(--lette-page-gutter));
     }
 
-    .product-copy {
-        max-width: none;
+    .breadcrumb .breadcrumb-current,
+    .thumbnail-row {
+        display: none;
     }
 
-    .main-image {
-        max-height: none;
+    .gallery-track {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .gallery-dots {
+        display: flex;
+        justify-content: center;
+    }
+
+    .gallery-dots button {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+    }
+
+    .gallery-dots span {
+        width: 8px;
+        height: 8px;
+        border: 1px solid var(--lette-muted);
+        border-radius: 999px;
+    }
+
+    .gallery-dots button[aria-pressed='true'] span {
+        background: var(--lette-muted);
+    }
+
+    .product-copy h1 {
+        margin-top: 8px;
+    }
+
+    .sizes button {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    /* The buy bar sticks to the bottom of the screen on phones. */
+    .buy-bar {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 40;
+        grid-template-columns: 96px minmax(0, 1fr);
+        margin: 0;
+        border-top: 1px solid var(--lette-line);
+        background: var(--lette-canvas);
+        padding: 12px var(--lette-page-gutter)
+            calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .buy-bar--sold-out {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .buy-bar .lette-button {
+        padding-inline: 12px;
     }
 
     .related-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 560px) {
-    .action-row,
-    .trust-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .variant-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .variant-grid button {
-        width: 100%;
-    }
-
-    .quantity-control {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        width: 100%;
-    }
-
-    .action-row {
-        display: grid;
-    }
-
-    .action-row button,
-    .action-row a {
-        width: 100%;
-    }
-}
-
-@media (max-width: 380px) {
-    .variant-grid {
-        grid-template-columns: 1fr;
     }
 }
 </style>

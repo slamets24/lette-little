@@ -292,7 +292,7 @@ watch(isOpen, (newVal) => {
 <template>
     <div
         v-if="isStorefront"
-        class="fixed right-5 bottom-5 z-50 flex flex-col items-end"
+        class="fixed right-5 bottom-[calc(1.25rem+var(--lette-sticky-bar-height))] z-50 flex flex-col items-end"
     >
         <!-- Floating Tooltip -->
         <transition

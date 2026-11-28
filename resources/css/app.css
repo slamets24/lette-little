@@ -237,6 +237,7 @@
     --lette-page-head-top: 96px;
     --lette-page-head-gap: 16px;
     --lette-page-head-bottom: 56px;
+    --lette-sticky-bar-height: 0px;
 }
 
 @media (max-width: 767px) {
@@ -261,5 +262,19 @@
     }
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+/*
+ * Pages with a buy bar fixed to the bottom of the phone screen reserve its
+ * height, so the footer and the floating chat button stay above it.
+ */
+@media (max-width: 767px) {
+    :root:has([data-sticky-buy-bar]) {
+        --lette-sticky-bar-height: calc(73px + env(safe-area-inset-bottom));
+    }
+
+    :root:has([data-sticky-buy-bar]) body {
+        padding-bottom: var(--lette-sticky-bar-height);
     }
 }
