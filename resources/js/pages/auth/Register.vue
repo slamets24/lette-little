@@ -24,13 +24,26 @@ defineOptions({
 });
 
 let active = true;
-onUnmounted(() => { active = false; });
+onUnmounted(() => {
+    active = false;
+});
 
-const focusFirstError = async (errors: Record<string, string>): Promise<void> => {
+const focusFirstError = async (
+    errors: Record<string, string>,
+): Promise<void> => {
     await nextTick();
-    if (!active) return;
-    const field = ['name', 'email', 'password', 'password_confirmation'].find((name) => errors[name]);
-    if (field) document.getElementById(field)?.focus();
+
+    if (!active) {
+        return;
+    }
+
+    const field = ['name', 'email', 'password', 'password_confirmation'].find(
+        (name) => errors[name],
+    );
+
+    if (field) {
+        document.getElementById(field)?.focus();
+    }
 };
 </script>
 

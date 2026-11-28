@@ -16,7 +16,9 @@ const showRecoveryInput = ref<boolean>(false);
 const code = ref<string>('');
 let focusOtp = false;
 let active = true;
-onUnmounted(() => { active = false; });
+onUnmounted(() => {
+    active = false;
+});
 
 const handleOtpError = (errors: Record<string, string>): void => {
     code.value = '';
@@ -24,10 +26,16 @@ const handleOtpError = (errors: Record<string, string>): void => {
 };
 
 const finishOtp = async (): Promise<void> => {
-    if (!focusOtp) return;
+    if (!focusOtp) {
+        return;
+    }
+
     focusOtp = false;
     await nextTick();
-    if (active && !showRecoveryInput.value) document.getElementById('otp')?.focus();
+
+    if (active && !showRecoveryInput.value) {
+        document.getElementById('otp')?.focus();
+    }
 };
 
 const authConfigContent = computed<TwoFactorConfigContent>(() => {
@@ -84,7 +92,9 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                             id="otp"
                             v-model="code"
                             :aria-invalid="errors.code ? 'true' : undefined"
-                            :aria-describedby="errors.code ? 'otp-error' : undefined"
+                            :aria-describedby="
+                                errors.code ? 'otp-error' : undefined
+                            "
                             :maxlength="6"
                             :disabled="processing"
                             autofocus
@@ -98,7 +108,11 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                             </InputOTPGroup>
                         </InputOTP>
                     </div>
-                    <InputError id="otp-error" role="alert" :message="errors.code" />
+                    <InputError
+                        id="otp-error"
+                        role="alert"
+                        :message="errors.code"
+                    />
                 </div>
                 <LetteButton type="submit" block :disabled="processing"
                     >Continue</LetteButton
