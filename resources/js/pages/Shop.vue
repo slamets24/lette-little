@@ -137,7 +137,7 @@ function resetFilters() {
 
 <template>
     <StorefrontLayout active="shop">
-        <Head title="Shop" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="shop-hero">
             <p>{{ selectedCollection?.subtitle || 'SHOP' }}</p>

@@ -22,11 +22,7 @@ class CartController extends Controller
         return Inertia::render('Cart', [
             'cart' => $cartManager->present($cart?->fresh()),
             'cartAdjustments' => $adjustments,
-            'meta' => PageMeta::make(
-                title: 'Cart',
-                description: 'Review the pieces in your Lette Little cart before checkout.',
-                noindex: true,
-            ),
+            'seo' => PageMeta::page('cart', noindex: true),
         ]);
     }
 

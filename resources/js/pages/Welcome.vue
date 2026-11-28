@@ -62,7 +62,7 @@ const instagramImages = [
 
 <template>
     <StorefrontLayout active="home">
-        <Head title="Lette Little" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="home-hero">
             <picture v-if="currentBanner">

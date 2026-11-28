@@ -26,7 +26,7 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 
 <template>
     <StorefrontLayout active="cart">
-        <Head title="Cart" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="cart-shell">
             <div class="cart-heading">

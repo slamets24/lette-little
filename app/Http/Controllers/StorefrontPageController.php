@@ -22,10 +22,8 @@ class StorefrontPageController extends Controller
             ->get(['id', 'name', 'slug']);
 
         return Inertia::render('Collection', [
-            'meta' => PageMeta::make(
-                title: 'Collection',
-                description: 'Meet the Cloud Beginning collection: dresses, rompers, sets, and sleepwear built around soft, breathable fabric.',
-                jsonLd: [
+            'seo' => PageMeta::page('collection', jsonLd: [
+                [
                     '@context' => 'https://schema.org',
                     '@type' => 'ItemList',
                     'name' => 'Collection',
@@ -36,7 +34,17 @@ class StorefrontPageController extends Controller
                         'url' => route('shop.category', $category->slug),
                     ])->all(),
                 ],
-            ),
+            ]),
+        ]);
+    }
+
+    /**
+     * Display a static storefront page with its metadata from config/seo.php.
+     */
+    public function page(string $component, string $seoKey): Response
+    {
+        return Inertia::render($component, [
+            'seo' => PageMeta::page($seoKey),
         ]);
     }
 
@@ -47,11 +55,7 @@ class StorefrontPageController extends Controller
     {
         return Inertia::render('Faq', [
             'faqs' => FaqContent::items(),
-            'meta' => PageMeta::make(
-                title: 'FAQ',
-                description: 'Answers to the questions we hear most about Lette Little sizing, fabric, payment, and delivery.',
-                jsonLd: FaqContent::jsonLd(),
-            ),
+            'seo' => PageMeta::page('faq', jsonLd: [FaqContent::jsonLd()]),
         ]);
     }
 }

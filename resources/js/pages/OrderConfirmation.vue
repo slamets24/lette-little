@@ -90,7 +90,7 @@ const addressLines = [
 
 <template>
     <StorefrontLayout active="cart">
-        <Head :title="`Order ${order.order_number}`" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="confirmation-shell">
             <div class="success-card">

@@ -27,11 +27,7 @@ class OrderController extends Controller
 
         return Inertia::render('Orders', [
             'orders' => $orders,
-            'meta' => PageMeta::make(
-                title: 'My Orders',
-                description: 'Track the status of every Lette Little order you have placed.',
-                noindex: true,
-            ),
+            'seo' => PageMeta::page('orders', noindex: true),
         ]);
     }
 
@@ -45,9 +41,9 @@ class OrderController extends Controller
         return Inertia::render('OrderConfirmation', [
             'order' => $orderManager->present($order),
             'paymentProof' => $proofs->present($order, $proofs->canAccess($request, $order)),
-            'meta' => PageMeta::make(
-                title: 'Order confirmation',
-                description: 'Your Lette Little order has been received.',
+            'seo' => PageMeta::make(
+                title: "Order {$order->order_number}",
+                description: config('seo.pages.order-confirmation.description'),
                 noindex: true,
             ),
         ]);

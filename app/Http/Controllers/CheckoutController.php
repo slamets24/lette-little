@@ -44,11 +44,7 @@ class CheckoutController extends Controller
             'bankTransfer' => StoreContentSetting::bankTransferSettings(),
             'paymentSettings' => StoreContentSetting::paymentSettings(),
             'shippingSettings' => StoreContentSetting::shippingSettings() + ['free_shipping_window_open' => StoreContentSetting::freeShippingWindowOpen()],
-            'meta' => PageMeta::make(
-                title: 'Checkout',
-                description: 'Confirm your contact, delivery, and payment details to place your Lette Little order.',
-                noindex: true,
-            ),
+            'seo' => PageMeta::page('checkout', noindex: true),
         ]);
     }
 

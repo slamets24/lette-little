@@ -161,7 +161,7 @@ function money(value: number) {
 
 <template>
     <StorefrontLayout active="shop">
-        <Head :title="product.name" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="product-shell">
             <nav class="breadcrumb" aria-label="Breadcrumb">

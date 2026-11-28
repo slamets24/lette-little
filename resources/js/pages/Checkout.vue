@@ -110,7 +110,7 @@ async function getRates() {
 
 <template>
     <StorefrontLayout active="cart">
-        <Head title="Checkout" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="checkout-shell">
             <div class="checkout-heading">

@@ -86,7 +86,7 @@ function statusIcon(status: string) {
 
 <template>
     <StorefrontLayout active="orders">
-        <Head title="My Orders" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="orders-hero">
             <p>MY ORDERS</p>

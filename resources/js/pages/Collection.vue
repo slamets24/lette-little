@@ -7,7 +7,7 @@ import { category as shopCategory } from '@/routes/shop';
 
 <template>
     <StorefrontLayout active="collection">
-        <Head title="Collection" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="collection-hero">
             <p>CLOUD BEGINNING COLLECTION</p>

@@ -45,7 +45,7 @@ class HandleInertiaRequests extends Middleware
                 'links' => StoreContentSetting::value('social_links', [['name' => 'Instagram', 'url' => 'https://instagram.com/lettelittle.id']]),
                 'whatsappNumber' => StoreContentSetting::value('whatsapp_number', config('services.whatsapp.number')),
             ],
-            'meta' => $this->defaultMeta($request),
+            'seo' => $this->defaultSeo($request),
             'auth' => [
                 'user' => $request->user(),
             ],
@@ -87,7 +87,7 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
-    private function defaultMeta(Request $request): array
+    private function defaultSeo(Request $request): array
     {
         foreach (self::PRIVATE_PAGES as $routeName => $title) {
             if ($request->routeIs($routeName)) {

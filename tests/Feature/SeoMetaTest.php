@@ -16,7 +16,7 @@ class SeoMetaTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertOk()
-            ->assertSee('<title>'.config('app.name').'</title>', false)
+            ->assertSee('<title>'.config('seo.pages.home.title').'</title>', false)
             ->assertSee('<meta name="robots" content="index, follow">', false)
             ->assertSee('<link rel="canonical" href="'.rtrim(route('home'), '/').'/">', false)
             ->assertSee('name="description" content="Lette Little makes soft', false)
@@ -29,7 +29,7 @@ class SeoMetaTest extends TestCase
     {
         $this->get(route('shop'))
             ->assertOk()
-            ->assertSee('<title>Shop - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Shop — '.config('app.name').'</title>', false)
             ->assertSee('Browse every Lette Little piece', false);
     }
 
@@ -39,7 +39,7 @@ class SeoMetaTest extends TestCase
 
         $this->get(route('shop.show', 'cloud-dress'))
             ->assertOk()
-            ->assertSee('<title>Cloud Dress - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Cloud Dress — '.config('app.name').'</title>', false)
             ->assertSee('"@type":"Product"', false)
             ->assertSee('"name":"Cloud Dress"', false)
             ->assertSee('"priceCurrency":"IDR"', false)
@@ -50,7 +50,7 @@ class SeoMetaTest extends TestCase
     {
         $this->get(route('size-guide'))
             ->assertOk()
-            ->assertSee('<title>Size Guide - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Size Guide — '.config('app.name').'</title>', false)
             ->assertSee('Find the right Lette Little size', false);
     }
 
@@ -113,12 +113,12 @@ class SeoMetaTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('<title>Log in - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Log in — '.config('app.name').'</title>', false)
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
 
         $this->get(route('register'))
             ->assertOk()
-            ->assertSee('<title>Register - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Register — '.config('app.name').'</title>', false)
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     }
 

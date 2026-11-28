@@ -6,7 +6,7 @@ import { journalArticles } from '@/data/lette';
 
 <template>
     <StorefrontLayout active="journal">
-        <Head title="Journal" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="journal-hero">
             <p>JOURNAL</p>

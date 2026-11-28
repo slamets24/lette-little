@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { Seo } from '@/types/seo';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -22,6 +23,7 @@ declare module '@inertiajs/core' {
                 count: number;
             };
             sidebarOpen: boolean;
+            seo: Seo;
             [key: string]: unknown;
         };
     }

@@ -51,10 +51,7 @@ class ShopController extends Controller
             'featuredProducts' => $featuredProducts->map(
                 fn (Product $product) => $this->presentProduct($product, $event),
             ),
-            'meta' => PageMeta::make(
-                jsonLd: $this->homeJsonLd(),
-                canonical: $this->homeUrl(),
-            ),
+            'seo' => PageMeta::page('home', jsonLd: [$this->homeJsonLd()], canonical: $this->homeUrl()),
         ]);
     }
 
@@ -140,11 +137,12 @@ class ShopController extends Controller
                 ])->values(),
             ],
             'relatedProducts' => $relatedProducts->map(fn (Product $product) => $this->presentProduct($product, $event)),
-            'meta' => PageMeta::make(
+            'seo' => PageMeta::make(
                 title: $product->name,
                 description: $product->description,
                 image: $product->images->first()?->path,
-                jsonLd: $this->productJsonLd($product),
+                jsonLd: [$this->productJsonLd($product)],
+                canonical: route('shop.show', $product),
             ),
         ]);
     }
@@ -245,17 +243,17 @@ class ShopController extends Controller
             'collections' => ProductCollection::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug', 'subtitle', 'description', 'banner_image']),
             'sizes' => $sizes,
             'filters' => $filters,
-            'meta' => $this->catalogMeta($request, $products, $categoryPage),
+            'seo' => $this->catalogSeo($request, $products, $categoryPage),
         ]);
     }
 
     /**
-     * Build the metadata for the shop listing or a category page.
+     * Build the `seo` prop for the shop listing or a category page.
      *
      * @param  Collection<int, Product>  $products
      * @return array<string, mixed>
      */
-    private function catalogMeta(Request $request, Collection $products, ?Category $categoryPage): array
+    private function catalogSeo(Request $request, Collection $products, ?Category $categoryPage): array
     {
         if ($categoryPage) {
             $name = $categoryPage->name;
@@ -266,18 +264,15 @@ class ShopController extends Controller
                 title: $name,
                 description: $categoryPage->description
                     ?: "Shop Lette Little {$lowercaseName}: soft, breathable pieces for little ones, shipped across Indonesia.",
-                jsonLd: $this->productListJsonLd($name, $canonical, $products),
+                jsonLd: [$this->productListJsonLd($name, $canonical, $products)],
                 canonical: $canonical,
             );
         }
 
-        $canonical = $this->shopCanonical($request);
-
-        return PageMeta::make(
-            title: 'Shop',
-            description: 'Browse every Lette Little piece: calm, breathable dresses, rompers, sets, and sleepwear for newborn gifting and daily dressing.',
-            jsonLd: $this->productListJsonLd('Shop', route('shop'), $products),
-            canonical: $canonical,
+        return PageMeta::page(
+            'shop',
+            jsonLd: [$this->productListJsonLd(config('seo.pages.shop.title'), route('shop'), $products)],
+            canonical: $this->shopCanonical($request),
         );
     }
 
@@ -350,7 +345,7 @@ class ShopController extends Controller
                     '@id' => $homeUrl.'#organization',
                     'name' => config('app.name'),
                     'url' => $homeUrl,
-                    'description' => PageMeta::DEFAULT_DESCRIPTION,
+                    'description' => config('seo.default_description'),
                     'sameAs' => ['https://instagram.com/lettelittle.id'],
                     'contactPoint' => [
                         '@type' => 'ContactPoint',

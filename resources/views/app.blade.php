@@ -36,24 +36,28 @@
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        @php($meta = $page['props']['meta'] ?? [])
-        @php($canonical = $meta['canonical'] ?? url()->current())
+        @php($seo = $page['props']['seo'] ?? [])
+        @php($siteName = config('seo.site_name'))
+        @php($title = $seo['title'] ?? $siteName)
+        @php($canonical = $seo['canonical'] ?? url()->current())
 
-        <meta name="description" content="{{ $meta['description'] ?? '' }}">
-        <meta name="robots" content="{{ $meta['robots'] ?? 'index, follow' }}">
+        <meta name="description" content="{{ $seo['description'] ?? '' }}">
+        <meta name="robots" content="{{ $seo['robots'] ?? 'index, follow' }}">
         <link rel="canonical" href="{{ $canonical }}">
 
         <meta property="og:type" content="website">
-        <meta property="og:site_name" content="{{ config('app.name', 'Lette Little') }}">
-        <meta property="og:title" content="{{ $meta['title'] ?? config('app.name', 'Lette Little') }}">
-        <meta property="og:description" content="{{ $meta['description'] ?? '' }}">
+        <meta property="og:site_name" content="{{ $siteName }}">
+        <meta property="og:title" content="{{ $title }}">
+        <meta property="og:description" content="{{ $seo['description'] ?? '' }}">
         <meta property="og:url" content="{{ $canonical }}">
-        <meta property="og:image" content="{{ $meta['image'] ?? '' }}">
+        @if (! empty($seo['og_image']))
+            <meta property="og:image" content="{{ $seo['og_image'] }}">
+        @endif
         <meta name="twitter:card" content="summary_large_image">
 
-        @if (! empty($meta['json_ld']))
-            <script type="application/ld+json">{!! json_encode($meta['json_ld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-        @endif
+        @foreach ($seo['json_ld'] ?? [] as $jsonLd)
+            <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+        @endforeach
 
         {{-- Storefront pages (everything outside the admin, auth and settings shells) use the brand fonts. --}}
         @php($isStorefront = ! Illuminate\Support\Str::startsWith($page['component'], ['auth/', 'admin/', 'settings/']) && $page['component'] !== 'Dashboard')
@@ -70,7 +74,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
-            <title>{{ $meta['title'] ?? config('app.name', 'Lette Little') }}</title>
+            <title>{{ $title }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

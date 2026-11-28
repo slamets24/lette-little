@@ -7,7 +7,7 @@ import { asset, benefits } from '@/data/lette';
 
 <template>
     <StorefrontLayout active="about">
-        <Head title="About" />
+        <Head :title="$page.props.seo.title" />
 
         <section class="about-hero">
             <div>

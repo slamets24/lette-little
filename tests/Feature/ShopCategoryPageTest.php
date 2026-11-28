@@ -48,7 +48,7 @@ class ShopCategoryPageTest extends TestCase
         $category = Category::query()->where('slug', 'dresses')->firstOrFail();
 
         $this->get(route('shop.category', 'dresses'))
-            ->assertSee('<title>Dresses - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Dresses — '.config('app.name').'</title>', false)
             ->assertSee('<meta name="description" content="'.e($category->description).'">', false)
             ->assertSee('<link rel="canonical" href="'.route('shop.category', 'dresses').'">', false)
             ->assertSee('<meta name="robots" content="index, follow">', false)

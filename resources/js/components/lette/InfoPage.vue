@@ -10,7 +10,7 @@ defineProps<{
 
 <template>
     <StorefrontLayout active="info">
-        <Head :title="title" />
+        <Head :title="$page.props.seo.title" />
 
         <article class="info-page">
             <header>
