@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Jobs\SyncStockAcrossChannelsJob;
 use App\Models\MarketplaceMapping;
+use App\Services\Marketplace\MarketplaceFeature;
 use App\Services\Marketplace\StockSyncResult;
 use App\Services\Marketplace\VariantStockSynchronizer;
 use Illuminate\Console\Command;
@@ -32,6 +33,12 @@ class SyncInitialStockCommand extends Command
      */
     public function handle(VariantStockSynchronizer $synchronizer): int
     {
+        if (! MarketplaceFeature::enabled()) {
+            $this->info(MarketplaceFeature::DISABLED_MESSAGE);
+
+            return self::SUCCESS;
+        }
+
         $marketplace = $this->option('marketplace');
         $asQueue = (bool) $this->option('queue');
 

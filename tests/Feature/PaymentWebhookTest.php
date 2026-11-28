@@ -90,6 +90,7 @@ class PaymentWebhookTest extends TestCase
 
     public function test_expired_webhook_marks_failed_cancels_order_and_releases_stock_once(): void
     {
+        config(['marketplace.enabled' => true]);
         Queue::fake();
         [$order, $variant] = $this->createReservedOrder();
         $reservedStock = $variant->fresh()->stock;

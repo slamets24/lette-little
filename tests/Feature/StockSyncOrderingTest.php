@@ -45,6 +45,7 @@ class StockSyncOrderingTest extends TestCase
 
         config([
             'queue.default' => 'sync',
+            'marketplace.enabled' => true,
             'marketplace.stock_sync.lock_wait_seconds' => self::LOCK_WAIT_SECONDS,
             'marketplace.stock_sync.lock_retry_delay_seconds' => self::LOCK_RETRY_DELAY_SECONDS,
             'marketplace.shopee.partner_id' => '123456',

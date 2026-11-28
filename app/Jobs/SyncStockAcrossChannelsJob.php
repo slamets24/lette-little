@@ -2,13 +2,16 @@
 
 namespace App\Jobs;
 
+use App\Services\Marketplace\MarketplaceFeature;
 use App\Services\Marketplace\VariantStockSynchronizer;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\PendingDispatch;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Fluent;
 use RuntimeException;
 use Throwable;
 
@@ -42,6 +45,22 @@ class SyncStockAcrossChannelsJob implements ShouldQueue
     ) {}
 
     /**
+     * The single dispatch point of this job (dispatchAfterCommit goes through
+     * it too): while the marketplace integration is off nothing is queued and
+     * the returned Fluent absorbs chained calls such as afterCommit().
+     *
+     * @param  mixed  ...$arguments
+     */
+    public static function dispatch(...$arguments): PendingDispatch|Fluent
+    {
+        if (! MarketplaceFeature::enabled()) {
+            return new Fluent;
+        }
+
+        return static::newPendingDispatch(new static(...$arguments));
+    }
+
+    /**
      * Sync the variant once the current transaction commits. Each variant is
      * isolated so a failing sync is reported without aborting other callbacks
      * or the caller (relevant when the queue connection is sync).
@@ -58,10 +77,15 @@ class SyncStockAcrossChannelsJob implements ShouldQueue
     }
 
     /**
-     * Execute the job.
+     * Execute the job. A job queued before the integration was switched off
+     * is dropped without contacting any marketplace.
      */
     public function handle(VariantStockSynchronizer $synchronizer): void
     {
+        if (! MarketplaceFeature::enabled()) {
+            return;
+        }
+
         try {
             $result = $synchronizer->sync($this->variantId, $this->sourceMarketplace);
         } catch (LockTimeoutException $exception) {

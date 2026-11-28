@@ -280,6 +280,7 @@ class AdminOrderTest extends TestCase
 
     public function test_admin_can_cancel_pending_order_and_release_stock_once(): void
     {
+        config(['marketplace.enabled' => true]);
         Queue::fake();
         [$order, $variant] = $this->createReservedOrder();
         $reservedStock = $variant->fresh()->stock;

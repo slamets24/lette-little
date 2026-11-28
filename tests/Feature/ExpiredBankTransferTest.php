@@ -35,7 +35,7 @@ class ExpiredBankTransferTest extends TestCase
         parent::setUp();
 
         Queue::fake();
-        config(['orders.bank_transfer_expiry_hours' => 24]);
+        config(['orders.bank_transfer_expiry_hours' => 24, 'marketplace.enabled' => true]);
     }
 
     public function test_unpaid_bank_transfer_older_than_window_is_cancelled_and_stock_released(): void

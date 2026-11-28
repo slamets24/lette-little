@@ -12,6 +12,14 @@ return [
     |
     */
 
+    /*
+    | Master switch for every marketplace integration. While false no stock
+    | sync is queued or sent, the webhooks respond 404 and marketplace:*
+    | commands exit without work. Read it via MarketplaceFeature::enabled().
+    */
+
+    'enabled' => (bool) env('MARKETPLACE_ENABLED', false),
+
     'shopee' => [
         'partner_id' => env('SHOPEE_PARTNER_ID'),
         'partner_key' => env('SHOPEE_PARTNER_KEY'),

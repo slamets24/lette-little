@@ -32,6 +32,7 @@ class MarketplaceSyncTest extends TestCase
         parent::setUp();
 
         config([
+            'marketplace.enabled' => true,
             'marketplace.shopee.partner_id' => '123456',
             'marketplace.shopee.partner_key' => 'shopee_partner_secret_key',
             'marketplace.shopee.shop_id' => '998877',
