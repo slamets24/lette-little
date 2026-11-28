@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { Form, Head, Link, useHttp } from '@inertiajs/vue3';
-import { ArrowLeft, Landmark, LockKeyhole, PackageCheck } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { ArrowLeft, ChevronDown } from '@lucide/vue';
+import { computed, nextTick, ref } from 'vue';
 import CheckoutController from '@/actions/App/Http/Controllers/CheckoutController';
+import FormField from '@/components/lette/FormField.vue';
+import LetteButton from '@/components/lette/LetteButton.vue';
+import PageHeader from '@/components/lette/PageHeader.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import type { CartItem } from '@/composables/useCart';
 import { useCart } from '@/composables/useCart';
@@ -106,6 +109,22 @@ async function getRates() {
             'Shipping rates could not be loaded. Check your postal code and try again.';
     }
 }
+const summaryOpen = ref(false);
+
+function errorMessages(errors: Record<string, string>): string[] {
+    return Object.values(errors).filter(Boolean);
+}
+
+/**
+ * After a failed submit, move focus to the first field the server rejected.
+ */
+function focusFirstInvalidField() {
+    nextTick(() => {
+        document
+            .querySelector<HTMLElement>('.checkout-form [aria-invalid="true"]')
+            ?.focus();
+    });
+}
 </script>
 
 <template>
@@ -113,17 +132,18 @@ async function getRates() {
         <Head :title="$page.props.seo.title" />
 
         <section class="checkout-shell">
-            <div class="checkout-heading">
-                <p>CHECKOUT</p>
-                <h1>Almost ready for your little one.</h1>
-                <span>
-                    Share your contact, delivery, and payment details. We will
-                    reserve stock from your cart and include the selected
-                    delivery rate.
-                </span>
-            </div>
+            <PageHeader
+                align="start"
+                eyebrow="Cart → Checkout → Payment"
+                title="Checkout"
+                intro="We reserve stock from your cart once you place the order."
+            />
 
-            <div v-if="cartAdjustments?.length" class="adjustment-list">
+            <div
+                v-if="cartAdjustments?.length"
+                class="adjustment-list"
+                role="status"
+            >
                 <p v-for="adjustment in cartAdjustments" :key="adjustment">
                     {{ adjustment }}
                 </p>
@@ -133,173 +153,195 @@ async function getRates() {
                 v-bind="CheckoutController.store.form()"
                 class="checkout-layout"
                 v-slot="{ errors, processing }"
+                @error="focusFirstInvalidField"
             >
                 <div class="checkout-form">
-                    <section class="form-card">
-                        <div class="card-heading">
-                            <PackageCheck />
-                            <div>
-                                <p>Customer Details</p>
-                                <span
-                                    >Used only for confirming your order.</span
-                                >
-                            </div>
-                        </div>
+                    <div
+                        v-if="errorMessages(errors).length > 1"
+                        class="error-summary"
+                        role="alert"
+                    >
+                        <p>Please check these details:</p>
+                        <ul>
+                            <li
+                                v-for="message in errorMessages(errors)"
+                                :key="message"
+                            >
+                                {{ message }}
+                            </li>
+                        </ul>
+                    </div>
 
-                        <div class="field-grid two-columns">
-                            <label>
-                                <span>Name</span>
+                    <section
+                        class="checkout-step"
+                        aria-labelledby="step-contact"
+                    >
+                        <h2 id="step-contact"><span>1</span> Contact</h2>
+                        <div class="field-grid field-grid--two">
+                            <FormField
+                                label="Full name"
+                                name="name"
+                                :error="errors.name"
+                                v-slot="field"
+                            >
                                 <input
+                                    :id="field.fieldId"
                                     name="name"
                                     type="text"
                                     autocomplete="name"
                                     required
                                     placeholder="Maya Lestari"
+                                    :aria-describedby="field.describedBy"
+                                    :aria-invalid="field.invalid"
                                 />
-                                <small v-if="errors.name">{{
-                                    errors.name
-                                }}</small>
-                            </label>
-
-                            <label>
-                                <span>Email</span>
-                                <input
-                                    name="email"
-                                    type="email"
-                                    autocomplete="email"
-                                    required
-                                    placeholder="maya@example.com"
-                                />
-                                <small v-if="errors.email">{{
-                                    errors.email
-                                }}</small>
-                            </label>
-                        </div>
-
-                        <label>
-                            <span>Phone</span>
-                            <input
+                            </FormField>
+                            <FormField
+                                label="WhatsApp number"
                                 name="phone"
-                                type="tel"
-                                autocomplete="tel"
+                                :error="errors.phone"
+                                v-slot="field"
+                            >
+                                <input
+                                    :id="field.fieldId"
+                                    name="phone"
+                                    type="tel"
+                                    autocomplete="tel"
+                                    inputmode="tel"
+                                    required
+                                    placeholder="0812 3456 7890"
+                                    :aria-describedby="field.describedBy"
+                                    :aria-invalid="field.invalid"
+                                />
+                            </FormField>
+                        </div>
+                        <FormField
+                            label="Email"
+                            name="email"
+                            :error="errors.email"
+                            v-slot="field"
+                        >
+                            <input
+                                :id="field.fieldId"
+                                name="email"
+                                type="email"
+                                autocomplete="email"
+                                inputmode="email"
                                 required
-                                placeholder="081234567890"
+                                placeholder="maya@example.com"
+                                :aria-describedby="field.describedBy"
+                                :aria-invalid="field.invalid"
                             />
-                            <small v-if="errors.phone">{{
-                                errors.phone
-                            }}</small>
-                        </label>
+                        </FormField>
                     </section>
 
-                    <section class="form-card">
-                        <div class="card-heading">
-                            <LockKeyhole />
-                            <div>
-                                <p>Delivery Address</p>
-                                <span
-                                    >Choose a delivery option before placing
-                                    your order.</span
-                                >
-                            </div>
-                        </div>
-
-                        <label>
-                            <span>Address line 1</span>
+                    <section
+                        class="checkout-step"
+                        aria-labelledby="step-address"
+                    >
+                        <h2 id="step-address">
+                            <span>2</span> Delivery address
+                        </h2>
+                        <FormField
+                            label="Street address"
+                            name="address_line_1"
+                            :error="errors.address_line_1"
+                            v-slot="field"
+                        >
                             <input
+                                :id="field.fieldId"
                                 name="address_line_1"
                                 type="text"
                                 autocomplete="address-line1"
                                 required
                                 placeholder="Jl. Melati No. 10"
+                                :aria-describedby="field.describedBy"
+                                :aria-invalid="field.invalid"
                             />
-                            <small v-if="errors.address_line_1">
-                                {{ errors.address_line_1 }}
-                            </small>
-                        </label>
-
-                        <label>
-                            <span>Address line 2</span>
+                        </FormField>
+                        <FormField
+                            label="Apartment, landmark (optional)"
+                            name="address_line_2"
+                            :error="errors.address_line_2"
+                            v-slot="field"
+                        >
                             <input
+                                :id="field.fieldId"
                                 name="address_line_2"
                                 type="text"
                                 autocomplete="address-line2"
-                                placeholder="Apartment, landmark, or notes"
+                                :aria-describedby="field.describedBy"
+                                :aria-invalid="field.invalid"
                             />
-                            <small v-if="errors.address_line_2">
-                                {{ errors.address_line_2 }}
-                            </small>
-                        </label>
-
-                        <div class="field-grid two-columns">
-                            <label>
-                                <span>City</span>
+                        </FormField>
+                        <div class="field-grid field-grid--three">
+                            <FormField
+                                label="City"
+                                name="city"
+                                :error="errors.city"
+                                v-slot="field"
+                            >
                                 <input
+                                    :id="field.fieldId"
                                     name="city"
                                     type="text"
                                     autocomplete="address-level2"
                                     required
                                     placeholder="Bandung"
+                                    :aria-describedby="field.describedBy"
+                                    :aria-invalid="field.invalid"
                                 />
-                                <small v-if="errors.city">{{
-                                    errors.city
-                                }}</small>
-                            </label>
-
-                            <label>
-                                <span>Province</span>
+                            </FormField>
+                            <FormField
+                                label="Province"
+                                name="province"
+                                :error="errors.province"
+                                v-slot="field"
+                            >
                                 <input
+                                    :id="field.fieldId"
                                     name="province"
                                     type="text"
                                     autocomplete="address-level1"
                                     required
                                     placeholder="Jawa Barat"
+                                    :aria-describedby="field.describedBy"
+                                    :aria-invalid="field.invalid"
                                 />
-                                <small v-if="errors.province">
-                                    {{ errors.province }}
-                                </small>
-                            </label>
-                        </div>
-
-                        <div class="field-grid two-columns compact-columns">
-                            <label>
-                                <span>Postal code</span>
+                            </FormField>
+                            <FormField
+                                label="Postal code"
+                                name="postal_code"
+                                :error="errors.postal_code"
+                                v-slot="field"
+                            >
                                 <input
-                                    name="postal_code"
+                                    :id="field.fieldId"
                                     v-model="quote.postal_code"
+                                    name="postal_code"
                                     type="text"
                                     autocomplete="postal-code"
                                     inputmode="numeric"
                                     required
                                     placeholder="40111"
+                                    :aria-describedby="field.describedBy"
+                                    :aria-invalid="field.invalid"
                                 />
-                                <small v-if="errors.postal_code">
-                                    {{ errors.postal_code }}
-                                </small>
-                            </label>
-
-                            <label>
-                                <span>Country</span>
-                                <input
-                                    name="country"
-                                    type="text"
-                                    value="ID"
-                                    maxlength="2"
-                                    autocomplete="country"
-                                    required
-                                />
-                                <small v-if="errors.country">
-                                    {{ errors.country }}
-                                </small>
-                            </label>
+                            </FormField>
                         </div>
+                        <p class="country-note">
+                            Country: Indonesia
+                            <input type="hidden" name="country" value="ID" />
+                        </p>
+                        <p v-if="errors.country" class="field-error">
+                            {{ errors.country }}
+                        </p>
 
                         <div
                             v-if="shippingSettings?.biteship_enabled"
-                            class="field-grid"
+                            class="shipping-rates"
                         >
-                            <button
-                                type="button"
-                                class="shipping-quote-button"
+                            <LetteButton
+                                variant="secondary"
                                 :disabled="
                                     quote.processing || !quote.postal_code
                                 "
@@ -310,10 +352,10 @@ async function getRates() {
                                         ? 'Loading rates...'
                                         : 'Check shipping rates'
                                 }}
-                            </button>
+                            </LetteButton>
                             <p
                                 v-if="quoteError"
-                                class="cart-error"
+                                class="field-error"
                                 role="alert"
                             >
                                 {{ quoteError }}
@@ -321,21 +363,24 @@ async function getRates() {
                             <label
                                 v-for="rate in rates"
                                 :key="`${rate.courier_code}:${rate.courier_service_code}`"
-                                class="payment-option"
-                                ><input
+                                class="choice-option"
+                            >
+                                <input
                                     v-model="selectedRate"
                                     type="radio"
                                     name="shipping_selection"
                                     :value="`${rate.courier_code}:${rate.courier_service_code}`"
                                     required
-                                /><span
-                                    ><strong
+                                />
+                                <span>
+                                    <strong
                                         >{{ rate.courier_name }}
                                         {{ rate.courier_service_name }}</strong
-                                    >{{ rate.duration }} ·
-                                    {{ formatMoney(rate.price) }}</span
-                                ></label
-                            >
+                                    >
+                                    {{ rate.duration }} ·
+                                    {{ formatMoney(rate.price) }}
+                                </span>
+                            </label>
                             <input
                                 type="hidden"
                                 name="courier_code"
@@ -346,146 +391,164 @@ async function getRates() {
                                 name="courier_service_code"
                                 :value="chosenRate?.courier_service_code ?? ''"
                             />
-                            <small
-                                v-if="errors.courier_code"
-                                class="cart-error"
-                                >{{ errors.courier_code }}</small
-                            >
+                            <p v-if="errors.courier_code" class="field-error">
+                                {{ errors.courier_code }}
+                            </p>
                         </div>
 
-                        <label>
-                            <span>Notes</span>
+                        <FormField
+                            label="Notes for the courier (optional)"
+                            name="notes"
+                            :error="errors.notes"
+                            v-slot="field"
+                        >
                             <textarea
+                                :id="field.fieldId"
                                 name="notes"
-                                rows="4"
+                                rows="3"
                                 placeholder="Gift wrap, delivery notes, or anything we should know."
+                                :aria-describedby="field.describedBy"
+                                :aria-invalid="field.invalid"
                             />
-                            <small v-if="errors.notes">{{
-                                errors.notes
-                            }}</small>
-                        </label>
+                        </FormField>
                     </section>
 
-                    <section class="form-card">
-                        <div class="card-heading">
-                            <Landmark />
-                            <div>
-                                <p>Payment</p>
+                    <section
+                        class="checkout-step"
+                        aria-labelledby="step-payment"
+                    >
+                        <h2 id="step-payment"><span>3</span> Payment</h2>
+                        <div
+                            class="choice-list"
+                            role="radiogroup"
+                            aria-labelledby="step-payment"
+                        >
+                            <label
+                                v-if="methods.includes('midtrans')"
+                                class="choice-option"
+                            >
+                                <input
+                                    type="radio"
+                                    name="payment_method"
+                                    value="midtrans"
+                                    :checked="methods[0] === 'midtrans'"
+                                />
                                 <span>
-                                    Midtrans for instant checkout, or bank
-                                    transfer if you prefer to pay directly.
+                                    <strong>Midtrans</strong>
+                                    Cards, e-wallets, QRIS
                                 </span>
-                            </div>
+                            </label>
+                            <label
+                                v-if="methods.includes('bank_transfer')"
+                                class="choice-option"
+                            >
+                                <input
+                                    type="radio"
+                                    name="payment_method"
+                                    value="bank_transfer"
+                                    :checked="methods[0] === 'bank_transfer'"
+                                />
+                                <span>
+                                    <strong>Bank transfer</strong>
+                                    Pay to
+                                    {{ bankTransfer?.bank || 'our account' }}
+                                    after the order is created. No gateway fee.
+                                </span>
+                            </label>
                         </div>
-
-                        <label
-                            v-if="methods.includes('midtrans')"
-                            class="payment-option"
-                        >
-                            <input
-                                type="radio"
-                                name="payment_method"
-                                value="midtrans"
-                                :checked="methods[0] === 'midtrans'"
-                            />
-                            <span>
-                                <strong>Midtrans</strong>
-                                Cards, e-wallets, and other instant methods.
-                            </span>
-                        </label>
-
-                        <label
-                            v-if="methods.includes('bank_transfer')"
-                            class="payment-option"
-                        >
-                            <input
-                                type="radio"
-                                name="payment_method"
-                                value="bank_transfer"
-                                :checked="methods[0] === 'bank_transfer'"
-                            />
-                            <span>
-                                <strong>Bank transfer</strong>
-                                Pay to our account after the order is created.
-                                <em
-                                    v-if="
-                                        bankTransfer?.bank &&
-                                        bankTransfer.account_number
-                                    "
-                                >
-                                    {{ bankTransfer.bank }}
-                                    {{ bankTransfer.account_number }}
-                                    a.n. {{ bankTransfer.account_name }}
-                                </em>
-                            </span>
-                        </label>
                         <p
                             v-if="!methods.length"
-                            class="cart-error"
+                            class="field-error"
                             role="alert"
                         >
                             Checkout is temporarily closed.
                         </p>
-                        <small v-if="errors.payment_method">
+                        <p v-if="errors.payment_method" class="field-error">
                             {{ errors.payment_method }}
-                        </small>
+                        </p>
                     </section>
 
-                    <p v-if="errors.cart" class="cart-error">
+                    <p v-if="errors.cart" class="field-error" role="alert">
                         {{ errors.cart }}
                     </p>
                 </div>
 
-                <aside class="summary-card">
-                    <p>Order Summary</p>
+                <aside class="summary-card" aria-label="Order summary">
+                    <button
+                        type="button"
+                        class="summary-toggle"
+                        :aria-expanded="summaryOpen"
+                        aria-controls="order-summary-body"
+                        @click="summaryOpen = !summaryOpen"
+                    >
+                        <span
+                            >Order summary · {{ cart.count }}
+                            {{ cart.count === 1 ? 'item' : 'items' }}
+                            <ChevronDown aria-hidden="true"
+                        /></span>
+                        <strong>{{ formatMoney(total) }}</strong>
+                    </button>
 
-                    <div class="summary-items">
-                        <article v-for="item in cart.items" :key="item.id">
-                            <img
-                                :src="item.product.image"
-                                :alt="item.product.name"
-                                width="64"
-                                height="64"
-                            />
-                            <div>
-                                <strong>{{ item.product.name }}</strong>
+                    <div
+                        id="order-summary-body"
+                        class="summary-body"
+                        :class="{ 'is-open': summaryOpen }"
+                    >
+                        <p class="summary-title">
+                            Order summary · {{ cart.count }}
+                            {{ cart.count === 1 ? 'item' : 'items' }}
+                        </p>
+                        <ul class="summary-items">
+                            <li v-for="item in cart.items" :key="item.id">
+                                <img
+                                    :src="item.product.image"
+                                    :alt="item.product.name"
+                                    width="56"
+                                    height="56"
+                                />
                                 <span>
+                                    {{ item.product.name }} —
                                     {{ item.variant.color }} /
-                                    {{ item.variant.size }} · Qty
+                                    {{ item.variant.size }} ×
                                     {{ item.quantity }}
                                 </span>
+                                <strong>{{
+                                    formatMoney(item.line_total)
+                                }}</strong>
+                            </li>
+                        </ul>
+
+                        <dl class="summary-rows">
+                            <div>
+                                <dt>Subtotal</dt>
+                                <dd>{{ formatMoney(cart.subtotal) }}</dd>
                             </div>
-                            <em>{{ formatMoney(item.line_total) }}</em>
-                        </article>
+                            <div v-if="cart.discount">
+                                <dt>{{ cart.promo_name || 'Promotion' }}</dt>
+                                <dd>-{{ formatMoney(cart.discount) }}</dd>
+                            </div>
+                            <div>
+                                <dt>Shipping</dt>
+                                <dd>
+                                    {{
+                                        shippingSettings?.biteship_enabled &&
+                                        !chosenRate
+                                            ? 'Select courier'
+                                            : formatMoney(shippingCost)
+                                    }}
+                                </dd>
+                            </div>
+                            <div class="summary-total">
+                                <dt>Total</dt>
+                                <dd>{{ formatMoney(total) }}</dd>
+                            </div>
+                        </dl>
                     </div>
 
-                    <div class="summary-row">
-                        <span>Subtotal</span>
-                        <strong>{{ formatMoney(cart.subtotal) }}</strong>
-                    </div>
-                    <div class="summary-row muted">
-                        <span>Shipping</span>
-                        <span>{{
-                            shippingSettings?.biteship_enabled && !chosenRate
-                                ? 'Select courier'
-                                : formatMoney(shippingCost)
-                        }}</span>
-                    </div>
-                    <div v-if="cart.discount" class="summary-row">
-                        <span>{{ cart.promo_name || 'Promotion' }}</span
-                        ><strong>-{{ formatMoney(cart.discount) }}</strong>
-                    </div>
-                    <div class="summary-row total">
-                        <span>Total</span>
-                        <strong>{{ formatMoney(total) }}</strong>
-                    </div>
-                    <p class="total-note">
-                        Includes the delivery cost shown above.
-                    </p>
-
-                    <div class="summary-submit">
-                        <button
+                    <div class="summary-submit" data-sticky-buy-bar>
+                        <LetteButton
                             type="submit"
+                            block
                             :disabled="
                                 processing ||
                                 !methods.length ||
@@ -496,13 +559,13 @@ async function getRates() {
                             {{
                                 processing
                                     ? 'Creating order...'
-                                    : `Place Order · ${formatMoney(total)}`
+                                    : `Place order · ${formatMoney(total)}`
                             }}
-                        </button>
+                        </LetteButton>
                     </div>
 
                     <Link :href="cartRoute.url()" class="back-link">
-                        <ArrowLeft /> Back to Cart
+                        <ArrowLeft aria-hidden="true" /> Back to cart
                     </Link>
                 </aside>
             </Form>
@@ -511,344 +574,304 @@ async function getRates() {
 </template>
 
 <style scoped>
-.shipping-quote-button {
-    min-height: 44px;
-    padding: 10px 16px;
-    border: 1px solid var(--lette-brand);
-    background: var(--lette-surface);
-    color: var(--lette-ink);
-    cursor: pointer;
-}
-.shipping-quote-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
 .checkout-shell {
-    width: min(100% - 48px, 1220px);
+    width: min(100% - 2 * var(--lette-page-gutter), var(--lette-shop-width));
     margin: 0 auto;
-    padding: 70px 0 86px;
+    padding-bottom: var(--lette-section-gap);
 }
 
-.checkout-heading {
-    display: grid;
-    justify-items: center;
-    gap: 14px;
-    margin-bottom: 34px;
-    text-align: center;
-}
-
-.checkout-heading p,
-.summary-card > p,
-.card-heading p {
-    color: var(--lette-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-}
-
-.checkout-heading h1 {
-    max-width: 720px;
-    color: var(--lette-brand);
-    font-family: var(--lette-heading-font);
-    font-size: clamp(38px, 5vw, 62px);
-    font-weight: 400;
-    line-height: 1.12;
-}
-
-.checkout-heading span,
-.card-heading span,
-.summary-items span,
-.summary-row,
-.back-link {
-    color: var(--lette-muted);
-    font-size: 13px;
-    line-height: 1.75;
-}
-
-.checkout-heading span {
-    max-width: 590px;
-}
-
-.adjustment-list {
+.adjustment-list,
+.error-summary {
     display: grid;
     gap: 8px;
-    margin-bottom: 20px;
-    border: 1px solid #d8c2a9;
-    background: #fff7e8;
+    margin-bottom: 24px;
+    border: 1px solid var(--lette-border);
+    background: var(--lette-surface);
     padding: 16px;
-    color: var(--lette-brand);
-    font-size: 13px;
+    color: var(--lette-text);
+    font-size: var(--lette-small-size);
+    line-height: var(--lette-small-line);
+}
+
+.error-summary {
+    border-color: var(--lette-input-error);
+    color: var(--lette-input-error);
+}
+
+.error-summary ul {
+    padding-left: 18px;
+    list-style: disc;
 }
 
 .checkout-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 380px;
-    gap: 28px;
+    gap: 40px;
     align-items: start;
 }
 
-.checkout-form,
-.form-card,
-.summary-card,
-.summary-items {
+.checkout-form {
     display: grid;
-    gap: 16px;
+    min-width: 0;
 }
 
-.form-card,
-.summary-card {
-    border: 1px solid var(--lette-border);
-    background: var(--lette-surface);
-    padding: 24px;
-}
-
-.card-heading {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
+.checkout-step {
+    display: grid;
+    gap: 20px;
     border-bottom: 1px solid var(--lette-line);
-    padding-bottom: 16px;
+    padding: 32px 0;
 }
 
-.card-heading svg {
-    width: 20px;
-    height: 20px;
+.checkout-step:first-of-type {
+    padding-top: 0;
+}
+
+.checkout-step:last-of-type {
+    border-bottom: 0;
+}
+
+.checkout-step h2 {
     color: var(--lette-brand);
-    stroke-width: 1.5;
+    font-family: var(--lette-heading-font);
+    font-size: var(--lette-h3-size);
+    font-weight: 400;
+    line-height: var(--lette-h3-line);
 }
 
 .field-grid {
     display: grid;
-    gap: 14px;
+    gap: 20px;
 }
 
-.two-columns {
+.field-grid--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.compact-columns {
-    grid-template-columns: minmax(0, 1fr) 120px;
+.field-grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-label {
+.country-note {
+    color: var(--lette-muted);
+    font-size: var(--lette-small-size);
+}
+
+.field-error {
+    color: var(--lette-input-error);
+    font-size: var(--lette-small-size);
+    line-height: var(--lette-small-line);
+}
+
+.shipping-rates,
+.choice-list {
     display: grid;
-    gap: 7px;
+    gap: 12px;
 }
 
-label span {
-    color: var(--lette-text);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-input,
-textarea {
-    width: 100%;
-    border: 1px solid var(--lette-border);
-    background: var(--lette-canvas);
-    padding: 13px 14px;
-    color: var(--lette-text);
-    font-size: 13px;
-}
-
-textarea {
-    resize: vertical;
-}
-
-input:focus,
-textarea:focus {
-    outline: 2px solid rgba(108, 91, 78, 0.22);
-    outline-offset: 1px;
-}
-
-label small,
-.cart-error {
-    color: var(--lette-danger);
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.payment-option {
+.choice-option {
     display: grid;
-    grid-template-columns: 18px minmax(0, 1fr);
+    grid-template-columns: 20px minmax(0, 1fr);
     gap: 12px;
     align-items: start;
-    border: 1px solid var(--lette-line);
-    padding: 14px;
-}
-
-.payment-option input {
-    width: 16px;
-    margin-top: 3px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-}
-
-.payment-option span {
-    display: grid;
-    gap: 4px;
+    border: 1px solid var(--lette-border);
+    background: var(--lette-surface);
+    padding: 16px;
     color: var(--lette-text);
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
+    cursor: pointer;
 }
 
-.payment-option strong {
+.choice-option:has(input:checked) {
+    border: 2px solid var(--lette-brand);
+    padding: 15px;
+}
+
+.choice-option:has(input:focus-visible) {
+    outline: 2px solid var(--lette-brand);
+    outline-offset: 2px;
+}
+
+.choice-option input {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--lette-brand);
+}
+
+.choice-option strong {
+    display: block;
     color: var(--lette-ink);
-    font-size: 14px;
-}
-
-.payment-option em {
-    color: var(--lette-muted);
-    font-size: 12px;
-    font-style: normal;
+    font-weight: 600;
 }
 
 .summary-card {
     position: sticky;
-    top: 128px;
+    top: 112px;
+    display: grid;
+    gap: 16px;
+    border: 1px solid var(--lette-line);
     background: var(--lette-sand);
+    padding: 24px;
+}
+
+.summary-toggle {
+    display: none;
+}
+
+.summary-title {
+    color: var(--lette-muted);
+    font-size: var(--lette-eyebrow-size);
+    font-weight: 700;
+    letter-spacing: var(--lette-eyebrow-tracking);
+    text-transform: uppercase;
 }
 
 .summary-items {
-    border-top: 1px solid var(--lette-line);
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
     border-bottom: 1px solid var(--lette-line);
-    padding: 16px 0;
+    padding-bottom: 16px;
 }
 
-.summary-items article {
+.summary-items li {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr) auto;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
     gap: 12px;
     align-items: center;
+    color: var(--lette-text);
+    font-size: var(--lette-small-size);
+    line-height: var(--lette-small-line);
 }
 
 .summary-items img {
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
     object-fit: cover;
     background: var(--lette-placeholder);
 }
 
-.summary-items strong,
-.summary-row strong,
-.summary-items em {
+.summary-items strong {
     color: var(--lette-ink);
-    font-style: normal;
     font-weight: 600;
 }
 
-.summary-items div {
+.summary-rows {
     display: grid;
-    gap: 3px;
+    gap: 8px;
+    margin-top: 16px;
+    color: var(--lette-text);
+    font-size: var(--lette-small-size);
 }
 
-.summary-items em {
-    font-size: 12px;
-    text-align: right;
-}
-
-.summary-row {
+.summary-rows div {
     display: flex;
     justify-content: space-between;
     gap: 16px;
 }
 
-.summary-row.muted strong {
-    color: var(--lette-muted);
-    font-size: 12px;
-}
-
-.summary-row.total {
-    border-top: 1px solid var(--lette-line);
-    padding-top: 14px;
-    color: var(--lette-ink);
-    font-size: 15px;
-}
-
-.summary-row.total strong {
-    font-size: 17px;
-}
-
-.total-note {
-    margin-top: -8px;
-    color: var(--lette-muted);
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: normal;
-    line-height: 1.6;
-    text-transform: none;
-}
-
-.summary-submit button {
-    display: inline-flex;
-    width: 100%;
-    min-height: var(--lette-cta-height);
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--lette-brand);
-    background: var(--lette-brand);
-    color: var(--lette-surface);
-    padding: 0 var(--lette-cta-padding);
-    font-size: var(--lette-cta-size);
-    font-weight: 700;
-    letter-spacing: var(--lette-cta-tracking);
-    text-transform: uppercase;
-}
-
-.summary-submit button:disabled {
-    cursor: not-allowed;
-    opacity: 0.58;
+.summary-rows .summary-total {
+    align-items: baseline;
+    margin-top: 8px;
+    color: var(--lette-brand);
+    font-family: var(--lette-heading-font);
+    font-size: 24px;
+    line-height: 32px;
 }
 
 .back-link {
     display: inline-flex;
-    min-height: 40px;
+    width: fit-content;
+    min-height: 44px;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
+    gap: 6px;
+    color: var(--lette-brand);
+    font-size: var(--lette-small-size);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .back-link svg {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
 }
 
 @media (max-width: 900px) {
-    .checkout-shell {
-        width: min(100% - 32px, 1220px);
-        padding-top: 52px;
-    }
-
-    .checkout-layout,
-    .two-columns,
-    .compact-columns {
-        grid-template-columns: 1fr;
+    .checkout-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
     }
 
     .summary-card {
         position: static;
+        order: -1;
+        gap: 0;
+        padding: 0;
+    }
+
+    .summary-toggle {
+        display: flex;
+        min-height: var(--lette-cta-height);
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 16px;
+        color: var(--lette-text);
+        font-size: var(--lette-small-size);
+    }
+
+    .summary-toggle span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .summary-toggle svg {
+        width: 14px;
+        height: 14px;
+        transition: transform 180ms ease;
+    }
+
+    .summary-toggle[aria-expanded='true'] svg {
+        transform: rotate(180deg);
+    }
+
+    .summary-body {
+        display: none;
+        padding: 0 16px 16px;
+    }
+
+    .summary-body.is-open {
+        display: block;
+    }
+
+    .summary-title {
+        display: none;
+    }
+
+    .back-link {
+        display: none;
     }
 }
 
-@media (max-width: 560px) {
-    .form-card,
-    .summary-card {
-        padding: 18px;
+@media (max-width: 767px) {
+    .field-grid--two,
+    .field-grid--three {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .summary-items article {
-        grid-template-columns: 54px minmax(0, 1fr);
-    }
-
-    .summary-items em {
-        grid-column: 2 / 3;
-        text-align: left;
+    /* Place order sticks to the bottom of the screen on phones. */
+    .summary-submit {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 40;
+        border-top: 1px solid var(--lette-line);
+        background: var(--lette-canvas);
+        padding: 12px var(--lette-page-gutter)
+            calc(12px + env(safe-area-inset-bottom));
     }
 }
 </style>
