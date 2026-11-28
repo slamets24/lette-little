@@ -48,7 +48,7 @@ class ExpiredBankTransferTest extends TestCase
         $this->assertSame(PaymentStatus::Failed, $order->payment()->firstOrFail()->status);
         $this->assertSame(self::STOCK_AFTER_RESERVATION + self::RESERVED_QUANTITY, $variant->fresh()->stock);
         Queue::assertPushedTimes(SyncStockAcrossChannelsJob::class, 1);
-        Queue::assertPushed(SyncStockAcrossChannelsJob::class, fn (SyncStockAcrossChannelsJob $job): bool => $job->variantId === $variant->id && $job->newStock === $variant->fresh()->available_stock);
+        Queue::assertPushed(SyncStockAcrossChannelsJob::class, fn (SyncStockAcrossChannelsJob $job): bool => $job->variantId === $variant->id);
     }
 
     public function test_running_twice_releases_stock_and_syncs_only_once(): void

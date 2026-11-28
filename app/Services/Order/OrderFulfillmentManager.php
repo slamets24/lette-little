@@ -133,7 +133,7 @@ class OrderFulfillmentManager
             'notes' => "Cancelled order {$order->order_number} item {$item->id}",
         ]);
 
-        SyncStockAcrossChannelsJob::dispatch($variant->id, $variant->available_stock)->afterCommit();
+        SyncStockAcrossChannelsJob::dispatchAfterCommit($variant->id);
     }
 
     public function canTransition(OrderStatus $from, OrderStatus $to): bool

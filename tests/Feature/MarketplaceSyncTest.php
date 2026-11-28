@@ -195,7 +195,7 @@ class MarketplaceSyncTest extends TestCase
         ]);
 
         // When source is Shopee, Shopee mapping should be skipped, only TikTok synced
-        $job = new SyncStockAcrossChannelsJob($this->variant->id, 8, 'shopee');
+        $job = new SyncStockAcrossChannelsJob($this->variant->id, 'shopee');
         app()->call([$job, 'handle']);
 
         $tiktokMapping->refresh();
@@ -263,7 +263,6 @@ class MarketplaceSyncTest extends TestCase
 
         Queue::assertPushed(SyncStockAcrossChannelsJob::class, function (SyncStockAcrossChannelsJob $job) {
             return $job->variantId === $this->variant->id
-                && $job->newStock === 11 // 13 stock - 2 reserved
                 && $job->sourceMarketplace === 'shopee';
         });
     }
@@ -346,7 +345,6 @@ class MarketplaceSyncTest extends TestCase
 
         Queue::assertPushed(SyncStockAcrossChannelsJob::class, function (SyncStockAcrossChannelsJob $job) {
             return $job->variantId === $this->variant->id
-                && $job->newStock === 10 // 12 stock - 2 reserved
                 && $job->sourceMarketplace === 'tiktok';
         });
     }
@@ -379,8 +377,7 @@ class MarketplaceSyncTest extends TestCase
         $this->assertSame(14, $this->variant->stock);
 
         Queue::assertPushed(SyncStockAcrossChannelsJob::class, function (SyncStockAcrossChannelsJob $job) {
-            return $job->variantId === $this->variant->id
-                && $job->newStock === 12; // 14 stock - 2 reserved
+            return $job->variantId === $this->variant->id;
         });
     }
 

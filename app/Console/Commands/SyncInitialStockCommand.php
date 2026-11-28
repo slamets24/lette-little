@@ -69,7 +69,7 @@ class SyncInitialStockCommand extends Command
             $availableStock = $variant->available_stock;
 
             if ($asQueue) {
-                SyncStockAcrossChannelsJob::dispatch($variant->id, $availableStock);
+                SyncStockAcrossChannelsJob::dispatch($variant->id);
                 $successCount++;
             } else {
                 try {

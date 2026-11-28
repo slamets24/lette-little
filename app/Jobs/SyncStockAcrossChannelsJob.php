@@ -6,6 +6,7 @@ use App\Models\ProductVariant;
 use App\Services\Marketplace\MarketplaceManager;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
@@ -36,9 +37,24 @@ class SyncStockAcrossChannelsJob implements ShouldQueue
      */
     public function __construct(
         public int $variantId,
-        public int $newStock,
         public ?string $sourceMarketplace = null,
     ) {}
+
+    /**
+     * Sync the variant once the current transaction commits. Each variant is
+     * isolated so a failing sync is reported without aborting other callbacks
+     * or the caller (relevant when the queue connection is sync).
+     */
+    public static function dispatchAfterCommit(int $variantId): void
+    {
+        DB::afterCommit(function () use ($variantId): void {
+            try {
+                self::dispatch($variantId);
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        });
+    }
 
     /**
      * Execute the job.
@@ -58,6 +74,7 @@ class SyncStockAcrossChannelsJob implements ShouldQueue
         }
 
         $mappings = $variant->marketplaceMappings;
+        $currentStock = $variant->available_stock;
 
         if ($mappings->isEmpty()) {
             return;
@@ -73,7 +90,7 @@ class SyncStockAcrossChannelsJob implements ShouldQueue
 
             try {
                 $driver = $manager->driver($mapping->marketplace);
-                $success = $driver->updateStock($mapping, $this->newStock);
+                $success = $driver->updateStock($mapping, $currentStock);
 
                 if ($success) {
                     $mapping->update([
@@ -115,7 +132,6 @@ class SyncStockAcrossChannelsJob implements ShouldQueue
     {
         Log::error('SyncStockAcrossChannelsJob permanently failed after retries', [
             'variant_id' => $this->variantId,
-            'new_stock' => $this->newStock,
             'source_marketplace' => $this->sourceMarketplace,
             'exception' => $exception?->getMessage(),
         ]);

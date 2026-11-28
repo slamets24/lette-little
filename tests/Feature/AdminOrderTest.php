@@ -300,7 +300,7 @@ class AdminOrderTest extends TestCase
             ->where('reference_id', $order->id)
             ->count());
         Queue::assertPushedTimes(SyncStockAcrossChannelsJob::class, 1);
-        Queue::assertPushed(SyncStockAcrossChannelsJob::class, fn (SyncStockAcrossChannelsJob $job): bool => $job->variantId === $variant->id && $job->newStock === $variant->fresh()->available_stock);
+        Queue::assertPushed(SyncStockAcrossChannelsJob::class, fn (SyncStockAcrossChannelsJob $job): bool => $job->variantId === $variant->id);
     }
 
     /**

@@ -292,10 +292,7 @@ class OrderManager
             'notes' => "Order {$order->order_number} item {$orderItem->id}",
         ]);
 
-        $freshVariant = $variant->fresh();
-        if ($freshVariant) {
-            SyncStockAcrossChannelsJob::dispatch($freshVariant->id, $freshVariant->available_stock)->afterCommit();
-        }
+        SyncStockAcrossChannelsJob::dispatchAfterCommit($variant->id);
     }
 
     /**

@@ -79,7 +79,6 @@ class ShopeeWebhookController extends Controller
             if ($freshVariant) {
                 SyncStockAcrossChannelsJob::dispatch(
                     $freshVariant->id,
-                    $freshVariant->available_stock,
                     'shopee'
                 );
             }

@@ -26,7 +26,7 @@ class ProductCatalogManager
             foreach ($variants as $variantData) {
                 $variant = $product->variants()->create(Arr::except($variantData, ['id']));
                 $this->recordStockAdjustment($variant, $variant->stock, 'Initial admin stock');
-                SyncStockAcrossChannelsJob::dispatch($variant->id, $variant->available_stock)->afterCommit();
+                SyncStockAcrossChannelsJob::dispatch($variant->id)->afterCommit();
             }
 
             return $product->refresh();
@@ -60,12 +60,12 @@ class ProductCatalogManager
                     $difference = $variant->stock - $previousStock;
                     $this->recordStockAdjustment($variant, $difference, 'Admin stock update');
                     if ($difference !== 0) {
-                        SyncStockAcrossChannelsJob::dispatch($variant->id, $variant->available_stock)->afterCommit();
+                        SyncStockAcrossChannelsJob::dispatch($variant->id)->afterCommit();
                     }
                 } else {
                     $variant = $product->variants()->create($payload);
                     $this->recordStockAdjustment($variant, $variant->stock, 'Initial admin stock');
-                    SyncStockAcrossChannelsJob::dispatch($variant->id, $variant->available_stock)->afterCommit();
+                    SyncStockAcrossChannelsJob::dispatch($variant->id)->afterCommit();
                 }
 
                 $submittedVariantIds[] = $variant->id;
