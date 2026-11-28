@@ -60,9 +60,9 @@ import { journalArticles } from '@/data/lette';
     margin-top: 18px;
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-size: clamp(36px, 5vw, 62px);
+    font-size: var(--lette-h1-size);
     font-weight: 400;
-    line-height: 1.16;
+    line-height: var(--lette-h1-line);
 }
 
 .journal-grid {
@@ -99,16 +99,16 @@ h2 {
     margin-top: 12px;
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-size: 24px;
+    font-size: var(--lette-h3-size);
     font-weight: 400;
-    line-height: 1.25;
+    line-height: var(--lette-h3-line);
 }
 
 p {
     margin-top: 14px;
     color: var(--lette-text);
-    font-size: 13px;
-    line-height: 1.8;
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
 }
 
 span {

@@ -73,9 +73,17 @@ import { asset, benefits } from '@/data/lette';
 .principles h2 {
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-size: clamp(36px, 5vw, 62px);
     font-weight: 400;
-    line-height: 1.16;
+}
+
+.about-hero h1 {
+    font-size: var(--lette-h1-size);
+    line-height: var(--lette-h1-line);
+}
+
+.principles h2 {
+    font-size: var(--lette-h2-size);
+    line-height: var(--lette-h2-line);
 }
 
 .about-hero h1 {
@@ -85,8 +93,8 @@ import { asset, benefits } from '@/data/lette';
 .about-hero span {
     margin-top: 22px;
     color: var(--lette-text);
-    font-size: 14px;
-    line-height: 1.9;
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
 }
 
 .about-hero a {
@@ -148,15 +156,16 @@ import { asset, benefits } from '@/data/lette';
 .principles h3 {
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-size: 18px;
+    font-size: var(--lette-h3-size);
     font-weight: 400;
+    line-height: var(--lette-h3-line);
 }
 
 .principles p {
     margin-top: 10px;
     color: var(--lette-text);
-    font-size: 12px;
-    line-height: 1.7;
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
 }
 
 @media (max-width: 900px) {

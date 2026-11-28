@@ -185,12 +185,17 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 }
 
 .cart-heading h1 {
-    font-size: clamp(38px, 5vw, 62px);
-    line-height: 1.12;
+    font-size: var(--lette-h1-size);
+    line-height: var(--lette-h1-line);
 }
 
 .cart-heading span,
-.empty-cart p,
+.empty-cart p {
+    color: var(--lette-text);
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
+}
+
 .summary-card small,
 .item-copy span,
 .item-copy small {
@@ -246,7 +251,8 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
     width: fit-content;
     color: var(--lette-text);
     font-family: var(--lette-heading-font);
-    font-size: 18px;
+    font-size: var(--lette-h3-size);
+    line-height: var(--lette-h3-line);
 }
 
 .item-copy strong,
@@ -371,7 +377,8 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
 }
 
 .empty-cart h2 {
-    font-size: 30px;
+    font-size: var(--lette-h2-size);
+    line-height: var(--lette-h2-line);
 }
 
 @media (max-width: 900px) {

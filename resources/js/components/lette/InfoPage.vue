@@ -48,24 +48,30 @@ h1 {
     margin-top: 18px;
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-size: clamp(36px, 5vw, 52px);
+    font-size: var(--lette-h1-size);
     font-weight: 400;
-    line-height: 1.16;
+    line-height: var(--lette-h1-line);
 }
 
 .info-body {
     display: grid;
     gap: 22px;
     color: var(--lette-text);
-    font-size: 15px;
-    line-height: 1.8;
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
 }
 
 .info-body :deep(h2) {
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-size: 22px;
+    font-size: var(--lette-h2-size);
     font-weight: 400;
+    line-height: var(--lette-h2-line);
+}
+
+.info-body :deep(.info-question) {
+    font-size: var(--lette-h3-size);
+    line-height: var(--lette-h3-line);
 }
 
 .info-body :deep(ul),
@@ -78,7 +84,7 @@ h1 {
 .info-body :deep(table) {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: var(--lette-body-size);
 }
 
 .info-body :deep(th),

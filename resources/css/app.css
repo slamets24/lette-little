@@ -208,6 +208,50 @@
 
     --lette-eyebrow-size: 11px;
     --lette-eyebrow-tracking: 0.18em;
+
+    /*
+     * Type scale and page rhythm for every customer page except the homepage,
+     * which keeps its own hand-tuned values. Phones get the second set below.
+     */
+    --lette-brand-soft: rgba(108, 91, 78, 0.34);
+    --lette-input-placeholder: #a39689;
+    --lette-input-error: #b91c1c;
+
+    --lette-h1-size: 56px;
+    --lette-h1-line: 64px;
+    --lette-h2-size: 32px;
+    --lette-h2-line: 40px;
+    --lette-h3-size: 20px;
+    --lette-h3-line: 28px;
+    --lette-body-size: 15px;
+    --lette-body-line: 24px;
+    --lette-small-size: 13px;
+    --lette-small-line: 20px;
+
+    --lette-page-gutter: 24px;
+    --lette-shop-width: 1220px;
+    --lette-reading-width: 760px;
+    --lette-auth-width: 384px;
+    --lette-section-gap: 96px;
+    --lette-page-head-top: 96px;
+    --lette-page-head-gap: 16px;
+    --lette-page-head-bottom: 56px;
+}
+
+@media (max-width: 767px) {
+    :root {
+        --lette-h1-size: 36px;
+        --lette-h1-line: 42px;
+        --lette-h2-size: 26px;
+        --lette-h2-line: 32px;
+        --lette-h3-size: 18px;
+        --lette-h3-line: 26px;
+
+        --lette-page-gutter: 16px;
+        --lette-section-gap: 64px;
+        --lette-page-head-top: 64px;
+        --lette-page-head-bottom: 40px;
+    }
 }
 
 @layer base {

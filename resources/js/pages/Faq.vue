@@ -21,7 +21,7 @@ defineProps<{
 <template>
     <InfoPage eyebrow="HELP" title="FAQ">
         <template v-for="faq in faqs" :key="faq.question">
-            <h2>{{ faq.question }}</h2>
+            <h2 class="info-question">{{ faq.question }}</h2>
             <p>
                 <template
                     v-for="(part, index) in faq.answer"

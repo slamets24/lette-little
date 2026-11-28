@@ -326,17 +326,17 @@ function resetFilters() {
     margin-top: 18px;
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-size: clamp(36px, 5vw, 64px);
+    font-size: var(--lette-h1-size);
     font-weight: 400;
-    line-height: 1.16;
+    line-height: var(--lette-h1-line);
 }
 
 .shop-hero span {
     max-width: 590px;
     margin-top: 18px;
     color: var(--lette-text);
-    font-size: 15px;
-    line-height: 1.8;
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
 }
 
 .shop-toolbar {
@@ -398,7 +398,8 @@ function resetFilters() {
     width: min(100% - 48px, 1220px);
     margin: 0 auto 20px;
     color: var(--lette-muted);
-    font-size: 12px;
+    font-size: var(--lette-small-size);
+    line-height: var(--lette-small-line);
     letter-spacing: 0.04em;
 }
 
@@ -512,13 +513,15 @@ function resetFilters() {
 .empty-state h2 {
     color: var(--lette-brand);
     font-family: var(--lette-heading-font);
-    font-size: 28px;
+    font-size: var(--lette-h2-size);
     font-weight: 400;
+    line-height: var(--lette-h2-line);
 }
 
 .empty-state p {
-    color: var(--lette-muted);
-    font-size: 13px;
+    color: var(--lette-text);
+    font-size: var(--lette-body-size);
+    line-height: var(--lette-body-line);
 }
 
 .empty-state button {
