@@ -357,9 +357,9 @@ const { updateQuantity, removeItem, formatMoney } = useCart();
     }
 
     .quantity-control {
-        grid-column: 2 / 3;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        width: min(100%, 160px);
+        grid-column: 1 / -1;
+        grid-template-columns: 48px 44px 48px;
+        width: max-content;
     }
 
     .line-total {
