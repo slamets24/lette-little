@@ -28,9 +28,9 @@ class StructuredDataTest extends TestCase
         $this->assertSame(config('app.name'), $organization['name']);
         $this->assertSame($homeUrl, $organization['url']);
         $this->assertSame(['https://instagram.com/lettelittle.id'], $organization['sameAs']);
-        $this->assertSame('hello@lettelittle.id', $organization['contactPoint']['email']);
+        $this->assertSame('hello@lettelittle.com', $organization['contactPoint']['email']);
         $this->assertSame('ID', $organization['areaServed']);
-        $this->assertArrayNotHasKey('logo', $organization);
+        $this->assertSame(url('/images/lette/logo-navbar.png'), $organization['logo']);
 
         $this->assertSame('SearchAction', $website['potentialAction']['@type']);
         $this->assertSame(route('shop').'?q={search_term_string}', $website['potentialAction']['target']['urlTemplate']);

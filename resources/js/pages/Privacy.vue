@@ -28,7 +28,7 @@ import InfoPage from '@/components/lette/InfoPage.vue';
         <h2>Questions</h2>
         <p>
             Email
-            <a href="mailto:hello@lettelittle.id">hello@lettelittle.id</a>
+            <a href="mailto:hello@lettelittle.com">hello@lettelittle.com</a>
             if you want to review or update the details we hold for your
             orders.
         </p>

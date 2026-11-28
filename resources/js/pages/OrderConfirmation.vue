@@ -321,7 +321,7 @@ const addressLines = [
                     </a>
                     <a
                         v-else-if="order.payment.status === 'pending'"
-                        href="mailto:hello@lettelittle.id"
+                        href="mailto:hello@lettelittle.com"
                         class="primary-link"
                     >
                         Contact Support

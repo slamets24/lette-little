@@ -50,7 +50,7 @@ class FaqContent
                 'question' => 'How do I contact you?',
                 'answer' => [
                     ['text' => 'Email '],
-                    ['text' => 'hello@lettelittle.id', 'href' => 'mailto:hello@lettelittle.id'],
+                    ['text' => config('seo.organization.contact_email'), 'href' => 'mailto:'.config('seo.organization.contact_email')],
                     ['text' => ' or send a message on Instagram '],
                     ['text' => '@lettelittle.id', 'href' => 'https://instagram.com/lettelittle.id'],
                     ['text' => '.'],

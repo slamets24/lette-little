@@ -264,14 +264,14 @@ class ShopController extends Controller
                 title: $name,
                 description: $categoryPage->description
                     ?: "Shop Lette Little {$lowercaseName}: soft, breathable pieces for little ones, shipped across Indonesia.",
-                jsonLd: [$this->productListJsonLd($name, $canonical, $products)],
+                jsonLd: $this->productListJsonLd($name, $canonical, $products),
                 canonical: $canonical,
             );
         }
 
         return PageMeta::page(
             'shop',
-            jsonLd: [$this->productListJsonLd(config('seo.pages.shop.title'), route('shop'), $products)],
+            jsonLd: $this->productListJsonLd(config('seo.pages.shop.title'), route('shop'), $products),
             canonical: $this->shopCanonical($request),
         );
     }
@@ -300,12 +300,18 @@ class ShopController extends Controller
     /**
      * Build the schema.org ItemList for a product listing.
      *
+     * An empty listing gets no ItemList at all.
+     *
      * @param  Collection<int, Product>  $products
-     * @return array<string, mixed>
+     * @return list<array<string, mixed>>
      */
     private function productListJsonLd(string $name, string $url, Collection $products): array
     {
-        return [
+        if ($products->isEmpty()) {
+            return [];
+        }
+
+        return [[
             '@context' => 'https://schema.org',
             '@type' => 'ItemList',
             'name' => $name,
@@ -317,7 +323,7 @@ class ShopController extends Controller
                 'name' => $product->name,
                 'url' => route('shop.show', $product),
             ])->all(),
-        ];
+        ]];
     }
 
     /**
@@ -346,11 +352,12 @@ class ShopController extends Controller
                     'name' => config('app.name'),
                     'url' => $homeUrl,
                     'description' => config('seo.default_description'),
-                    'sameAs' => ['https://instagram.com/lettelittle.id'],
+                    'logo' => url(config('seo.organization.logo')),
+                    'sameAs' => config('seo.organization.same_as'),
                     'contactPoint' => [
                         '@type' => 'ContactPoint',
                         'contactType' => 'customer service',
-                        'email' => 'hello@lettelittle.id',
+                        'email' => config('seo.organization.contact_email'),
                         'areaServed' => 'ID',
                     ],
                     'areaServed' => 'ID',

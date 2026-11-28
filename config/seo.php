@@ -26,6 +26,12 @@ return [
 
     'description_max_length' => 160,
 
+    'organization' => [
+        'logo' => '/images/lette/logo-navbar.png',
+        'contact_email' => env('STORE_CONTACT_EMAIL', 'hello@lettelittle.com'),
+        'same_as' => ['https://instagram.com/lettelittle.id'],
+    ],
+
     'pages' => [
         'home' => [
             'title' => 'Lette Little — Premium Baby Clothes Indonesia',

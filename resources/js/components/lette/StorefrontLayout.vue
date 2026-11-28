@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
                             class="social-text"
                             >WhatsApp</a
                         >
-                        <a href="mailto:hello@lettelittle.id" aria-label="Email"
+                        <a href="mailto:hello@lettelittle.com" aria-label="Email"
                             ><Mail
                         /></a>
                     </div>
@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
                     <h3>ABOUT</h3>
                     <Link :href="about.url()">Our Story</Link>
                     <Link :href="journal.url()">Journal</Link>
-                    <a href="mailto:hello@lettelittle.id">Contact Us</a>
+                    <a href="mailto:hello@lettelittle.com">Contact Us</a>
                 </section>
 
                 <section class="newsletter-box">
@@ -331,7 +331,7 @@ onBeforeUnmount(() => {
                         offers.
                     </p>
                     <a
-                        href="mailto:hello@lettelittle.id?subject=Lette%20Little%20updates"
+                        href="mailto:hello@lettelittle.com?subject=Lette%20Little%20updates"
                     >
                         Email us for updates
                     </a>

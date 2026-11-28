@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Services\Seo\FaqContent;
 use App\Services\Seo\PageMeta;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,20 +23,34 @@ class StorefrontPageController extends Controller
             ->get(['id', 'name', 'slug']);
 
         return Inertia::render('Collection', [
-            'seo' => PageMeta::page('collection', jsonLd: [
-                [
-                    '@context' => 'https://schema.org',
-                    '@type' => 'ItemList',
-                    'name' => 'Collection',
-                    'itemListElement' => $categories->values()->map(fn (Category $category, int $index): array => [
-                        '@type' => 'ListItem',
-                        'position' => $index + 1,
-                        'name' => $category->name,
-                        'url' => route('shop.category', $category->slug),
-                    ])->all(),
-                ],
-            ]),
+            'seo' => PageMeta::page('collection', jsonLd: $this->categoryListJsonLd($categories)),
         ]);
+    }
+
+    /**
+     * Build the schema.org ItemList of the category pages, or nothing when
+     * there are no active categories.
+     *
+     * @param  EloquentCollection<int, Category>  $categories
+     * @return list<array<string, mixed>>
+     */
+    private function categoryListJsonLd(EloquentCollection $categories): array
+    {
+        if ($categories->isEmpty()) {
+            return [];
+        }
+
+        return [[
+            '@context' => 'https://schema.org',
+            '@type' => 'ItemList',
+            'name' => config('seo.pages.collection.title'),
+            'itemListElement' => $categories->values()->map(fn (Category $category, int $index): array => [
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'name' => $category->name,
+                'url' => route('shop.category', $category->slug),
+            ])->all(),
+        ]];
     }
 
     /**

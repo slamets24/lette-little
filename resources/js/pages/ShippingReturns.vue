@@ -22,7 +22,7 @@ import InfoPage from '@/components/lette/InfoPage.vue';
         </p>
         <p>
             To start a return, email
-            <a href="mailto:hello@lettelittle.id">hello@lettelittle.id</a>
+            <a href="mailto:hello@lettelittle.com">hello@lettelittle.com</a>
             with your order number and photos of the item. We will reply with
             the next step. Return shipping is paid by the customer unless the
             piece arrived damaged or incorrect.

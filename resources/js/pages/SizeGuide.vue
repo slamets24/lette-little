@@ -48,7 +48,7 @@ import InfoPage from '@/components/lette/InfoPage.vue';
         <p>
             These ranges are a starting point. Each product page lists the
             sizes actually in stock. For a second opinion, email
-            <a href="mailto:hello@lettelittle.id">hello@lettelittle.id</a>
+            <a href="mailto:hello@lettelittle.com">hello@lettelittle.com</a>
             with your baby's height, weight, and the piece you have in mind.
         </p>
     </InfoPage>

@@ -30,7 +30,7 @@ import { shippingReturns } from '@/routes';
         <h2>Contact</h2>
         <p>
             Questions about these terms can be sent to
-            <a href="mailto:hello@lettelittle.id">hello@lettelittle.id</a>.
+            <a href="mailto:hello@lettelittle.com">hello@lettelittle.com</a>.
         </p>
     </InfoPage>
 </template>
