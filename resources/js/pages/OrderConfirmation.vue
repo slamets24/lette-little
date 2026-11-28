@@ -13,6 +13,7 @@ import {
     orderStatusBadge,
     paymentStatusBadge,
 } from '@/lib/orderStatus';
+import { whatsappProofUrl } from '@/lib/whatsappProofUrl';
 import { shop } from '@/routes';
 
 type OrderItem = {
@@ -96,15 +97,13 @@ const whatsappNumber = computed(
         (page.props.storeSocial as { whatsappNumber?: string } | undefined)
             ?.whatsappNumber ?? '',
 );
-const proofWhatsappUrl = computed(() => {
-    if (!whatsappNumber.value) {
-        return null;
-    }
-
-    const message = `Hi Lette Little, here is my payment proof for order ${props.order.order_number} (${formatMoney(props.order.total)}).`;
-
-    return `https://wa.me/${whatsappNumber.value}?text=${encodeURIComponent(message)}`;
-});
+const proofWhatsappUrl = computed(() =>
+    whatsappProofUrl(
+        whatsappNumber.value,
+        props.order.order_number,
+        formatMoney(props.order.total),
+    ),
+);
 const supportUrl = computed(() =>
     whatsappNumber.value
         ? `https://wa.me/${whatsappNumber.value}`

@@ -41,7 +41,7 @@ class UpdateHomepageRequest extends FormRequest
                 'featured_product_ids.*' => ['integer', 'distinct', Rule::exists('products', 'id')->where('is_active', true)],
             ],
             'social_media' => [
-                'whatsapp_number' => ['required', 'string', 'regex:/^[0-9]{8,20}$/'],
+                'whatsapp_number' => ['required', 'string', 'regex:/^[1-9][0-9]{7,14}$/D'],
                 'social_links' => ['present', 'array', 'max:10'],
                 'social_links.*.name' => ['required', 'string', 'max:50'],
                 'social_links.*.url' => ['required', 'url:http,https', 'max:255'],

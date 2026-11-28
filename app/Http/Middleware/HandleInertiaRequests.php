@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\StoreContentSetting;
 use App\Services\Cart\CartManager;
 use App\Services\Seo\PageMeta;
+use App\Services\WhatsappNumber;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,7 +44,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'storeSocial' => fn () => [
                 'links' => StoreContentSetting::value('social_links', [['name' => 'Instagram', 'url' => 'https://instagram.com/lettelittle.id']]),
-                'whatsappNumber' => StoreContentSetting::value('whatsapp_number', config('services.whatsapp.number')),
+                'whatsappNumber' => WhatsappNumber::valid(StoreContentSetting::value('whatsapp_number', config('services.whatsapp.number'))),
             ],
             'seo' => $this->defaultSeo($request),
             'auth' => [

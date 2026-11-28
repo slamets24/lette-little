@@ -23,8 +23,11 @@ const isLoading = ref(false);
 const messagesContainer = ref<HTMLDivElement | null>(null);
 const inputField = ref<HTMLInputElement | null>(null);
 const chatModalRef = ref<HTMLDivElement | null>(null);
-const whatsappUrl = ref<string>(
-    `https://wa.me/${(page.props.storeSocial as { whatsappNumber?: string } | undefined)?.whatsappNumber ?? ''}`,
+const whatsappNumber = (
+    page.props.storeSocial as { whatsappNumber?: string } | undefined
+)?.whatsappNumber;
+const whatsappUrl = ref(
+    whatsappNumber ? `https://wa.me/${whatsappNumber}` : '',
 );
 
 const quickChips = [
@@ -472,6 +475,7 @@ watch(isOpen, (newVal) => {
                         <Send class="size-4" />
                     </button>
                     <button
+                        v-if="whatsappUrl"
                         type="button"
                         class="grid size-9 place-items-center rounded-full border border-emerald-600/30 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-600 hover:text-white"
                         title="Chat WhatsApp Customer Care"

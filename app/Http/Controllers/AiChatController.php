@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\StoreContentSetting;
 use App\Services\GeminiChatService;
+use App\Services\WhatsappNumber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -30,13 +31,8 @@ class AiChatController extends Controller
 
         $result = $this->chatService->reply($history, $message);
 
-        $waNumber = StoreContentSetting::value('whatsapp_number', config('services.whatsapp.number'));
-        $waNumberSanitized = preg_replace('/\D+/', '', (string) $waNumber);
-        if (str_starts_with($waNumberSanitized, '0')) {
-            $waNumberSanitized = '62'.substr($waNumberSanitized, 1);
-        }
-
-        $waUrl = 'https://wa.me/'.$waNumberSanitized.'?text='.rawurlencode('Halo Admin Lette Little, saya butuh bantuan terkait produk / pesanan.');
+        $waNumber = WhatsappNumber::valid(StoreContentSetting::value('whatsapp_number', config('services.whatsapp.number')));
+        $waUrl = $waNumber ? 'https://wa.me/'.$waNumber.'?text='.rawurlencode('Halo Admin Lette Little, saya butuh bantuan terkait produk / pesanan.') : null;
 
         return response()->json([
             'success' => true,
