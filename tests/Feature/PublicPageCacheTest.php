@@ -202,6 +202,29 @@ class PublicPageCacheTest extends TestCase
         $this->assertSame(1, $this->storedEntryRows());
     }
 
+    public function test_a_first_visit_from_another_host_does_not_leak_that_host_into_cached_pages(): void
+    {
+        foreach (['/', '/shop'] as $path) {
+            $this->withHeaders(['X-Forwarded-Host' => 'evil.example'])->get('http://lette.wasmer.app'.$path)->assertOk();
+
+            $response = $this->get('https://www.lettelittle.com'.$path)->assertOk();
+
+            $this->assertStringNotContainsString('evil.example', (string) $response->getContent(), $path);
+            $this->assertStringNotContainsString('lette.wasmer.app', (string) $response->getContent(), $path);
+        }
+    }
+
+    public function test_cached_product_links_are_relative_and_the_item_list_uses_the_visited_host(): void
+    {
+        $this->get('http://lette.wasmer.app/shop')->assertOk();
+
+        $response = $this->get('https://www.lettelittle.com/shop')->assertOk();
+
+        $listed = collect($response->viewData('page')['props']['products'])->firstWhere('slug', 'cloud-dress');
+        $this->assertSame('/shop/cloud-dress', $listed['href']);
+        $response->assertSee('"url":"https:\/\/www.lettelittle.com\/shop\/cloud-dress"', false);
+    }
+
     /**
      * @return list<string>
      */

@@ -14,7 +14,10 @@ use Illuminate\Support\Str;
  * unserialize objects, so a collection left inside would come back broken.
  * Each entry remembers the variant it was built for, such as the active
  * promotion, so a different variant rebuilds it instead of serving stale
- * prices. Catalog models flush every entry when they change.
+ * prices. Catalog models flush every entry when they change. Links inside an
+ * entry must be relative paths: an entry is shared by every host that serves
+ * the site, so an absolute URL would leak the host of whichever request
+ * built it.
  *
  * Entry keys include a generation token. A flush deletes the current
  * generation's entries and starts a new generation, so a slow read that began

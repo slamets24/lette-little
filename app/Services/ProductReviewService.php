@@ -56,7 +56,7 @@ class ProductReviewService
                 'id' => $review->id, 'customer_name' => $review->customer_name,
                 'rating' => $review->rating, 'comment' => $review->comment,
                 'product_name' => $review->orderItem->product_name,
-                'product_url' => route('shop.show', $review->orderItem->variant->product),
+                'product_url' => route('shop.show', $review->orderItem->variant->product, absolute: false),
             ])->all();
     }
 

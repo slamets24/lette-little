@@ -159,6 +159,19 @@ class ProductReviewTest extends TestCase
         $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 1));
     }
 
+    public function test_cached_home_reviews_link_to_a_relative_product_path(): void
+    {
+        $item = $this->paidItem(User::factory()->create());
+        Testimonial::factory()->for($item, 'orderItem')->create(['approved_at' => now()]);
+        $this->withHeaders(['X-Forwarded-Host' => 'evil.example'])->get('http://lette.wasmer.app/')->assertOk();
+
+        $response = $this->get('https://www.lettelittle.com/');
+
+        $response->assertInertia(fn (Assert $page) => $page->where('approvedReviews.0.product_url', '/shop/'.$item->variant->product->slug));
+        $this->assertStringNotContainsString('evil.example', (string) $response->getContent());
+        $this->assertStringNotContainsString('lette.wasmer.app', (string) $response->getContent());
+    }
+
     private function paidItem(User $user): OrderItem
     {
         $order = Order::factory()->create(['user_id' => $user->id, 'status' => OrderStatus::Completed]);

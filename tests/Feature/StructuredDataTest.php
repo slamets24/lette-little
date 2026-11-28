@@ -148,7 +148,7 @@ class StructuredDataTest extends TestCase
 
         $this->assertSame(count($listed), $itemList['numberOfItems']);
         $this->assertSame(
-            collect($listed)->pluck('href')->all(),
+            collect($listed)->pluck('href')->map(fn (string $href): string => url($href))->all(),
             array_column($itemList['itemListElement'], 'url'),
         );
         $this->assertSame(1, $itemList['itemListElement'][0]['position']);

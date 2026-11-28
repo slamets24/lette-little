@@ -344,7 +344,7 @@ class ShopController extends Controller
                 '@type' => 'ListItem',
                 'position' => $index + 1,
                 'name' => $product['name'],
-                'url' => $product['href'],
+                'url' => url($product['href']),
             ], $products, array_keys($products)),
         ]];
     }
@@ -535,7 +535,7 @@ class ShopController extends Controller
             ],
             'price' => $price,
             'original_price' => $originalPrice,
-            'href' => route('shop.show', $product),
+            'href' => route('shop.show', $product, absolute: false),
             'image' => $product->primaryImage?->path ?? '/images/lette/stitch-product-dress.jpg',
             'swatches' => $variants->pluck('color_hex')->filter()->unique()->values(),
             'available_sizes' => $variants->where('stock', '>', 0)->pluck('size')->unique()->values(),
