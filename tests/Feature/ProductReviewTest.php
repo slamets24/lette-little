@@ -81,6 +81,39 @@ class ProductReviewTest extends TestCase
             ->has('approvedReviews', 1)->where('approvedReviews.0.id', $review->id));
     }
 
+    public function test_cancelling_a_reviewed_order_hides_its_review_on_the_cached_home_page(): void
+    {
+        $item = $this->paidItem(User::factory()->create());
+        Testimonial::factory()->for($item, 'orderItem')->create(['approved_at' => now()]);
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 1));
+
+        $item->order->update(['status' => OrderStatus::Cancelled]);
+
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 0));
+    }
+
+    public function test_a_payment_that_stops_being_completed_hides_its_review_on_the_cached_home_page(): void
+    {
+        $item = $this->paidItem(User::factory()->create());
+        Testimonial::factory()->for($item, 'orderItem')->create(['approved_at' => now()]);
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 1));
+
+        $item->order->payment->update(['status' => PaymentStatus::Pending]);
+
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 0));
+    }
+
+    public function test_order_changes_other_than_status_keep_the_home_page_cache(): void
+    {
+        $item = $this->paidItem(User::factory()->create());
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 0));
+        Testimonial::withoutEvents(fn () => Testimonial::factory()->for($item, 'orderItem')->create(['approved_at' => now()]));
+
+        $item->order->update(['notes' => 'Tolong bungkus kado.']);
+
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('approvedReviews', 0));
+    }
+
     private function paidItem(User $user): OrderItem
     {
         $order = Order::factory()->create(['user_id' => $user->id, 'status' => OrderStatus::Completed]);
