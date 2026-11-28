@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('orders:cancel-expired-transfers')
     ->everyFifteenMinutes()
     ->withoutOverlapping();
+
+Schedule::command('cache:prune-expired-rows')
+    ->daily()
+    ->withoutOverlapping();

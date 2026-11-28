@@ -16,9 +16,12 @@ use Illuminate\Support\Str;
  * promotion, so a different variant rebuilds it instead of serving stale
  * prices. Catalog models flush every entry when they change.
  *
- * Entry keys include a generation token. A flush starts a new generation, so
- * a slow read that began before the flush stores its result under the old
- * generation, where no later read looks; the stale result simply expires.
+ * Entry keys include a generation token. A flush deletes the current
+ * generation's entries and starts a new generation, so a slow read that began
+ * before the flush stores its result under the old generation, where no later
+ * read looks; that stale entry simply expires. Deleting the entries matters
+ * for the database store, which only removes an expired row when its key is
+ * read again: without it every flush would leave its rows behind for good.
  */
 class PublicPageCache
 {
@@ -31,6 +34,8 @@ class PublicPageCache
     private const PREFIX = 'public-pages.';
 
     private const GENERATION_KEY = self::PREFIX.'generation';
+
+    private const ENTRY_KEYS = [self::HOME, self::SHOP_PRODUCTS, self::CATALOG_FACETS];
 
     public const NO_VARIANT = 'all';
 
@@ -46,7 +51,7 @@ class PublicPageCache
      */
     public function remember(string $key, string $variant, Closure $callback): array
     {
-        $entryKey = self::PREFIX.$this->generation().'.'.$key;
+        $entryKey = $this->entryKey($this->generation(), $key);
         $cached = Cache::get($entryKey);
 
         if (is_array($cached) && ($cached['variant'] ?? null) === $variant) {
@@ -60,10 +65,18 @@ class PublicPageCache
     }
 
     /**
-     * Retire every public page entry by starting a new generation.
+     * Delete every public page entry and start a new generation.
      */
     public function flush(): void
     {
+        $generation = Cache::get(self::GENERATION_KEY);
+
+        if (is_string($generation)) {
+            foreach (self::ENTRY_KEYS as $key) {
+                Cache::forget($this->entryKey($generation, $key));
+            }
+        }
+
         Cache::forever(self::GENERATION_KEY, $this->newGeneration());
     }
 
@@ -77,6 +90,11 @@ class PublicPageCache
     private function toPlainArray(array $data): array
     {
         return json_decode(json_encode($data, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    private function entryKey(string $generation, string $key): string
+    {
+        return self::PREFIX.$generation.'.'.$key;
     }
 
     private function generation(): string

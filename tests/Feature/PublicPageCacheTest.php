@@ -186,6 +186,22 @@ class PublicPageCacheTest extends TestCase
         $this->assertSame(['third'], $cache->remember(PublicPageCache::HOME, PublicPageCache::NO_VARIANT, fn (): array => ['third']));
     }
 
+    public function test_a_flush_deletes_the_retired_generation_entries_from_the_database_store(): void
+    {
+        config(['cache.default' => 'database']);
+        $cache = app(PublicPageCache::class);
+        $cache->remember(PublicPageCache::HOME, PublicPageCache::NO_VARIANT, fn (): array => ['first']);
+        $cache->remember(PublicPageCache::SHOP_PRODUCTS, PublicPageCache::NO_VARIANT, fn (): array => ['first']);
+        $this->assertSame(2, $this->storedEntryRows());
+
+        $cache->flush();
+
+        $this->assertSame(0, $this->storedEntryRows());
+
+        $cache->remember(PublicPageCache::HOME, PublicPageCache::NO_VARIANT, fn (): array => ['second']);
+        $this->assertSame(1, $this->storedEntryRows());
+    }
+
     /**
      * @return list<string>
      */
@@ -199,5 +215,10 @@ class PublicPageCacheTest extends TestCase
     private function cloudDressPrice(): int
     {
         return collect($this->get(route('shop'))->viewData('page')['props']['products'])->firstWhere('slug', 'cloud-dress')['price'];
+    }
+
+    private function storedEntryRows(): int
+    {
+        return DB::table('cache')->where('key', 'like', '%public-pages.%')->where('key', 'not like', '%public-pages.generation')->count();
     }
 }
