@@ -26,6 +26,20 @@ class CanonicalRedirectTest extends TestCase
         $response->assertStatus(301)->assertRedirect('https://www.lettelittle.com/x');
     }
 
+    public function test_http_bare_domain_keeps_path_and_query_in_one_redirect(): void
+    {
+        $this->visit('http://lettelittle.com/shop?q=dress&size=0-3M', 'http')
+            ->assertStatus(301)
+            ->assertRedirect('https://www.lettelittle.com/shop?q=dress&size=0-3M');
+    }
+
+    public function test_http_bare_domain_without_a_forwarded_scheme_redirects_once(): void
+    {
+        $this->get('http://lettelittle.com/x')
+            ->assertStatus(301)
+            ->assertRedirect('https://www.lettelittle.com/x');
+    }
+
     public function test_https_bare_domain_redirects_to_www_and_keeps_the_query(): void
     {
         $this->visit('https://lettelittle.com/shop?q=dress&size=0-3M', 'https')
@@ -40,20 +54,28 @@ class CanonicalRedirectTest extends TestCase
             ->assertRedirect('https://www.lettelittle.com/about');
     }
 
+    public function test_http_www_without_a_forwarded_scheme_redirects_to_https_www(): void
+    {
+        $this->get('http://www.lettelittle.com/x')
+            ->assertStatus(301)
+            ->assertRedirect('https://www.lettelittle.com/x');
+    }
+
     public function test_canonical_origin_is_served_without_a_redirect(): void
     {
         $this->visit('https://www.lettelittle.com/about', 'https')->assertOk();
     }
 
-    public function test_canonical_host_is_not_redirected_when_the_proxy_sends_no_scheme(): void
+    public function test_canonical_origin_reached_over_tls_without_a_proxy_is_served(): void
     {
-        $this->get('http://www.lettelittle.com/about')->assertOk();
+        $this->get('https://www.lettelittle.com/about')->assertOk();
     }
 
     public function test_other_hosts_and_the_health_check_are_left_alone(): void
     {
         $this->visit('http://0vhliwt31x35.id.wasmer.app/about', 'http')->assertOk();
         $this->visit('http://lettelittle.com/up', 'http')->assertOk();
+        $this->get('http://www.lettelittle.com/up')->assertOk();
     }
 
     public function test_unsafe_methods_are_not_redirected(): void
@@ -62,6 +84,7 @@ class CanonicalRedirectTest extends TestCase
             ->post('http://lettelittle.com/payments/midtrans/webhook', []);
 
         $this->assertNotSame(301, $response->getStatusCode());
+        $this->assertNotSame(301, $this->post('http://www.lettelittle.com/payments/midtrans/webhook', [])->getStatusCode());
     }
 
     public function test_redirect_is_disabled_without_a_canonical_url(): void

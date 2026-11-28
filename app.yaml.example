@@ -5,7 +5,10 @@ package: .
 debug: false
 # The app answers http and the bare domain itself with one 301 to
 # CANONICAL_URL (App\Http\Middleware\RedirectToCanonicalHost), so the edge
-# must not add its own http -> https hop first.
+# must not add its own http -> https hop first. The app reads the scheme from
+# X-Forwarded-Proto: the edge must send it, or https visits that reach PHP as
+# plain http would be redirected to themselves. Check with
+# `curl -sI http://lettelittle.com/` after each edge change: expect one 301.
 redirect:
   force_https: false
 env:

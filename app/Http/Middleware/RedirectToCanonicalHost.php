@@ -11,15 +11,17 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Active only when `app.canonical_url` is set (production). Only the bare
  * domain and the canonical host itself are touched, so platform hosts used
- * for health checks keep working. The scheme is redirected only when the
- * proxy reports the visit was HTTP, which rules out redirect loops when the
- * proxy sends no forwarding header.
+ * for health checks keep working.
+ *
+ * The scheme comes from Request::isSecure(), which honours X-Forwarded-Proto
+ * because every proxy is trusted (bootstrap/app.php). A visit without that
+ * header counts as HTTP unless it reached PHP over TLS, so a TLS-terminating
+ * proxy in front of the app must send X-Forwarded-Proto or every visit to
+ * the canonical host would be redirected to itself.
  */
 class RedirectToCanonicalHost
 {
     private const HEALTH_CHECK_PATH = 'up';
-
-    private const FORWARDED_PROTO_HEADER = 'X-Forwarded-Proto';
 
     /**
      * Handle an incoming request.
@@ -50,16 +52,11 @@ class RedirectToCanonicalHost
             return true;
         }
 
-        return $host === $canonicalHost && $this->arrivedOverHttp($request);
+        return $host === $canonicalHost && ! $request->isSecure();
     }
 
     private function bareDomain(string $host): string
     {
         return str_starts_with($host, 'www.') ? substr($host, 4) : $host;
-    }
-
-    private function arrivedOverHttp(Request $request): bool
-    {
-        return $request->headers->has(self::FORWARDED_PROTO_HEADER) && ! $request->isSecure();
     }
 }
