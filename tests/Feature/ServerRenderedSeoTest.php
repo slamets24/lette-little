@@ -17,6 +17,21 @@ class ServerRenderedSeoTest extends TestCase
     private const SEO_KEYS = ['title', 'description', 'canonical', 'og_image', 'robots', 'json_ld'];
 
     /**
+     * Head key => opening of the server tag it identifies.
+     */
+    private const MANAGED_TAGS = [
+        'description' => '<meta name="description"',
+        'robots' => '<meta name="robots"',
+        'canonical' => '<link rel="canonical"',
+        'og:title' => '<meta property="og:title"',
+        'og:description' => '<meta property="og:description"',
+        'og:url' => '<meta property="og:url"',
+        'og:image' => '<meta property="og:image"',
+        'twitter:title' => '<meta name="twitter:title"',
+        'twitter:description' => '<meta name="twitter:description"',
+    ];
+
+    /**
      * Static public pages: route name, Inertia component and config/seo.php key.
      *
      * @return array<string, array{string, string}>
@@ -47,7 +62,7 @@ class ServerRenderedSeoTest extends TestCase
             'description' => config('seo.pages.home.description'),
             'canonical' => rtrim(route('home'), '/').'/',
         ]);
-        $response->assertSee('<meta property="og:title" content="Lette Little — Premium Baby Clothes Indonesia">', false);
+        $response->assertSee('<meta property="og:title" content="Lette Little — Premium Baby Clothes Indonesia" data-inertia="og:title">', false);
         $response->assertSee('<html lang="en"', false);
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Welcome')
@@ -133,7 +148,7 @@ class ServerRenderedSeoTest extends TestCase
     {
         $response = $this->get(route('home'));
 
-        $this->assertSame(1, substr_count($response->getContent(), '<script type="application/ld+json">'));
+        $this->assertSame(1, substr_count($response->getContent(), '<script type="application/ld+json" data-inertia="json-ld-0">'));
         $this->assertSame(0, substr_count($this->get(route('about'))->getContent(), 'application/ld+json'));
     }
 
@@ -148,6 +163,48 @@ class ServerRenderedSeoTest extends TestCase
     }
 
     /**
+     * Every page-specific head tag carries the data-inertia key that
+     * resources/js/layouts/SeoLayout.vue uses as its head-key, so the Inertia
+     * head manager replaces or removes the server tag on client-side visits
+     * instead of leaving the first page's metadata behind.
+     */
+    public function test_page_specific_head_tags_carry_the_inertia_head_key(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $content = $this->get(route('shop.show', 'cloud-dress'))->assertOk()->getContent();
+
+        foreach (self::MANAGED_TAGS as $key => $tag) {
+            $this->assertSame(1, preg_match_all('#'.$tag.'[^>]*data-inertia="'.preg_quote($key, '#').'"#', $content), "Missing head key {$key}.");
+            $this->assertSame(1, substr_count($content, $tag), "{$key} must be rendered exactly once.");
+        }
+
+        $this->assertMatchesRegularExpression('#<script type="application/ld\+json" data-inertia="json-ld-0">#', $content);
+    }
+
+    public function test_noindex_robots_tag_is_replaceable_by_the_next_visit(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
+    }
+
+    public function test_twitter_title_and_description_follow_the_seo_prop(): void
+    {
+        $response = $this->get(route('about'));
+
+        $response->assertSee('<meta name="twitter:title" content="'.e(config('seo.pages.about.title').' — '.config('seo.site_name')).'" data-inertia="twitter:title">', false)
+            ->assertSee('<meta name="twitter:description" content="'.e(config('seo.pages.about.description')).'" data-inertia="twitter:description">', false);
+    }
+
+    public function test_site_wide_tags_stay_unmanaged(): void
+    {
+        $content = $this->get(route('home'))->getContent();
+
+        $this->assertMatchesRegularExpression('#<meta property="og:site_name" content="[^"]*">#', $content);
+        $this->assertMatchesRegularExpression('#<meta name="twitter:card" content="summary_large_image">#', $content);
+    }
+
+    /**
      * Assert the server-rendered head carries the expected metadata.
      *
      * @param  array{title?: string, description?: string, canonical?: string}  $expected
@@ -158,8 +215,8 @@ class ServerRenderedSeoTest extends TestCase
 
         $patterns = [
             'title' => '#<title>(.*?)</title>#',
-            'description' => '#<meta name="description" content="([^"]*)">#',
-            'canonical' => '#<link rel="canonical" href="([^"]*)">#',
+            'description' => '#<meta name="description" content="([^"]*)" data-inertia="description">#',
+            'canonical' => '#<link rel="canonical" href="([^"]*)" data-inertia="canonical">#',
         ];
 
         foreach ($expected as $field => $value) {
@@ -179,7 +236,7 @@ class ServerRenderedSeoTest extends TestCase
      */
     private function jsonLdTypes(TestResponse $response): array
     {
-        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $response->getContent(), $matches);
+        preg_match_all('#<script type="application/ld\+json" data-inertia="json-ld-\d+">(.*?)</script>#s', $response->getContent(), $matches);
 
         return collect($matches[1])
             ->map(fn (string $json) => json_decode($json, true, flags: JSON_THROW_ON_ERROR))

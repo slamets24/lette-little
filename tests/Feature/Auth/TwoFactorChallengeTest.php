@@ -45,6 +45,6 @@ class TwoFactorChallengeTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('auth/TwoFactorChallenge'),
             )
-            ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+            ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
     }
 }

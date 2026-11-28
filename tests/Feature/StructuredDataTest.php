@@ -177,7 +177,7 @@ class StructuredDataTest extends TestCase
     {
         $response->assertOk();
 
-        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $response->getContent(), $matches);
+        preg_match('#<script type="application/ld\+json" data-inertia="json-ld-\d+">(.*?)</script>#s', $response->getContent(), $matches);
 
         $this->assertNotEmpty($matches, 'The page is missing JSON-LD.');
 

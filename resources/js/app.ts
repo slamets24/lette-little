@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { defineAsyncComponent } from 'vue';
 import { initializeTheme } from '@/composables/useAppearance';
+import SeoLayout from '@/layouts/SeoLayout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Lette Little';
@@ -40,16 +41,20 @@ return title;
 
         return `${title} — ${appName}`;
     },
+    /**
+     * SeoLayout wraps every page as the outermost persistent layout so the
+     * head metadata follows each visit; it renders no markup of its own.
+     */
     layout: (name) => {
         switch (true) {
             case name.startsWith('auth/'):
-                return AuthLayout;
+                return [SeoLayout, AuthLayout];
             case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
+                return [SeoLayout, AppLayout, SettingsLayout];
             case name.startsWith('admin/') || appShellPages.includes(name):
-                return AppLayout;
+                return [SeoLayout, AppLayout];
             default:
-                return null;
+                return SeoLayout;
         }
     },
     progress: {

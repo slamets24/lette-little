@@ -42,23 +42,9 @@
         @php($title = $seo['title'] ?? $siteName)
         @php($canonical = $seo['canonical'] ?? url()->current())
 
-        <meta name="description" content="{{ $seo['description'] ?? '' }}">
-        <meta name="robots" content="{{ $seo['robots'] ?? 'index, follow' }}">
-        <link rel="canonical" href="{{ $canonical }}">
-
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ $siteName }}">
-        <meta property="og:title" content="{{ $title }}">
-        <meta property="og:description" content="{{ $seo['description'] ?? '' }}">
-        <meta property="og:url" content="{{ $canonical }}">
-        @if (! empty($seo['og_image']))
-            <meta property="og:image" content="{{ $seo['og_image'] }}">
-        @endif
         <meta name="twitter:card" content="summary_large_image">
-
-        @foreach ($seo['json_ld'] ?? [] as $jsonLd)
-            <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-        @endforeach
 
         {{-- Storefront pages (everything outside the admin, auth and settings shells) use the brand fonts. --}}
         @if ($isStorefront)
@@ -72,8 +58,28 @@
         @endif
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
+        {{--
+            Page metadata for crawlers that do not run JavaScript. Each tag carries
+            the data-inertia key that resources/js/layouts/SeoLayout.vue gives it,
+            so client-side visits replace or remove these tags instead of keeping
+            the first page's values. With SSR enabled the SSR head renders them.
+        --}}
         <x-inertia::head>
             <title>{{ $title }}</title>
+            <meta name="description" content="{{ $seo['description'] ?? '' }}" data-inertia="description">
+            <meta name="robots" content="{{ $seo['robots'] ?? 'index, follow' }}" data-inertia="robots">
+            <link rel="canonical" href="{{ $canonical }}" data-inertia="canonical">
+            <meta property="og:title" content="{{ $title }}" data-inertia="og:title">
+            <meta property="og:description" content="{{ $seo['description'] ?? '' }}" data-inertia="og:description">
+            <meta property="og:url" content="{{ $canonical }}" data-inertia="og:url">
+            @if (! empty($seo['og_image']))
+                <meta property="og:image" content="{{ $seo['og_image'] }}" data-inertia="og:image">
+            @endif
+            <meta name="twitter:title" content="{{ $title }}" data-inertia="twitter:title">
+            <meta name="twitter:description" content="{{ $seo['description'] ?? '' }}" data-inertia="twitter:description">
+            @foreach ($seo['json_ld'] ?? [] as $jsonLd)
+                <script type="application/ld+json" data-inertia="json-ld-{{ $loop->index }}">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+            @endforeach
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

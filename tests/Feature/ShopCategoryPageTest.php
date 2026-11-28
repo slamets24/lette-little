@@ -49,9 +49,9 @@ class ShopCategoryPageTest extends TestCase
 
         $this->get(route('shop.category', 'dresses'))
             ->assertSee('<title>Dresses — '.config('app.name').'</title>', false)
-            ->assertSee('<meta name="description" content="'.e($category->description).'">', false)
-            ->assertSee('<link rel="canonical" href="'.route('shop.category', 'dresses').'">', false)
-            ->assertSee('<meta name="robots" content="index, follow">', false)
+            ->assertSee('<meta name="description" content="'.e($category->description).'" data-inertia="description">', false)
+            ->assertSee('<link rel="canonical" href="'.route('shop.category', 'dresses').'" data-inertia="canonical">', false)
+            ->assertSee('<meta name="robots" content="index, follow" data-inertia="robots">', false)
             ->assertSee('"@type":"ItemList"', false)
             ->assertSee('"url":"'.str_replace('/', '\/', route('shop.show', 'cloud-dress')).'"', false);
     }
@@ -68,7 +68,7 @@ class ShopCategoryPageTest extends TestCase
 
         $this->get(route('shop.category', 'accessories'))
             ->assertOk()
-            ->assertSee('<meta name="description" content="Shop Lette Little accessories: soft, breathable pieces for little ones, shipped across Indonesia.">', false);
+            ->assertSee('<meta name="description" content="Shop Lette Little accessories: soft, breathable pieces for little ones, shipped across Indonesia." data-inertia="description">', false);
     }
 
     public function test_category_page_keeps_its_category_and_self_canonical_when_filtered(): void
@@ -81,7 +81,7 @@ class ShopCategoryPageTest extends TestCase
                 ->where('filters.category', 'dresses')
                 ->where('filters.size', '0-3M')
             )
-            ->assertSee('<link rel="canonical" href="'.route('shop.category', 'dresses').'">', false);
+            ->assertSee('<link rel="canonical" href="'.route('shop.category', 'dresses').'" data-inertia="canonical">', false);
     }
 
     public function test_inactive_category_page_returns_not_found(): void

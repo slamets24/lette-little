@@ -17,8 +17,8 @@ class SchemaQuickWinsTest extends TestCase
     {
         $this->get(route('journal', ['utm_source' => 'ig']))
             ->assertOk()
-            ->assertSee('<link rel="canonical" href="'.route('journal').'">', false)
-            ->assertSee('<meta property="og:url" content="'.route('journal').'">', false);
+            ->assertSee('<link rel="canonical" href="'.route('journal').'" data-inertia="canonical">', false)
+            ->assertSee('<meta property="og:url" content="'.route('journal').'" data-inertia="og:url">', false);
     }
 
     public function test_organization_schema_has_a_logo_and_the_lettelittle_com_email(): void
@@ -52,7 +52,7 @@ class SchemaQuickWinsTest extends TestCase
 
         $response = $this->get(route('shop.category', 'accessories'));
 
-        $response->assertOk()->assertSee('<link rel="canonical" href="'.route('shop.category', 'accessories').'">', false);
+        $response->assertOk()->assertSee('<link rel="canonical" href="'.route('shop.category', 'accessories').'" data-inertia="canonical">', false);
         $this->assertNotContains('ItemList', $this->jsonLdTypes($response));
     }
 
@@ -87,7 +87,7 @@ class SchemaQuickWinsTest extends TestCase
     private function jsonLdNodes(TestResponse $response): array
     {
         $response->assertOk();
-        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $response->getContent(), $matches);
+        preg_match_all('#<script type="application/ld\+json" data-inertia="json-ld-\d+">(.*?)</script>#s', $response->getContent(), $matches);
 
         return collect($matches[1])
             ->map(fn (string $json) => json_decode($json, true, flags: JSON_THROW_ON_ERROR))

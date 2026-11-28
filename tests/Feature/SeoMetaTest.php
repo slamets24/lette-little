@@ -17,8 +17,8 @@ class SeoMetaTest extends TestCase
 
         $response->assertOk()
             ->assertSee('<title>'.config('seo.pages.home.title').'</title>', false)
-            ->assertSee('<meta name="robots" content="index, follow">', false)
-            ->assertSee('<link rel="canonical" href="'.rtrim(route('home'), '/').'/">', false)
+            ->assertSee('<meta name="robots" content="index, follow" data-inertia="robots">', false)
+            ->assertSee('<link rel="canonical" href="'.rtrim(route('home'), '/').'/" data-inertia="canonical">', false)
             ->assertSee('name="description" content="Lette Little makes soft', false)
             ->assertSee('property="og:image"', false)
             ->assertSee('"@type":"Organization"', false)
@@ -58,7 +58,7 @@ class SeoMetaTest extends TestCase
     {
         $this->get(route('cart'))
             ->assertOk()
-            ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+            ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
     }
 
     public function test_descriptions_are_trimmed_for_search_results(): void
@@ -67,7 +67,7 @@ class SeoMetaTest extends TestCase
 
         $response = $this->get(route('shop.show', 'cloud-dress'));
 
-        preg_match('/<meta name="description" content="([^"]*)">/', $response->getContent(), $matches);
+        preg_match('/<meta name="description" content="([^"]*)" data-inertia="description">/', $response->getContent(), $matches);
 
         $this->assertNotEmpty($matches, 'The product page is missing a meta description.');
         $this->assertLessThanOrEqual(160, mb_strlen(html_entity_decode($matches[1])));
@@ -88,7 +88,7 @@ class SeoMetaTest extends TestCase
         foreach ($queries as $query) {
             $this->get(route('shop', $query))
                 ->assertOk()
-                ->assertSee('<link rel="canonical" href="'.route('shop').'">', false);
+                ->assertSee('<link rel="canonical" href="'.route('shop').'" data-inertia="canonical">', false);
         }
     }
 
@@ -98,15 +98,15 @@ class SeoMetaTest extends TestCase
 
         $this->get(route('shop', ['category' => 'dresses']))
             ->assertOk()
-            ->assertSee('<link rel="canonical" href="'.route('shop.category', 'dresses').'">', false)
-            ->assertSee('<meta property="og:url" content="'.route('shop.category', 'dresses').'">', false);
+            ->assertSee('<link rel="canonical" href="'.route('shop.category', 'dresses').'" data-inertia="canonical">', false)
+            ->assertSee('<meta property="og:url" content="'.route('shop.category', 'dresses').'" data-inertia="og:url">', false);
     }
 
     public function test_pages_without_explicit_canonical_use_the_current_url_without_query(): void
     {
         $this->get(route('size-guide', ['utm_source' => 'newsletter']))
             ->assertOk()
-            ->assertSee('<link rel="canonical" href="'.route('size-guide').'">', false);
+            ->assertSee('<link rel="canonical" href="'.route('size-guide').'" data-inertia="canonical">', false);
     }
 
     public function test_login_and_register_are_noindexed_with_their_own_titles(): void
@@ -114,23 +114,23 @@ class SeoMetaTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('<title>Log in — '.config('app.name').'</title>', false)
-            ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+            ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
 
         $this->get(route('register'))
             ->assertOk()
             ->assertSee('<title>Register — '.config('app.name').'</title>', false)
-            ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+            ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
     }
 
     public function test_guest_auth_pages_are_noindexed(): void
     {
         $this->get(route('password.request'))
             ->assertOk()
-            ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+            ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
 
         $this->get(route('password.reset', 'token'))
             ->assertOk()
-            ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+            ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
     }
 
     public function test_authenticated_account_pages_are_noindexed(): void
@@ -138,7 +138,7 @@ class SeoMetaTest extends TestCase
         $this->actingAs(User::factory()->unverified()->create())
             ->get(route('verification.notice'))
             ->assertOk()
-            ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+            ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
 
         $user = User::factory()->create();
 
@@ -146,7 +146,7 @@ class SeoMetaTest extends TestCase
             $this->actingAs($user)
                 ->get(route($routeName))
                 ->assertOk()
-                ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+                ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
         }
     }
 
@@ -158,7 +158,7 @@ class SeoMetaTest extends TestCase
             $this->actingAs($admin)
                 ->get(route($routeName))
                 ->assertOk()
-                ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+                ->assertSee('<meta name="robots" content="noindex, nofollow" data-inertia="robots">', false);
         }
     }
 }
