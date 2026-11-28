@@ -112,6 +112,10 @@ class OrderFulfillmentManager
             foreach ($order->items as $item) {
                 $this->releaseItemStock($order, $item);
             }
+
+            $order->items->pluck('product_variant_id')->unique()->each(
+                fn (int $variantId) => SyncStockAcrossChannelsJob::dispatchAfterCommit($variantId)
+            );
         }, attempts: 3);
     }
 
@@ -132,8 +136,6 @@ class OrderFulfillmentManager
             'reference_id' => $order->id,
             'notes' => "Cancelled order {$order->order_number} item {$item->id}",
         ]);
-
-        SyncStockAcrossChannelsJob::dispatchAfterCommit($variant->id);
     }
 
     public function canTransition(OrderStatus $from, OrderStatus $to): bool

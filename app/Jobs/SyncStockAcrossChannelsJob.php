@@ -2,10 +2,11 @@
 
 namespace App\Jobs;
 
-use App\Models\ProductVariant;
-use App\Services\Marketplace\MarketplaceManager;
+use App\Services\Marketplace\VariantStockSynchronizer;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -59,70 +60,38 @@ class SyncStockAcrossChannelsJob implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(MarketplaceManager $manager): void
+    public function handle(VariantStockSynchronizer $synchronizer): void
     {
-        $variant = ProductVariant::query()
-            ->with('marketplaceMappings')
-            ->find($this->variantId);
-
-        if (! $variant) {
-            Log::warning('SyncStockAcrossChannelsJob: Variant not found', [
-                'variant_id' => $this->variantId,
-            ]);
+        try {
+            $result = $synchronizer->sync($this->variantId, $this->sourceMarketplace);
+        } catch (LockTimeoutException $exception) {
+            $this->releaseUntilLockIsFree($exception);
 
             return;
         }
 
-        $mappings = $variant->marketplaceMappings;
-        $currentStock = $variant->available_stock;
-
-        if ($mappings->isEmpty()) {
-            return;
-        }
-
-        $failedMappings = [];
-
-        foreach ($mappings as $mapping) {
-            // Skip the channel that initiated the stock change to avoid redundant sync
-            if ($this->sourceMarketplace !== null && strtolower($mapping->marketplace) === strtolower($this->sourceMarketplace)) {
-                continue;
-            }
-
-            try {
-                $driver = $manager->driver($mapping->marketplace);
-                $success = $driver->updateStock($mapping, $currentStock);
-
-                if ($success) {
-                    $mapping->update([
-                        'is_synced' => true,
-                        'last_synced_at' => now(),
-                    ]);
-                } else {
-                    $mapping->update([
-                        'is_synced' => false,
-                    ]);
-                    $failedMappings[] = $mapping->id;
-                }
-            } catch (Throwable $e) {
-                Log::error('Exception while syncing stock to marketplace', [
-                    'mapping_id' => $mapping->id,
-                    'marketplace' => $mapping->marketplace,
-                    'error' => $e->getMessage(),
-                ]);
-
-                $mapping->update([
-                    'is_synced' => false,
-                ]);
-
-                $failedMappings[] = $mapping->id;
-            }
-        }
-
-        if (! empty($failedMappings)) {
+        if ($result->hasFailures()) {
             throw new RuntimeException(
-                sprintf('Failed syncing stock for mappings [%s] on variant [%d]', implode(', ', $failedMappings), $this->variantId)
+                sprintf('Failed syncing stock for mappings [%s] on variant [%d]', implode(', ', $result->failedMappingIds), $this->variantId)
             );
         }
+    }
+
+    /**
+     * Another sync of this variant is running. A worker queue retries the job
+     * later (bounded by $tries); a sync queue or direct call cannot re-queue,
+     * so the timeout is surfaced instead of being dropped.
+     */
+    private function releaseUntilLockIsFree(LockTimeoutException $exception): void
+    {
+        if ($this->job === null || $this->job instanceof SyncJob) {
+            throw new RuntimeException(
+                sprintf('Timed out waiting for the stock sync lock of variant [%d]', $this->variantId),
+                previous: $exception,
+            );
+        }
+
+        $this->release((int) config('marketplace.stock_sync.lock_retry_delay_seconds'));
     }
 
     /**

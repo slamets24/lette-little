@@ -39,4 +39,24 @@ return [
         'webhook_secret' => env('TOKOPEDIA_WEBHOOK_SECRET'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Stock Sync Ordering
+    |--------------------------------------------------------------------------
+    |
+    | Syncs of the same variant hold a cache lock so the last request a
+    | marketplace receives carries the latest stock. lock_seconds is the
+    | maximum time a lock is held before it expires (keep it at or above the
+    | job timeout); lock_wait_seconds bounds how long a sync (and a request on
+    | the sync queue) waits for it; a queued job that cannot get the lock is
+    | released for lock_retry_delay_seconds.
+    |
+    */
+
+    'stock_sync' => [
+        'lock_seconds' => (int) env('MARKETPLACE_STOCK_SYNC_LOCK_SECONDS', 60),
+        'lock_wait_seconds' => (int) env('MARKETPLACE_STOCK_SYNC_LOCK_WAIT_SECONDS', 5),
+        'lock_retry_delay_seconds' => (int) env('MARKETPLACE_STOCK_SYNC_LOCK_RETRY_DELAY_SECONDS', 10),
+    ],
+
 ];

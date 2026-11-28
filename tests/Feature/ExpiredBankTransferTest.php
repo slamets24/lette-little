@@ -66,6 +66,22 @@ class ExpiredBankTransferTest extends TestCase
         Queue::assertPushedTimes(SyncStockAcrossChannelsJob::class, 1);
     }
 
+    public function test_order_with_repeated_variant_releases_total_stock_and_syncs_variant_once(): void
+    {
+        [$order, $variant] = $this->createReservedOrder(hoursAgo: 25);
+        OrderItem::factory()->for($order)->create([
+            'product_variant_id' => $variant->id,
+            'quantity' => self::RESERVED_QUANTITY,
+        ]);
+
+        $this->artisan('orders:cancel-expired-transfers')->assertSuccessful();
+        $this->artisan('orders:cancel-expired-transfers')->assertSuccessful();
+
+        $this->assertSame(self::STOCK_AFTER_RESERVATION + (2 * self::RESERVED_QUANTITY), $variant->fresh()->stock);
+        Queue::assertPushedTimes(SyncStockAcrossChannelsJob::class, 1);
+        Queue::assertPushed(SyncStockAcrossChannelsJob::class, fn (SyncStockAcrossChannelsJob $job): bool => $job->variantId === $variant->id);
+    }
+
     public function test_order_within_window_is_not_touched(): void
     {
         [$order, $variant] = $this->createReservedOrder(hoursAgo: 23);

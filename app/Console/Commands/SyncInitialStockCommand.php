@@ -4,8 +4,10 @@ namespace App\Console\Commands;
 
 use App\Jobs\SyncStockAcrossChannelsJob;
 use App\Models\MarketplaceMapping;
-use App\Services\Marketplace\MarketplaceManager;
+use App\Services\Marketplace\StockSyncResult;
+use App\Services\Marketplace\VariantStockSynchronizer;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 
 class SyncInitialStockCommand extends Command
 {
@@ -28,12 +30,12 @@ class SyncInitialStockCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle(MarketplaceManager $manager): int
+    public function handle(VariantStockSynchronizer $synchronizer): int
     {
         $marketplace = $this->option('marketplace');
         $asQueue = (bool) $this->option('queue');
 
-        $query = MarketplaceMapping::query()->with('variant.product');
+        $query = MarketplaceMapping::query()->with('variant');
 
         if ($marketplace) {
             $query->where('marketplace', strtolower($marketplace));
@@ -55,46 +57,27 @@ class SyncInitialStockCommand extends Command
         $successCount = 0;
         $failCount = 0;
 
-        foreach ($mappings as $mapping) {
-            $variant = $mapping->variant;
+        foreach ($mappings->groupBy('product_variant_id') as $variantMappings) {
+            $variant = $variantMappings->first()->variant;
 
             if (! $variant || ! $variant->is_active) {
                 $this->newLine();
-                $this->warn(sprintf('Skipping mapping ID %d: Variant is missing or inactive.', $mapping->id));
-                $bar->advance();
+                $this->warn(sprintf('Skipping mapping ID(s) %s: Variant is missing or inactive.', $variantMappings->pluck('id')->implode(', ')));
+                $bar->advance($variantMappings->count());
 
                 continue;
             }
 
-            $availableStock = $variant->available_stock;
-
             if ($asQueue) {
                 SyncStockAcrossChannelsJob::dispatch($variant->id);
-                $successCount++;
+                $successCount += $variantMappings->count();
             } else {
-                try {
-                    $driver = $manager->driver($mapping->marketplace);
-                    $success = $driver->updateStock($mapping, $availableStock);
-
-                    if ($success) {
-                        $mapping->update([
-                            'is_synced' => true,
-                            'last_synced_at' => now(),
-                        ]);
-                        $successCount++;
-                    } else {
-                        $mapping->update(['is_synced' => false]);
-                        $failCount++;
-                    }
-                } catch (\Throwable $e) {
-                    $this->newLine();
-                    $this->error(sprintf('Error syncing mapping ID %d (%s): %s', $mapping->id, $mapping->marketplace, $e->getMessage()));
-                    $mapping->update(['is_synced' => false]);
-                    $failCount++;
-                }
+                $result = $this->syncVariant($synchronizer, $variant->id, $variantMappings->pluck('id')->all(), $marketplace);
+                $successCount += count($result->syncedMappingIds);
+                $failCount += count($result->failedMappingIds);
             }
 
-            $bar->advance();
+            $bar->advance($variantMappings->count());
         }
 
         $bar->finish();
@@ -110,5 +93,27 @@ class SyncInitialStockCommand extends Command
         );
 
         return $failCount > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * @param  list<int>  $mappingIds
+     */
+    private function syncVariant(VariantStockSynchronizer $synchronizer, int $variantId, array $mappingIds, ?string $marketplace): StockSyncResult
+    {
+        try {
+            $result = $synchronizer->sync($variantId, onlyMarketplace: $marketplace);
+        } catch (LockTimeoutException) {
+            $this->newLine();
+            $this->error(sprintf('Variant ID %d is being synced by another process; try again later.', $variantId));
+
+            return new StockSyncResult(failedMappingIds: $mappingIds);
+        }
+
+        if ($result->hasFailures()) {
+            $this->newLine();
+            $this->error(sprintf('Failed syncing mapping ID(s) %s.', implode(', ', $result->failedMappingIds)));
+        }
+
+        return $result;
     }
 }
