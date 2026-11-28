@@ -5,9 +5,9 @@ import {
     store as confirmStore,
 } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
 import InputError from '@/components/InputError.vue';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/password/confirm';
@@ -55,14 +55,15 @@ defineOptions({
             </div>
 
             <div class="flex items-center">
-                <Button
-                    class="w-full"
+                <LetteButton
+                    type="submit"
+                    block
                     :disabled="processing"
                     data-test="confirm-password-button"
                 >
                     <Spinner v-if="processing" />
                     Confirm password
-                </Button>
+                </LetteButton>
             </div>
         </div>
     </Form>

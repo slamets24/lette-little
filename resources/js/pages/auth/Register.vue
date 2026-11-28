@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
@@ -17,7 +17,8 @@ defineProps<{
 defineOptions({
     layout: {
         title: 'Create customer account',
-        description: 'Signup is for customers. Admin accounts are created by superadmin.',
+        description:
+            'Signup is for customers. Admin accounts are created by superadmin.',
     },
 });
 </script>
@@ -31,7 +32,7 @@ defineOptions({
         v-slot="{ errors, processing }"
         class="flex flex-col gap-6"
     >
-        <div class="grid gap-6">
+        <div class="grid gap-5">
             <div class="grid gap-2">
                 <Label for="name">Name</Label>
                 <Input
@@ -89,19 +90,19 @@ defineOptions({
                 <InputError :message="errors.password_confirmation" />
             </div>
 
-            <Button
+            <LetteButton
                 type="submit"
-                class="mt-2 w-full"
+                block
                 tabindex="5"
                 :disabled="processing"
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />
-                Create customer account
-            </Button>
+                Create account
+            </LetteButton>
         </div>
 
-        <div class="text-center text-sm text-muted-foreground">
+        <div class="text-center">
             Already have an account?
             <TextLink
                 :href="login()"

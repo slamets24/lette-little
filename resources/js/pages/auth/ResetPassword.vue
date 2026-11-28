@@ -2,8 +2,8 @@
 import { Form, Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import InputError from '@/components/InputError.vue';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
@@ -76,15 +76,16 @@ const inputEmail = ref(props.email);
                 <InputError :message="errors.password_confirmation" />
             </div>
 
-            <Button
+            <LetteButton
                 type="submit"
-                class="mt-4 w-full"
+                block
+                class="mt-4"
                 :disabled="processing"
                 data-test="reset-password-button"
             >
                 <Spinner v-if="processing" />
                 Reset password
-            </Button>
+            </LetteButton>
         </div>
     </Form>
 </template>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,7 +16,7 @@ import { request } from '@/routes/password';
 defineOptions({
     layout: {
         title: 'Welcome back',
-        description: 'Sign in to your Lette Little account.',
+        description: 'Log in to see your orders and check out faster.',
     },
 });
 
@@ -36,7 +36,7 @@ defineProps<{
         {{ status }}
     </div>
 
-    <PasskeyVerify class="login-passkey" />
+    <PasskeyVerify separator="Or with email" />
 
     <Form
         v-bind="store.form()"
@@ -44,7 +44,7 @@ defineProps<{
         v-slot="{ errors, processing }"
         class="flex flex-col gap-6"
     >
-        <div class="grid gap-6">
+        <div class="grid gap-5">
             <div class="grid gap-2">
                 <Label for="email">Email address</Label>
                 <Input
@@ -55,8 +55,7 @@ defineProps<{
                     autofocus
                     :tabindex="1"
                     autocomplete="email"
-                    placeholder="email@example.com"
-                    class="h-12 rounded-none border-[var(--lette-border)] bg-[var(--lette-surface)]"
+                    placeholder="you@example.com"
                 />
                 <InputError :message="errors.email" />
             </div>
@@ -67,10 +66,10 @@ defineProps<{
                     <TextLink
                         v-if="canResetPassword"
                         :href="request()"
-                        class="text-sm"
+                        class="text-[13px]"
                         :tabindex="5"
                     >
-                        Forgot your password?
+                        Forgot password?
                     </TextLink>
                 </div>
                 <PasswordInput
@@ -80,7 +79,6 @@ defineProps<{
                     :tabindex="2"
                     autocomplete="current-password"
                     placeholder="Password"
-                    class="h-12 rounded-none border-[var(--lette-border)] bg-[var(--lette-surface)]"
                 />
                 <InputError :message="errors.password" />
             </div>
@@ -92,36 +90,23 @@ defineProps<{
                 </Label>
             </div>
 
-            <Button
+            <LetteButton
                 type="submit"
-                class="mt-2 h-12 w-full rounded-none bg-[var(--lette-brand)] text-white hover:bg-[var(--lette-text)]"
+                block
                 :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
             >
                 <Spinner v-if="processing" />
                 Log in
-            </Button>
+            </LetteButton>
         </div>
 
-        <div class="text-center text-sm text-muted-foreground">
-            Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+        <div class="text-center">
+            New here?
+            <TextLink :href="register()" :tabindex="5"
+                >Create an account</TextLink
+            >
         </div>
     </Form>
 </template>
-
-<style scoped>
-.login-passkey :deep(button) {
-    min-height: 48px;
-    border-color: var(--lette-border);
-    border-radius: 0;
-    background: var(--lette-surface);
-    color: var(--lette-text);
-}
-
-.login-passkey :deep(span.bg-background) {
-    background: var(--lette-surface);
-    color: var(--lette-muted);
-}
-</style>

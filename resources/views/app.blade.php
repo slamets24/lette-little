@@ -46,8 +46,8 @@
         <meta property="og:site_name" content="{{ $siteName }}">
         <meta name="twitter:card" content="summary_large_image">
 
-        {{-- Storefront pages (everything outside the admin, auth and settings shells) use the brand fonts. --}}
-        @if ($isStorefront)
+        {{-- Storefront and auth pages use the brand fonts; the admin and settings shells do not. --}}
+        @if ($isStorefront || Illuminate\Support\Str::startsWith($page['component'], 'auth/'))
             <link rel="preconnect" href="https://fonts.googleapis.com">
             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">

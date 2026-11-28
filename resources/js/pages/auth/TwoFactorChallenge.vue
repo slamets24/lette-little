@@ -2,7 +2,7 @@
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
 import { computed, ref, watchEffect } from 'vue';
 import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
+import LetteButton from '@/components/lette/LetteButton.vue';
 import { Input } from '@/components/ui/input';
 import {
     InputOTP,
@@ -82,8 +82,8 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                     </div>
                     <InputError :message="errors.code" />
                 </div>
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
+                <LetteButton type="submit" block :disabled="processing"
+                    >Continue</LetteButton
                 >
                 <div class="text-center text-sm text-muted-foreground">
                     <span>or you can </span>
@@ -113,8 +113,8 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                     required
                 />
                 <InputError :message="errors.recovery_code" />
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
+                <LetteButton type="submit" block :disabled="processing"
+                    >Continue</LetteButton
                 >
 
                 <div class="text-center text-sm text-muted-foreground">
