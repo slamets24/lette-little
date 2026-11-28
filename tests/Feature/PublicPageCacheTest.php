@@ -1,0 +1,147 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Collection;
+use App\Models\EventPromo;
+use App\Models\Product;
+use App\Models\StoreContentSetting;
+use Database\Seeders\CatalogSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use Tests\TestCase;
+
+class PublicPageCacheTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(CatalogSeeder::class);
+    }
+
+    public function test_shop_listing_is_served_from_the_cache(): void
+    {
+        $this->get(route('shop'))->assertOk();
+
+        DB::table('products')->where('slug', 'cloud-dress')->update(['name' => 'Renamed Without Events']);
+
+        $this->assertContains('Cloud Dress', $this->productNames($this->get(route('shop'))));
+    }
+
+    public function test_filtered_listings_are_not_cached(): void
+    {
+        $this->get(route('shop', ['q' => 'dress']))->assertOk();
+
+        DB::table('products')->where('slug', 'cloud-dress')->update(['name' => 'Cloud Dress Renamed']);
+
+        $this->assertContains('Cloud Dress Renamed', $this->productNames($this->get(route('shop', ['q' => 'dress']))));
+    }
+
+    public function test_updating_a_product_refreshes_the_shop_and_home_pages(): void
+    {
+        $this->get(route('shop'))->assertOk();
+        $this->get(route('home'))->assertOk();
+
+        Product::query()->where('slug', 'cloud-dress')->firstOrFail()->update(['name' => 'Cloud Dress Two', 'is_featured' => true]);
+
+        $this->assertContains('Cloud Dress Two', $this->productNames($this->get(route('shop'))));
+        $this->assertContains('Cloud Dress Two', $this->productNames($this->get(route('home')), 'featuredProducts'));
+    }
+
+    public function test_deactivating_a_product_removes_it_from_the_cached_listing(): void
+    {
+        $this->get(route('shop'))->assertOk();
+
+        Product::query()->where('slug', 'cloud-dress')->firstOrFail()->update(['is_active' => false]);
+
+        $this->assertNotContains('Cloud Dress', $this->productNames($this->get(route('shop'))));
+    }
+
+    public function test_stock_changes_refresh_the_cached_listing(): void
+    {
+        $product = Product::query()->where('slug', 'cloud-dress')->firstOrFail();
+        $this->get(route('shop'))->assertOk();
+
+        $product->variants->each(fn ($variant) => $variant->decrement('stock', $variant->stock));
+
+        $listed = collect($this->get(route('shop'))->viewData('page')['props']['products'])->firstWhere('slug', 'cloud-dress');
+        $this->assertSame('Sold out', $listed['stock_label']);
+    }
+
+    public function test_category_changes_refresh_the_cached_filters(): void
+    {
+        $this->get(route('shop'))->assertOk();
+
+        Category::query()->where('slug', 'dresses')->firstOrFail()->update(['name' => 'Party Dresses']);
+
+        $categories = $this->get(route('shop'))->viewData('page')['props']['categories'];
+        $this->assertContains('Party Dresses', array_column($categories, 'name'));
+    }
+
+    public function test_new_collections_refresh_the_cached_filters(): void
+    {
+        $this->get(route('shop'))->assertOk();
+
+        Collection::query()->create(['name' => 'Holiday', 'slug' => 'holiday', 'is_active' => true, 'sort_order' => 1]);
+
+        $collections = $this->get(route('shop'))->viewData('page')['props']['collections'];
+        $this->assertContains('holiday', array_column($collections, 'slug'));
+    }
+
+    public function test_changing_featured_products_refreshes_the_home_page(): void
+    {
+        $this->get(route('home'))->assertOk();
+        $product = Product::query()->where('slug', 'cloud-dress')->firstOrFail();
+
+        StoreContentSetting::putValue('featured_product_ids', [$product->id]);
+
+        $this->assertSame(['Cloud Dress'], $this->productNames($this->get(route('home')), 'featuredProducts'));
+    }
+
+    public function test_a_new_active_promotion_reprices_the_cached_listing(): void
+    {
+        $original = $this->cloudDressPrice();
+
+        EventPromo::query()->create([
+            'name' => 'Flash sale',
+            'is_active' => true,
+            'schedule_mode' => 'always',
+            'discount_enabled' => true,
+            'discount_percent' => 50,
+            'discount_scope' => 'all',
+        ]);
+
+        $this->assertSame(intdiv($original + 1, 2), $this->cloudDressPrice());
+    }
+
+    public function test_an_empty_catalog_is_cached_and_refreshed_when_products_arrive(): void
+    {
+        Product::query()->get()->each->delete();
+
+        $this->assertSame([], $this->productNames($this->get(route('shop'))));
+
+        Product::withTrashed()->where('slug', 'cloud-dress')->firstOrFail()->restore();
+
+        $this->assertSame(['Cloud Dress'], $this->productNames($this->get(route('shop'))));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function productNames(TestResponse $response, string $prop = 'products'): array
+    {
+        $response->assertOk();
+
+        return array_column($response->viewData('page')['props'][$prop], 'name');
+    }
+
+    private function cloudDressPrice(): int
+    {
+        return collect($this->get(route('shop'))->viewData('page')['props']['products'])->firstWhere('slug', 'cloud-dress')['price'];
+    }
+}

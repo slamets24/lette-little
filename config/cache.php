@@ -133,4 +133,17 @@ return [
 
     'serializable_classes' => false,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Public Page Cache Lifetime
+    |--------------------------------------------------------------------------
+    |
+    | How long, in seconds, the catalog data behind the public storefront
+    | pages is cached. Catalog changes flush it immediately; the lifetime is
+    | a safety net for writes that bypass model events.
+    |
+    */
+
+    'public_pages_ttl' => (int) env('PUBLIC_PAGE_CACHE_TTL', 600),
+
 ];

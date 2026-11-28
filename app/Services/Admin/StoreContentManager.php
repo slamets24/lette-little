@@ -36,7 +36,7 @@ class StoreContentManager
     }
 
     /** @return array<string, mixed> */
-    public function storefront(): array
+    public function storefront(?EventPromo $event = null): array
     {
         $data = $this->admin();
         $data['hero'] = array_map(fn (array $banner) => $banner + [
@@ -45,7 +45,7 @@ class StoreContentManager
         ], $data['hero']);
         $popup = StoreContentSetting::promoPopup();
         $data['promoPopup'] = $popup ? $popup + ['image_url' => $this->url($popup['image'], $popup['disk'] ?? null)] : null;
-        $event = EventPromo::activeEvent();
+        $event = func_num_args() > 0 ? $event : EventPromo::activeEvent();
         if ($event?->popup_enabled && $event->popup_image) {
             $data['promoPopup'] = [
                 'title' => $event->popup_title,

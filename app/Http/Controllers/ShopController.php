@@ -10,6 +10,7 @@ use App\Models\StoreContentSetting;
 use App\Services\Admin\StoreContentManager;
 use App\Services\ProductReviewService;
 use App\Services\Promotions\PromotionCalculator;
+use App\Services\PublicPageCache;
 use App\Services\Seo\PageMeta;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -27,30 +28,17 @@ class ShopController extends Controller
     /**
      * Display the storefront home page.
      */
-    public function home(ProductReviewService $reviews): Response
+    public function home(ProductReviewService $reviews, PublicPageCache $cache): Response
     {
         $event = EventPromo::activeEvent();
-        $featuredProducts = Product::query()
-            ->active()
-            ->when(StoreContentSetting::value('featured_product_ids') !== null,
-                fn ($query) => $query->whereIn('id', StoreContentSetting::value('featured_product_ids', [])),
-                fn ($query) => $query->where('is_featured', true))
-            ->whereHas('category', fn ($query) => $query->active())
-            ->with([
-                'category:id,name,slug',
-                'primaryImage:id,product_id,path,alt_text',
-                'variants' => fn ($query) => $query->active()->orderBy('size')->orderBy('color'),
-            ])
-            ->orderBy('name')
-            ->limit(8)
-            ->get();
+        $catalog = $cache->remember(PublicPageCache::HOME, PublicPageCache::eventVariant($event), fn (): array => [
+            'approvedReviews' => $reviews->latestApproved(),
+            'featuredProducts' => $this->presentProducts($this->featuredProducts(), $event),
+        ]);
 
         return Inertia::render('Welcome', [
-            'approvedReviews' => $reviews->latestApproved(),
-            'storeContent' => app(StoreContentManager::class)->storefront(),
-            'featuredProducts' => $featuredProducts->map(
-                fn (Product $product) => $this->presentProduct($product, $event),
-            ),
+            ...$catalog,
+            'storeContent' => app(StoreContentManager::class)->storefront($event),
             'seo' => PageMeta::page('home', jsonLd: [$this->homeJsonLd()], canonical: $this->homeUrl()),
         ]);
     }
@@ -94,11 +82,7 @@ class ShopController extends Controller
             ->active()
             ->where('category_id', $product->category_id)
             ->whereKeyNot($product->id)
-            ->with([
-                'category:id,name,slug',
-                'primaryImage:id,product_id,path,alt_text',
-                'variants' => fn ($query) => $query->active()->orderBy('size')->orderBy('color'),
-            ])
+            ->with($this->listingRelations())
             ->orderByDesc('is_featured')
             ->orderBy('name')
             ->limit(4)
@@ -136,12 +120,12 @@ class ShopController extends Controller
                     'is_available' => $variant->stock > 0,
                 ])->values(),
             ],
-            'relatedProducts' => $relatedProducts->map(fn (Product $product) => $this->presentProduct($product, $event)),
+            'relatedProducts' => $this->presentProducts($relatedProducts, $event),
             'seo' => PageMeta::make(
                 title: $product->name,
                 description: $product->description,
                 image: $product->images->first()?->path,
-                jsonLd: [$this->productJsonLd($product)],
+                jsonLd: [$this->productJsonLd($product, $event)],
                 canonical: route('shop.show', $product),
             ),
         ]);
@@ -151,6 +135,29 @@ class ShopController extends Controller
      * Render the Shop page, optionally scoped to a category page.
      */
     private function renderCatalog(Request $request, ?Category $categoryPage = null): Response
+    {
+        $filters = $this->catalogFilters($request, $categoryPage);
+        $event = EventPromo::activeEvent();
+        $cache = app(PublicPageCache::class);
+        $listProducts = fn (): array => $this->presentProducts($this->catalogProducts($filters, $event), $event);
+        $products = $this->isUnfiltered($filters)
+            ? $cache->remember(PublicPageCache::SHOP_PRODUCTS, PublicPageCache::eventVariant($event), $listProducts)
+            : $listProducts();
+
+        return Inertia::render('Shop', [
+            ...$cache->remember(PublicPageCache::CATALOG_FACETS, PublicPageCache::NO_VARIANT, fn (): array => $this->catalogFacets()),
+            'products' => $products,
+            'filters' => $filters,
+            'seo' => $this->catalogSeo($request, $products, $categoryPage),
+        ]);
+    }
+
+    /**
+     * Validate and normalise the catalog filters of a request.
+     *
+     * @return array{q: string, category: string, collection: string, size: string, in_stock: bool, min_price: int|null, max_price: int|null}
+     */
+    private function catalogFilters(Request $request, ?Category $categoryPage): array
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
@@ -162,30 +169,40 @@ class ShopController extends Controller
             'max_price' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $filters = [
+        return [
             'q' => $filters['q'] ?? '',
-            'category' => $filters['category'] ?? '',
+            'category' => $categoryPage->slug ?? $filters['category'] ?? '',
             'collection' => $filters['collection'] ?? '',
             'size' => $filters['size'] ?? '',
             'in_stock' => $request->boolean('in_stock'),
             'min_price' => $filters['min_price'] ?? null,
             'max_price' => $filters['max_price'] ?? null,
         ];
+    }
 
-        if ($categoryPage) {
-            $filters['category'] = $categoryPage->slug;
-        }
+    /**
+     * Whether the listing shows the whole catalog, which is cached.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function isUnfiltered(array $filters): bool
+    {
+        return collect($filters)->every(fn (mixed $value): bool => $value === '' || $value === null || $value === false);
+    }
 
-        $event = EventPromo::activeEvent();
+    /**
+     * Load the catalog products matching the filters.
+     *
+     * @param  array{q: string, category: string, collection: string, size: string, in_stock: bool, min_price: int|null, max_price: int|null}  $filters
+     * @return Collection<int, Product>
+     */
+    private function catalogProducts(array $filters, ?EventPromo $event): Collection
+    {
         $collection = $filters['collection'] ? ProductCollection::query()->where('slug', $filters['collection'])->where('is_active', true)->firstOrFail() : null;
         $products = ($collection ? $collection->products() : Product::query())
             ->active()
             ->whereHas('category', fn ($query) => $query->active())
-            ->with([
-                'category:id,name,slug',
-                'primaryImage:id,product_id,path,alt_text',
-                'variants' => fn ($query) => $query->active()->orderBy('size')->orderBy('color'),
-            ])
+            ->with($this->listingRelations())
             ->when($filters['q'], function ($query, string $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
@@ -206,54 +223,60 @@ class ShopController extends Controller
             ->orderBy('name')
             ->get();
 
-        if ($filters['min_price'] !== null || $filters['max_price'] !== null) {
-            $calculator = app(PromotionCalculator::class);
-            $products = $products->filter(function (Product $product) use ($filters, $calculator, $event): bool {
-                $prices = $product->variants->map(fn ($variant) => $calculator->unitPrice($product, $variant->price, $event));
-
-                return ($filters['min_price'] === null || $prices->contains(fn (int $price) => $price >= $filters['min_price']))
-                    && ($filters['max_price'] === null || $prices->contains(fn (int $price) => $price <= $filters['max_price']));
-            })->values();
+        if ($filters['min_price'] === null && $filters['max_price'] === null) {
+            return $products;
         }
 
-        $categories = Category::query()
-            ->active()
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get(['id', 'name', 'slug'])
-            ->map(fn (Category $category) => [
-                'id' => $category->id,
-                'name' => $category->name,
-                'slug' => $category->slug,
-            ]);
+        $calculator = app(PromotionCalculator::class);
 
-        $sizes = Product::query()
-            ->active()
-            ->whereHas('category', fn ($query) => $query->active())
-            ->join('product_variants', 'products.id', '=', 'product_variants.product_id')
-            ->where('product_variants.is_active', true)
-            ->distinct()
-            ->orderBy('product_variants.size')
-            ->pluck('product_variants.size')
-            ->values();
+        return $products->filter(function (Product $product) use ($filters, $calculator, $event): bool {
+            $prices = $product->variants->map(fn ($variant) => $calculator->unitPrice($product, $variant->price, $event));
 
-        return Inertia::render('Shop', [
-            'categories' => $categories,
-            'products' => $products->map(fn (Product $product) => $this->presentProduct($product, $event)),
-            'collections' => ProductCollection::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug', 'subtitle', 'description', 'banner_image']),
-            'sizes' => $sizes,
-            'filters' => $filters,
-            'seo' => $this->catalogSeo($request, $products, $categoryPage),
-        ]);
+            return ($filters['min_price'] === null || $prices->contains(fn (int $price) => $price >= $filters['min_price']))
+                && ($filters['max_price'] === null || $prices->contains(fn (int $price) => $price <= $filters['max_price']));
+        })->values();
+    }
+
+    /**
+     * Build the category, collection and size filters of the Shop page.
+     *
+     * @return array{categories: list<array{id: int, name: string, slug: string}>, collections: list<array<string, mixed>>, sizes: list<string>}
+     */
+    private function catalogFacets(): array
+    {
+        return [
+            'categories' => Category::query()
+                ->active()
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug'])
+                ->map(fn (Category $category) => [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'slug' => $category->slug,
+                ])
+                ->all(),
+            'collections' => ProductCollection::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug', 'subtitle', 'description', 'banner_image'])->toArray(),
+            'sizes' => Product::query()
+                ->active()
+                ->whereHas('category', fn ($query) => $query->active())
+                ->join('product_variants', 'products.id', '=', 'product_variants.product_id')
+                ->where('product_variants.is_active', true)
+                ->distinct()
+                ->orderBy('product_variants.size')
+                ->pluck('product_variants.size')
+                ->values()
+                ->all(),
+        ];
     }
 
     /**
      * Build the `seo` prop for the shop listing or a category page.
      *
-     * @param  Collection<int, Product>  $products
+     * @param  list<array<string, mixed>>  $products
      * @return array<string, mixed>
      */
-    private function catalogSeo(Request $request, Collection $products, ?Category $categoryPage): array
+    private function catalogSeo(Request $request, array $products, ?Category $categoryPage): array
     {
         if ($categoryPage) {
             $name = $categoryPage->name;
@@ -302,12 +325,12 @@ class ShopController extends Controller
      *
      * An empty listing gets no ItemList at all.
      *
-     * @param  Collection<int, Product>  $products
+     * @param  list<array<string, mixed>>  $products
      * @return list<array<string, mixed>>
      */
-    private function productListJsonLd(string $name, string $url, Collection $products): array
+    private function productListJsonLd(string $name, string $url, array $products): array
     {
-        if ($products->isEmpty()) {
+        if ($products === []) {
             return [];
         }
 
@@ -316,13 +339,13 @@ class ShopController extends Controller
             '@type' => 'ItemList',
             'name' => $name,
             'url' => $url,
-            'numberOfItems' => $products->count(),
-            'itemListElement' => $products->values()->map(fn (Product $product, int $index): array => [
+            'numberOfItems' => count($products),
+            'itemListElement' => array_map(fn (array $product, int $index): array => [
                 '@type' => 'ListItem',
                 'position' => $index + 1,
-                'name' => $product->name,
-                'url' => route('shop.show', $product),
-            ])->all(),
+                'name' => $product['name'],
+                'url' => $product['href'],
+            ], $products, array_keys($products)),
         ]];
     }
 
@@ -386,10 +409,9 @@ class ShopController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function productJsonLd(Product $product): array
+    private function productJsonLd(Product $product, ?EventPromo $event): array
     {
         $variants = $product->variants;
-        $event = EventPromo::activeEvent();
         $calculator = app(PromotionCalculator::class);
         $prices = $variants->map(fn ($variant) => $calculator->unitPrice($product, $variant->price, $event));
         $lowPrice = $prices->min() ?? $product->base_price;
@@ -447,6 +469,50 @@ class ShopController extends Controller
                 ],
             ],
         ];
+    }
+
+    /**
+     * Load the products picked for the homepage.
+     *
+     * @return Collection<int, Product>
+     */
+    private function featuredProducts(): Collection
+    {
+        $featuredIds = StoreContentSetting::value('featured_product_ids');
+
+        return Product::query()
+            ->active()
+            ->when($featuredIds !== null,
+                fn ($query) => $query->whereIn('id', $featuredIds),
+                fn ($query) => $query->where('is_featured', true))
+            ->whereHas('category', fn ($query) => $query->active())
+            ->with($this->listingRelations())
+            ->orderBy('name')
+            ->limit(8)
+            ->get();
+    }
+
+    /**
+     * Relations every product card in a listing needs.
+     *
+     * @return array<int|string, mixed>
+     */
+    private function listingRelations(): array
+    {
+        return [
+            'category:id,name,slug',
+            'primaryImage:id,product_id,path,alt_text',
+            'variants' => fn ($query) => $query->active()->orderBy('size')->orderBy('color'),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, Product>  $products
+     * @return list<array<string, mixed>>
+     */
+    private function presentProducts(Collection $products, ?EventPromo $event): array
+    {
+        return $products->map(fn (Product $product) => $this->presentProduct($product, $event))->values()->all();
     }
 
     /**

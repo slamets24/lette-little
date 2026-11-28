@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicPageCache;
 use Database\Factories\TestimonialFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Testimonial extends Model
 {
     /** @use HasFactory<TestimonialFactory> */
-    use HasFactory, SoftDeletes;
+    use FlushesPublicPageCache, HasFactory, SoftDeletes;
 
     protected $fillable = ['order_item_id', 'user_id', 'customer_name', 'rating', 'comment', 'approved_at'];
 

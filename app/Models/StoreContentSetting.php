@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicPageCache;
 use Carbon\CarbonInterface;
 use Database\Factories\StoreContentSettingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Once;
 
 class StoreContentSetting extends Model
 {
     /** @use HasFactory<StoreContentSettingFactory> */
-    use HasFactory;
+    use FlushesPublicPageCache, HasFactory;
 
     public const PAYMENT_METHODS = ['bank_transfer', 'midtrans'];
 
@@ -20,6 +22,14 @@ class StoreContentSetting extends Model
 
     protected $fillable = ['key', 'value'];
 
+    protected static function booted(): void
+    {
+        $forget = fn () => Once::flush();
+
+        static::saved($forget);
+        static::deleted($forget);
+    }
+
     protected function casts(): array
     {
         return ['value' => 'array'];
@@ -27,7 +37,17 @@ class StoreContentSetting extends Model
 
     public static function value(string $key, mixed $default = null): mixed
     {
-        return self::query()->where('key', $key)->first()?->value ?? $default;
+        return self::allValues()[$key] ?? $default;
+    }
+
+    /**
+     * Load every setting in one query, once per request.
+     *
+     * @return array<string, mixed>
+     */
+    private static function allValues(): array
+    {
+        return once(fn (): array => self::query()->get(['key', 'value'])->pluck('value', 'key')->all());
     }
 
     public static function putValue(string $key, mixed $value): void
