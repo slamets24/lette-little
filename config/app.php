@@ -60,12 +60,20 @@ return [
     |--------------------------------------------------------------------------
     |
     | When set (for example https://www.lettelittle.com), visits to the bare
-    | domain or over plain HTTP get one 301 redirect to this origin with the
-    | same path. Leave it empty locally and in tests to disable the redirect.
+    | domain get one 301 redirect to this origin with the same path. Leave it
+    | empty locally and in tests to disable the redirect.
+    |
+    | Plain HTTP visits to the canonical host itself are redirected only when
+    | CANONICAL_FORCE_HTTPS is true. The scheme is read from the edge's
+    | X-Forwarded-Proto header, so turn it on only after checking that the
+    | edge sends that header; otherwise https visits would redirect to
+    | themselves. See .env.example for the check.
     |
     */
 
     'canonical_url' => env('CANONICAL_URL'),
+
+    'canonical_force_https' => (bool) env('CANONICAL_FORCE_HTTPS', false),
 
     /*
     |--------------------------------------------------------------------------

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class CanonicalRedirectTest extends TestCase
@@ -12,6 +13,8 @@ class CanonicalRedirectTest extends TestCase
 
     private const CANONICAL_URL = 'https://www.lettelittle.com';
 
+    private const SERVED = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -19,67 +22,51 @@ class CanonicalRedirectTest extends TestCase
         config(['app.canonical_url' => self::CANONICAL_URL]);
     }
 
-    public function test_http_bare_domain_redirects_to_https_www_in_one_permanent_step(): void
+    /**
+     * Each case: URL, X-Forwarded-Proto sent by the edge (null for none),
+     * and the expected redirect with CANONICAL_FORCE_HTTPS off and on
+     * (null when the page is served without a redirect).
+     *
+     * @return array<string, array{string, ?string, ?string, ?string}>
+     */
+    public static function redirectMatrix(): array
     {
-        $response = $this->visit('http://lettelittle.com/x', 'http');
-
-        $response->assertStatus(301)->assertRedirect('https://www.lettelittle.com/x');
+        return [
+            'http bare domain' => ['http://lettelittle.com/x', 'http', 'https://www.lettelittle.com/x', 'https://www.lettelittle.com/x'],
+            'http bare domain keeps path and query' => ['http://lettelittle.com/shop?q=dress&size=0-3M', 'http', 'https://www.lettelittle.com/shop?q=dress&size=0-3M', 'https://www.lettelittle.com/shop?q=dress&size=0-3M'],
+            'http bare domain without a forwarded scheme' => ['http://lettelittle.com/x', null, 'https://www.lettelittle.com/x', 'https://www.lettelittle.com/x'],
+            'https bare domain keeps the query' => ['https://lettelittle.com/shop?q=dress&size=0-3M', 'https', 'https://www.lettelittle.com/shop?q=dress&size=0-3M', 'https://www.lettelittle.com/shop?q=dress&size=0-3M'],
+            'http www' => ['http://www.lettelittle.com/about', 'http', self::SERVED, 'https://www.lettelittle.com/about'],
+            'http www without a forwarded scheme' => ['http://www.lettelittle.com/about', null, self::SERVED, 'https://www.lettelittle.com/about'],
+            'canonical origin' => ['https://www.lettelittle.com/about', 'https', self::SERVED, self::SERVED],
+            'canonical origin over tls without a proxy' => ['https://www.lettelittle.com/about', null, self::SERVED, self::SERVED],
+            'platform host' => ['http://0vhliwt31x35.id.wasmer.app/about', 'http', self::SERVED, self::SERVED],
+            'health check on the bare domain' => ['http://lettelittle.com/up', 'http', self::SERVED, self::SERVED],
+            'health check on www' => ['http://www.lettelittle.com/up', null, self::SERVED, self::SERVED],
+        ];
     }
 
-    public function test_http_bare_domain_keeps_path_and_query_in_one_redirect(): void
+    #[DataProvider('redirectMatrix')]
+    public function test_redirect_matrix_with_forced_https_off(string $url, ?string $forwardedProto, ?string $whenOff, ?string $whenOn): void
     {
-        $this->visit('http://lettelittle.com/shop?q=dress&size=0-3M', 'http')
-            ->assertStatus(301)
-            ->assertRedirect('https://www.lettelittle.com/shop?q=dress&size=0-3M');
+        $this->assertRedirectsTo($this->visit($url, $forwardedProto, forceHttps: false), $whenOff);
     }
 
-    public function test_http_bare_domain_without_a_forwarded_scheme_redirects_once(): void
+    #[DataProvider('redirectMatrix')]
+    public function test_redirect_matrix_with_forced_https_on(string $url, ?string $forwardedProto, ?string $whenOff, ?string $whenOn): void
     {
-        $this->get('http://lettelittle.com/x')
-            ->assertStatus(301)
-            ->assertRedirect('https://www.lettelittle.com/x');
+        $this->assertRedirectsTo($this->visit($url, $forwardedProto, forceHttps: true), $whenOn);
     }
 
-    public function test_https_bare_domain_redirects_to_www_and_keeps_the_query(): void
+    public function test_forced_https_is_off_by_default(): void
     {
-        $this->visit('https://lettelittle.com/shop?q=dress&size=0-3M', 'https')
-            ->assertStatus(301)
-            ->assertRedirect('https://www.lettelittle.com/shop?q=dress&size=0-3M');
-    }
-
-    public function test_http_www_redirects_to_https_www(): void
-    {
-        $this->visit('http://www.lettelittle.com/about', 'http')
-            ->assertStatus(301)
-            ->assertRedirect('https://www.lettelittle.com/about');
-    }
-
-    public function test_http_www_without_a_forwarded_scheme_redirects_to_https_www(): void
-    {
-        $this->get('http://www.lettelittle.com/x')
-            ->assertStatus(301)
-            ->assertRedirect('https://www.lettelittle.com/x');
-    }
-
-    public function test_canonical_origin_is_served_without_a_redirect(): void
-    {
-        $this->visit('https://www.lettelittle.com/about', 'https')->assertOk();
-    }
-
-    public function test_canonical_origin_reached_over_tls_without_a_proxy_is_served(): void
-    {
-        $this->get('https://www.lettelittle.com/about')->assertOk();
-    }
-
-    public function test_other_hosts_and_the_health_check_are_left_alone(): void
-    {
-        $this->visit('http://0vhliwt31x35.id.wasmer.app/about', 'http')->assertOk();
-        $this->visit('http://lettelittle.com/up', 'http')->assertOk();
-        $this->get('http://www.lettelittle.com/up')->assertOk();
+        $this->assertFalse(config('app.canonical_force_https'));
     }
 
     public function test_unsafe_methods_are_not_redirected(): void
     {
+        config(['app.canonical_force_https' => true]);
+
         $response = $this->withHeaders(['X-Forwarded-Proto' => 'http'])
             ->post('http://lettelittle.com/payments/midtrans/webhook', []);
 
@@ -87,15 +74,39 @@ class CanonicalRedirectTest extends TestCase
         $this->assertNotSame(301, $this->post('http://www.lettelittle.com/payments/midtrans/webhook', [])->getStatusCode());
     }
 
-    public function test_redirect_is_disabled_without_a_canonical_url(): void
+    public function test_api_and_webhook_paths_are_never_redirected(): void
     {
-        config(['app.canonical_url' => null]);
+        config(['app.canonical_force_https' => true]);
 
-        $this->visit('http://lettelittle.com/about', 'http')->assertOk();
+        foreach (['/api/webhooks/shopee', '/webhooks/biteship', '/payments/midtrans/webhook'] as $path) {
+            $this->assertNotSame(301, $this->visit('http://lettelittle.com'.$path, 'http', forceHttps: true)->getStatusCode(), $path);
+            $this->assertNotSame(301, $this->visit('http://www.lettelittle.com'.$path, 'http', forceHttps: true)->getStatusCode(), $path);
+        }
     }
 
-    private function visit(string $url, string $forwardedProto): TestResponse
+    public function test_redirect_is_disabled_without_a_canonical_url(): void
     {
-        return $this->withHeaders(['X-Forwarded-Proto' => $forwardedProto])->get($url);
+        config(['app.canonical_url' => null, 'app.canonical_force_https' => true]);
+
+        $this->visit('http://lettelittle.com/about', 'http', forceHttps: true)->assertOk();
+    }
+
+    private function visit(string $url, ?string $forwardedProto, bool $forceHttps): TestResponse
+    {
+        config(['app.canonical_force_https' => $forceHttps]);
+        $headers = $forwardedProto === null ? [] : ['X-Forwarded-Proto' => $forwardedProto];
+
+        return $this->withHeaders($headers)->get($url);
+    }
+
+    private function assertRedirectsTo(TestResponse $response, ?string $expected): void
+    {
+        if ($expected === self::SERVED) {
+            $response->assertOk();
+
+            return;
+        }
+
+        $response->assertStatus(301)->assertRedirect($expected);
     }
 }

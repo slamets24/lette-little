@@ -7,21 +7,23 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Send apex and plain-HTTP visits to the canonical origin in one 301.
+ * Send apex visits, and optionally plain-HTTP visits, to the canonical
+ * origin in one 301.
  *
  * Active only when `app.canonical_url` is set (production). Only the bare
  * domain and the canonical host itself are touched, so platform hosts used
- * for health checks keep working.
+ * for health checks keep working. The API and webhooks are never redirected.
  *
- * The scheme comes from Request::isSecure(), which honours X-Forwarded-Proto
- * because every proxy is trusted (bootstrap/app.php). A visit without that
- * header counts as HTTP unless it reached PHP over TLS, so a TLS-terminating
- * proxy in front of the app must send X-Forwarded-Proto or every visit to
- * the canonical host would be redirected to itself.
+ * Redirecting plain HTTP on the canonical host is opt-in through
+ * `app.canonical_force_https`. The scheme comes from Request::isSecure(),
+ * which honours X-Forwarded-Proto from trusted proxies (bootstrap/app.php).
+ * A visit without that header counts as HTTP unless it reached PHP over TLS,
+ * so the option must stay off until the TLS-terminating edge is known to send
+ * the header, or every visit to the canonical host would redirect to itself.
  */
 class RedirectToCanonicalHost
 {
-    private const HEALTH_CHECK_PATH = 'up';
+    private const EXCLUDED_PATHS = ['up', 'api/*', 'webhooks/*', 'payments/midtrans/webhook'];
 
     /**
      * Handle an incoming request.
@@ -41,7 +43,7 @@ class RedirectToCanonicalHost
 
     private function shouldRedirect(Request $request, string $canonicalUrl): bool
     {
-        if (! $request->isMethodSafe() || $request->is(self::HEALTH_CHECK_PATH)) {
+        if (! $request->isMethodSafe() || $request->is(...self::EXCLUDED_PATHS)) {
             return false;
         }
 
@@ -52,7 +54,9 @@ class RedirectToCanonicalHost
             return true;
         }
 
-        return $host === $canonicalHost && ! $request->isSecure();
+        return $host === $canonicalHost
+            && ! $request->isSecure()
+            && (bool) config('app.canonical_force_https');
     }
 
     private function bareDomain(string $host): string

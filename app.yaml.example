@@ -3,18 +3,21 @@ owner: your-wasmer-namespace
 name: lette-little
 package: .
 debug: false
-# The app answers http and the bare domain itself with one 301 to
-# CANONICAL_URL (App\Http\Middleware\RedirectToCanonicalHost), so the edge
-# must not add its own http -> https hop first. The app reads the scheme from
-# X-Forwarded-Proto: the edge must send it, or https visits that reach PHP as
-# plain http would be redirected to themselves. Check with
+# The app answers the bare domain with one 301 to CANONICAL_URL
+# (App\Http\Middleware\RedirectToCanonicalHost), so the edge must not add
+# its own http -> https hop first. Check with
 # `curl -sI http://lettelittle.com/` after each edge change: expect one 301.
+# CANONICAL_FORCE_HTTPS=true also redirects http://www to https. The app reads
+# the scheme from X-Forwarded-Proto, so keep it "false" until the edge is
+# proven to send that header (steps in .env.example): without the header,
+# https visits would be redirected to themselves.
 redirect:
   force_https: false
 env:
   APP_ENV: production
   APP_DEBUG: "false"
   CANONICAL_URL: https://www.lettelittle.com
+  CANONICAL_FORCE_HTTPS: "false"
   DB_CONNECTION: pgsql
   DB_SSLMODE: require
   INERTIA_SSR_ENABLED: "false"
