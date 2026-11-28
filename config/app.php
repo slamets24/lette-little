@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Canonical Origin
+    |--------------------------------------------------------------------------
+    |
+    | When set (for example https://www.lettelittle.com), visits to the bare
+    | domain or over plain HTTP get one 301 redirect to this origin with the
+    | same path. Leave it empty locally and in tests to disable the redirect.
+    |
+    */
+
+    'canonical_url' => env('CANONICAL_URL'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

@@ -3,9 +3,15 @@ owner: your-wasmer-namespace
 name: lette-little
 package: .
 debug: false
+# The app answers http and the bare domain itself with one 301 to
+# CANONICAL_URL (App\Http\Middleware\RedirectToCanonicalHost), so the edge
+# must not add its own http -> https hop first.
+redirect:
+  force_https: false
 env:
   APP_ENV: production
   APP_DEBUG: "false"
+  CANONICAL_URL: https://www.lettelittle.com
   DB_CONNECTION: pgsql
   DB_SSLMODE: require
   INERTIA_SSR_ENABLED: "false"
