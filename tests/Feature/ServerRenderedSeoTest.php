@@ -55,6 +55,20 @@ class ServerRenderedSeoTest extends TestCase
         );
     }
 
+    public function test_home_uses_english_html_language_when_application_locale_differs(): void
+    {
+        app()->setLocale('id');
+
+        $this->get(route('home'))->assertSee('<html lang="en"', false);
+    }
+
+    public function test_auth_page_keeps_the_application_locale(): void
+    {
+        app()->setLocale('id');
+
+        $this->get(route('login'))->assertSee('<html lang="id"', false);
+    }
+
     #[DataProvider('configuredPages')]
     public function test_public_page_renders_its_configured_metadata_on_the_server(string $routeName, string $component): void
     {
