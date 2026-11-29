@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Eye, EyeOff } from '@lucide/vue';
-import { ref, useTemplateRef } from 'vue';
+import { computed, ref, useAttrs, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -12,6 +12,8 @@ const props = defineProps<{
 }>();
 
 const showPassword = ref(false);
+const attrs = useAttrs();
+const buttonTabindex = computed(() => attrs.tabindex as number | undefined);
 const inputRef = useTemplateRef('inputRef');
 
 defineExpose({
@@ -37,7 +39,7 @@ defineExpose({
                 )
             "
             :aria-label="showPassword ? 'Hide password' : 'Show password'"
-            :tabindex="$attrs.tabindex as number | undefined"
+            :tabindex="buttonTabindex"
             :aria-pressed="showPassword"
         >
             <EyeOff v-if="showPassword" class="size-4" />

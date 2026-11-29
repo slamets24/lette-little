@@ -27,10 +27,13 @@ const handleOtpError = (errors: Record<string, string>): void => {
 };
 
 const finishRecovery = async (): Promise<void> => {
-    if (!focusRecovery) return;
+    if (!focusRecovery) {
+        return;
+    }
 
     focusRecovery = false;
     await nextTick();
+
     if (active && showRecoveryInput.value) {
         document.getElementById('recovery_code')?.focus();
     }
