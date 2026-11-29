@@ -7,8 +7,8 @@ import { shippingReturns } from '@/routes';
 <template>
     <InfoPage eyebrow="LEGAL" title="Terms & Conditions">
         <p>
-            By placing an order on Lette Little, you agree to the terms
-            below. They describe how we sell, pack, and support orders today.
+            By placing an order on Lette Little, you agree to the terms below.
+            They describe how we sell, pack, and support orders today.
         </p>
         <h2>Orders and stock</h2>
         <p>

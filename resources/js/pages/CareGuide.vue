@@ -5,8 +5,8 @@ import InfoPage from '@/components/lette/InfoPage.vue';
 <template>
     <InfoPage eyebrow="CARE" title="Care Guide">
         <p>
-            Lette Little pieces are made to stay soft. Gentle washing keeps
-            the fabric light and helps the colour last.
+            Lette Little pieces are made to stay soft. Gentle washing keeps the
+            fabric light and helps the colour last.
         </p>
         <h2>Everyday washing</h2>
         <ul>

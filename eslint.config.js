@@ -25,7 +25,7 @@ export default defineConfigWithVueTs(
     vue.configs['flat/essential'],
     vueTsConfigs.recommended,
     {
-        files: ['tests/js/*.test.ts'],
+        files: ['tests/js/*.test.ts', 'neon.ts', 'vite.config.mts'],
         languageOptions: {
             parserOptions: { projectService: false, project: false },
         },

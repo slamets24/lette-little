@@ -45,13 +45,18 @@ defineOptions({
     <Head title="Create Admin" />
 
     <div class="flex h-full flex-1 flex-col gap-5 p-4 md:p-6">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div
+            class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between"
+        >
             <div class="grid gap-1">
-                <h1 class="text-2xl font-semibold tracking-normal text-foreground">
+                <h1
+                    class="text-2xl font-semibold tracking-normal text-foreground"
+                >
                     Create Admin
                 </h1>
                 <p class="text-sm text-muted-foreground">
-                    Create dashboard-only admin accounts. Customer accounts still use signup.
+                    Create dashboard-only admin accounts. Customer accounts
+                    still use signup.
                 </p>
             </div>
             <Button variant="outline" as-child>
@@ -66,7 +71,8 @@ defineOptions({
             <CardHeader>
                 <CardTitle class="text-base">Admin Credentials</CardTitle>
                 <CardDescription>
-                    This account can access admin dashboard modules, but cannot create other admins.
+                    This account can access admin dashboard modules, but cannot
+                    create other admins.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -117,7 +123,9 @@ defineOptions({
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="password_confirmation">Confirm password</Label>
+                        <Label for="password_confirmation"
+                            >Confirm password</Label
+                        >
                         <PasswordInput
                             id="password_confirmation"
                             name="password_confirmation"
@@ -129,7 +137,11 @@ defineOptions({
                         <InputError :message="errors.password_confirmation" />
                     </div>
 
-                    <Button type="submit" class="w-full sm:w-fit" :disabled="processing">
+                    <Button
+                        type="submit"
+                        class="w-full sm:w-fit"
+                        :disabled="processing"
+                    >
                         <Spinner v-if="processing" />
                         Create Admin
                     </Button>

@@ -6,8 +6,8 @@ import InfoPage from '@/components/lette/InfoPage.vue';
     <InfoPage eyebrow="FIT" title="Size Guide">
         <p>
             Sizes follow your baby's current height and weight, not age alone.
-            If you are between two sizes, choose the larger one so the piece
-            can be worn a little longer.
+            If you are between two sizes, choose the larger one so the piece can
+            be worn a little longer.
         </p>
         <table>
             <thead>
@@ -46,8 +46,8 @@ import InfoPage from '@/components/lette/InfoPage.vue';
             </tbody>
         </table>
         <p>
-            These ranges are a starting point. Each product page lists the
-            sizes actually in stock. For a second opinion, email
+            These ranges are a starting point. Each product page lists the sizes
+            actually in stock. For a second opinion, email
             <a href="mailto:hello@lettelittle.com">hello@lettelittle.com</a>
             with your baby's height, weight, and the piece you have in mind.
         </p>

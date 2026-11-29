@@ -6,9 +6,9 @@ import InfoPage from '@/components/lette/InfoPage.vue';
     <InfoPage eyebrow="ORDERS" title="Shipping & Returns">
         <h2>Shipping</h2>
         <p>
-            We currently ship within Indonesia. Courier shipping is quoted
-            after checkout from your delivery address. The product total is
-            paid first; shipping is confirmed before we pack and send.
+            We currently ship within Indonesia. Courier shipping is quoted after
+            checkout from your delivery address. The product total is paid
+            first; shipping is confirmed before we pack and send.
         </p>
         <p>
             Paid orders are packed in the order they are received. You will
@@ -16,9 +16,9 @@ import InfoPage from '@/components/lette/InfoPage.vue';
         </p>
         <h2>Returns</h2>
         <p>
-            Unworn, unwashed pieces with tags attached may be returned within
-            7 days of delivery. Baby clothing that has been worn or washed
-            cannot be returned for hygiene reasons.
+            Unworn, unwashed pieces with tags attached may be returned within 7
+            days of delivery. Baby clothing that has been worn or washed cannot
+            be returned for hygiene reasons.
         </p>
         <p>
             To start a return, email

@@ -289,7 +289,9 @@ onBeforeUnmount(() => {
                             class="social-text"
                             >WhatsApp</a
                         >
-                        <a href="mailto:hello@lettelittle.com" aria-label="Email"
+                        <a
+                            href="mailto:hello@lettelittle.com"
+                            aria-label="Email"
                             ><Mail
                         /></a>
                     </div>
