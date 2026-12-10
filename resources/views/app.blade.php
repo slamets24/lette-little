@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-@php($isStorefront = ! Illuminate\Support\Str::startsWith($page['component'], ['auth/', 'admin/', 'settings/']) && $page['component'] !== 'Dashboard')
-<html lang="{{ $isStorefront ? 'id-ID' : str_replace('_', '-', app()->getLocale()) }}"  @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"  @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -45,7 +44,6 @@
         <link rel="canonical" href="{{ $canonical }}">
 
         <meta property="og:type" content="website">
-        <meta property="og:locale" content="id_ID">
         <meta property="og:site_name" content="{{ config('app.name', 'Lette Little') }}">
         <meta property="og:title" content="{{ $meta['title'] ?? config('app.name', 'Lette Little') }}">
         <meta property="og:description" content="{{ $meta['description'] ?? '' }}">
@@ -58,6 +56,8 @@
         @endif
 
         {{-- Storefront pages (everything outside the admin, auth and settings shells) use the brand fonts. --}}
+        @php($isStorefront = ! Illuminate\Support\Str::startsWith($page['component'], ['auth/', 'admin/', 'settings/']) && $page['component'] !== 'Dashboard')
+
         @if ($isStorefront)
             <link rel="preconnect" href="https://fonts.googleapis.com">
             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

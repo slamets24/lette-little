@@ -96,8 +96,8 @@ class StructuredDataTest extends TestCase
         $breadcrumbs = $this->node($this->jsonLd($this->get(route('shop.show', 'cloud-dress'))), 'BreadcrumbList');
 
         $this->assertSame([
-            [1, 'Beranda', rtrim(route('home'), '/').'/'],
-            [2, 'Belanja', route('shop')],
+            [1, 'Home', rtrim(route('home'), '/').'/'],
+            [2, 'Shop', route('shop')],
             [3, $category->name, route('shop.category', $category->slug)],
             [4, 'Cloud Dress', route('shop.show', 'cloud-dress')],
         ], array_map(fn (array $item) => [$item['position'], $item['name'], $item['item']], $breadcrumbs['itemListElement']));
@@ -134,7 +134,7 @@ class StructuredDataTest extends TestCase
         $this->assertContains(route('size-guide', absolute: false), $hrefs);
         $this->assertContains(route('care-guide', absolute: false), $hrefs);
         $this->assertContains(route('shipping-returns', absolute: false), $hrefs);
-        $this->assertStringContainsString('panduan ukuran', FaqContent::plainAnswer(FaqContent::items()[0]['answer']));
+        $this->assertStringContainsString('size guide', FaqContent::plainAnswer(FaqContent::items()[0]['answer']));
     }
 
     public function test_shop_renders_item_list_of_listed_products(): void

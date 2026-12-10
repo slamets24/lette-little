@@ -30,32 +30,32 @@ export type JournalArticle = {
 export const asset = (path: string) => `/images/lette/${path}`;
 
 const defaultCategoryImage = asset('stitch-hero.jpg');
-const defaultCategoryIntro = 'Baju anak usia 2–5 tahun dari LETTE LITTLE.';
+const defaultCategoryIntro = 'Kids clothing for ages 2–5 from LETTE LITTLE.';
 
 export const categories: Category[] = [
     {
-        name: 'Dress',
+        name: 'Dresses',
         slug: 'dresses',
         image: asset('stitch-dresses.jpg'),
-        intro: 'Dress anak untuk ulang tahun, foto keluarga, dan keseharian.',
+        intro: 'Dresses for birthdays, family photos, and everyday wear.',
     },
     {
-        name: 'Romper',
+        name: 'Rompers',
         slug: 'rompers',
         image: asset('stitch-rompers.jpg'),
-        intro: 'Romper satu potong yang mudah dipakai dan leluasa untuk bergerak.',
+        intro: 'Easy one-piece rompers made for movement and play.',
     },
     {
-        name: 'Setelan',
+        name: 'Sets',
         slug: 'sets',
         image: asset('stitch-sets.jpg'),
-        intro: 'Setelan padu padan yang memudahkan memilih baju anak.',
+        intro: 'Coordinated sets that make dressing simple.',
     },
     {
-        name: 'Piyama',
+        name: 'Sleepwear',
         slug: 'sleepwear',
         image: asset('stitch-sleepwear.jpg'),
-        intro: 'Piyama anak untuk tidur malam yang nyaman.',
+        intro: 'Sleepwear for comfortable bedtimes.',
     },
 ];
 
@@ -115,42 +115,43 @@ export const products: Product[] = [
 
 export const benefits = [
     {
-        title: 'Nyaman Dipakai',
-        body: 'Baju anak yang dibuat agar nyaman untuk bergerak dan bermain.',
+        title: 'Made to Be Comfortable',
+        body: 'Kids clothing designed for easy wear every day.',
     },
     {
-        title: 'Desain yang Dipikirkan',
-        body: 'Dirancang untuk keseharian anak usia 2–5 tahun.',
+        title: 'Thoughtful Design',
+        body: 'Made for comfort, movement, and play.',
     },
     {
-        title: 'Dibuat dengan Cinta',
-        body: 'Setiap detail dikerjakan dengan perhatian.',
+        title: 'Made with Love',
+        body: 'Every detail is crafted with care.',
     },
     {
-        title: 'Dikemas dengan Rapi',
-        body: 'Dikemas dengan rapi dan dikirim ke seluruh Indonesia.',
+        title: 'Beautifully Packaged',
+        body: 'Packed with love, delivered to you.',
     },
 ];
 
 export const journalArticles: JournalArticle[] = [
     {
-        title: 'Cara Memilih Baju Anak yang Nyaman',
+        title: 'How to Choose Comfortable Everyday Kids Clothes',
         excerpt:
-            'Panduan sederhana memilih ukuran dan potongan baju untuk anak usia 2–5 tahun.',
-        date: 'Segera hadir',
+            'A simple guide to sizing and relaxed fits for children aged 2–5.',
+        date: 'June 18, 2026',
         image: asset('stitch-rompers.jpg'),
     },
     {
-        title: 'Di Balik Koleksi Cloud Beginning',
+        title: 'Behind the Cloud Beginning Collection',
         excerpt:
-            'Cerita di balik palet warna dan desain koleksi terbaru LETTE LITTLE.',
-        date: 'Segera hadir',
+            'Inside the moodboards, fabric tests, and quiet color palette that shaped our newest essentials.',
+        date: 'June 12, 2026',
         image: asset('stitch-story.jpg'),
     },
     {
-        title: 'Merawat Baju Anak Agar Tetap Nyaman',
-        excerpt: 'Catatan praktis mencuci dan menyimpan baju anak sehari-hari.',
-        date: 'Segera hadir',
+        title: 'Putting Together a Thoughtful Kids Gift',
+        excerpt:
+            'Our favorite combinations for a useful and beautiful gift for a 2–5 year old.',
+        date: 'June 5, 2026',
         image: asset('stitch-sets.jpg'),
     },
 ];

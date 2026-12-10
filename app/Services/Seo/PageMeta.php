@@ -12,7 +12,7 @@ class PageMeta
     /**
      * The description used when a page does not provide its own.
      */
-    public const DEFAULT_DESCRIPTION = 'LETTE LITTLE (Made light. Made gentle.) menghadirkan baju anak usia 2–5 tahun yang nyaman untuk dipakai sehari-hari. Kirim ke seluruh Indonesia.';
+    public const DEFAULT_DESCRIPTION = 'LETTE LITTLE (Made light. Made gentle.) makes comfortable kids clothing for ages 2–5: everyday dresses, rompers, sets, and sleepwear. Ships across Indonesia.';
 
     /**
      * Build the search engine and social metadata for a page.
@@ -35,7 +35,7 @@ class PageMeta
         $siteName = config('app.name');
 
         return [
-            'title' => $title ? "{$title} | {$siteName}" : $siteName,
+            'title' => $title ? "{$title} - {$siteName}" : $siteName,
             'heading' => $heading ?? $title ?? $siteName,
             'description' => self::trimDescription($description ?? self::DEFAULT_DESCRIPTION),
             'image' => url($image ?? self::DEFAULT_IMAGE),

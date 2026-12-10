@@ -3,21 +3,20 @@ import InfoPage from '@/components/lette/InfoPage.vue';
 </script>
 
 <template>
-    <InfoPage eyebrow="UKURAN" title="Panduan Ukuran Baju Anak">
+    <InfoPage eyebrow="FIT" title="Size Guide">
         <p>
-            Pilih ukuran berdasarkan tinggi dan berat badan anak saat ini, bukan
-            hanya usia. Jika berada di antara dua ukuran, pilih ukuran yang
-            lebih besar agar baju bisa dipakai lebih lama.
+            Sizes follow your child's current height and weight, not age alone.
+            If you are between two sizes, choose the larger one so the piece can
+            be worn a little longer.
         </p>
         <p>
-            Setiap halaman produk menampilkan ukuran yang tersedia. Tabel ukuran
-            baju anak usia 2–5 tahun akan ditambahkan setelah ukuran produk
-            final.
+            Each product page lists the sizes actually in stock. A size chart
+            for ages 2–5 will be added once product sizes are final.
         </p>
         <p>
-            Butuh saran ukuran? Kirim email ke
+            For a second opinion, email
             <a href="mailto:hello@lettelittle.id">hello@lettelittle.id</a>
-            dengan tinggi dan berat badan anak serta produk yang Anda inginkan.
+            with your child's height, weight, and the piece you have in mind.
         </p>
     </InfoPage>
 </template>

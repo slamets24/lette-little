@@ -41,7 +41,8 @@ class ShopController extends Controller
                 fn (Product $product) => $this->presentProduct($product),
             ),
             'meta' => PageMeta::make(
-                title: 'Baju Anak 2–5 Tahun yang Nyaman',
+                title: 'Kids Clothing Indonesia: Toddler Clothes for Ages 2–5',
+                heading: 'Kids Clothing for Ages 2–5',
                 jsonLd: $this->homeJsonLd(),
                 canonical: $this->homeUrl(),
             ),
@@ -241,7 +242,7 @@ class ShopController extends Controller
             return PageMeta::make(
                 title: $name,
                 description: $categoryPage->description
-                    ?: "Belanja {$lowercaseName} anak usia 2–5 tahun dari Lette Little. Kirim ke seluruh Indonesia.",
+                    ?: "Shop {$lowercaseName} toddler clothes for ages 2–5 from Lette Little, shipped across Indonesia.",
                 jsonLd: $this->productListJsonLd($name, $canonical, $products),
                 canonical: $canonical,
             );
@@ -250,9 +251,9 @@ class ShopController extends Controller
         $canonical = $this->shopCanonical($request);
 
         return PageMeta::make(
-            title: 'Baju Anak 2–5 Tahun',
-            description: 'Belanja baju anak usia 2–5 tahun dari LETTE LITTLE (Made light. Made gentle.). Kirim ke seluruh Indonesia.',
-            jsonLd: $this->productListJsonLd('Baju Anak 2–5 Tahun', route('shop'), $products),
+            title: 'Kids Clothing for Ages 2–5',
+            description: 'Shop kids clothing in Indonesia from LETTE LITTLE (Made light. Made gentle.): toddler dresses, rompers, sets, and sleepwear for ages 2–5.',
+            jsonLd: $this->productListJsonLd('Kids Clothing for Ages 2–5', route('shop'), $products),
             canonical: $canonical,
         );
     }
@@ -342,7 +343,7 @@ class ShopController extends Controller
                     '@type' => 'WebSite',
                     '@id' => $homeUrl.'#website',
                     'name' => config('app.name'),
-                    'inLanguage' => 'id-ID',
+                    'inLanguage' => 'en',
                     'url' => $homeUrl,
                     'publisher' => ['@id' => $homeUrl.'#organization'],
                     'potentialAction' => [
@@ -413,8 +414,8 @@ class ShopController extends Controller
                 [
                     '@type' => 'BreadcrumbList',
                     'itemListElement' => [
-                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $this->homeUrl()],
-                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Belanja', 'item' => route('shop')],
+                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $this->homeUrl()],
+                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => route('shop')],
                         ['@type' => 'ListItem', 'position' => 3, 'name' => $product->category->name, 'item' => route('shop.category', $product->category->slug)],
                         ['@type' => 'ListItem', 'position' => 4, 'name' => $product->name, 'item' => $productUrl],
                     ],

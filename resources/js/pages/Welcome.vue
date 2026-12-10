@@ -30,12 +30,12 @@ const instagramImages = [
 
 <template>
     <StorefrontLayout active="home">
-        <Head title="Baju Anak 2–5 Tahun yang Nyaman" />
+        <Head title="Kids Clothing Indonesia: Toddler Clothes for Ages 2–5" />
 
         <section class="home-hero">
             <img
                 :src="asset('stitch-hero.jpg')"
-                alt="Koleksi baju anak LETTE LITTLE"
+                alt="LETTE LITTLE kids clothing for ages 2–5"
                 width="444"
                 height="291"
                 fetchpriority="high"
@@ -43,16 +43,16 @@ const instagramImages = [
             />
             <div class="hero-content">
                 <p>LETTE LITTLE</p>
-                <h1>Baju Anak 2–5 Tahun yang Nyaman</h1>
+                <h1>Kids Clothing for Ages 2–5</h1>
                 <span>Made light. Made gentle.</span>
-                <Link :href="shop.url()">LIHAT BAJU ANAK</Link>
+                <Link :href="shop.url()">SHOP COLLECTION</Link>
             </div>
         </section>
 
         <section class="collection-section section-shell">
             <div class="section-title">
                 <Cloud />
-                <h2>Kategori Baju Anak</h2>
+                <h2>Cloud Beginning Collection</h2>
             </div>
             <div class="category-grid">
                 <article
@@ -73,14 +73,14 @@ const instagramImages = [
                     </Link>
                     <h3>{{ category.name }}</h3>
                     <Link :href="shopCategory.url(category.slug)"
-                        >LIHAT {{ category.name.toUpperCase() }}</Link
+                        >DISCOVER</Link
                     >
                 </article>
             </div>
         </section>
 
         <section class="section-shell best-seller-section">
-            <h2>Produk Pilihan</h2>
+            <h2>Best Sellers</h2>
             <div v-if="featuredProducts.length" class="product-grid">
                 <ProductCard
                     v-for="product in featuredProducts"
@@ -89,28 +89,28 @@ const instagramImages = [
                 />
             </div>
             <p v-else class="empty-featured">
-                Produk pilihan akan tampil di sini setelah dipublikasikan.
+                Featured pieces will appear here when they are published.
             </p>
             <Link class="outline-link" :href="shop.url()"
-                >LIHAT SEMUA PRODUK</Link
+                >VIEW ALL PRODUCTS</Link
             >
         </section>
 
         <section class="story-band">
             <div class="story-copy">
-                <p>CERITA KAMI</p>
-                <h2>Seringan kasih sayang,<br />selembut sentuhan.</h2>
+                <p>OUR STORY</p>
+                <h2>As light as love,<br />as gentle as a touch.</h2>
                 <Cloud />
                 <span>
-                    LETTE LITTLE lahir dari ide sederhana: membuat baju anak
-                    yang nyaman dipakai untuk setiap momen kecil di dunia si
-                    kecil.
+                    Lette Little was born from a simple idea. To create clothing
+                    that feels as gentle as a mother's touch and as light as a
+                    cloud. For every little moment in your child's world.
                 </span>
-                <Link href="/about">TENTANG LETTE LITTLE</Link>
+                <Link href="/about">OUR STORY</Link>
             </div>
             <img
                 :src="asset('stitch-story.jpg')"
-                alt="Sketsa desain dan kemasan LETTE LITTLE"
+                alt="Lette Little sketches and soft packaging"
                 width="433"
                 height="229"
             />
@@ -138,7 +138,7 @@ const instagramImages = [
                 />
             </div>
             <a href="https://instagram.com/lettelittle.id"
-                >IKUTI KAMI DI INSTAGRAM</a
+                >FOLLOW US ON INSTAGRAM</a
             >
         </section>
     </StorefrontLayout>

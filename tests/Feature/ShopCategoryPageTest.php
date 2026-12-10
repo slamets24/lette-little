@@ -48,7 +48,7 @@ class ShopCategoryPageTest extends TestCase
         $category = Category::query()->where('slug', 'dresses')->firstOrFail();
 
         $this->get(route('shop.category', 'dresses'))
-            ->assertSee('<title>Dresses | '.config('app.name').'</title>', false)
+            ->assertSee('<title>Dresses - '.config('app.name').'</title>', false)
             ->assertSee('<meta name="description" content="'.e($category->description).'">', false)
             ->assertSee('<link rel="canonical" href="'.route('shop.category', 'dresses').'">', false)
             ->assertSee('<meta name="robots" content="index, follow">', false)
@@ -68,7 +68,7 @@ class ShopCategoryPageTest extends TestCase
 
         $this->get(route('shop.category', 'accessories'))
             ->assertOk()
-            ->assertSee('<meta name="description" content="Belanja accessories anak usia 2–5 tahun dari Lette Little. Kirim ke seluruh Indonesia.">', false);
+            ->assertSee('<meta name="description" content="Shop accessories toddler clothes for ages 2–5 from Lette Little, shipped across Indonesia.">', false);
     }
 
     public function test_category_page_keeps_its_category_and_self_canonical_when_filtered(): void

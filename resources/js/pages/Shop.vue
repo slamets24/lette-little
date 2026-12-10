@@ -54,14 +54,12 @@ const categoryOptions = computed<CategoryOption[]>(
 const productOptions = computed<ProductCardProduct[]>(
     () => props.products ?? fallbackProducts,
 );
-const sizeOptions = computed(
-    () => props.sizes ?? ['2 th', '3 th', '4 th', '5 th'],
-);
+const sizeOptions = computed(() => props.sizes ?? ['2Y', '3Y', '4Y', '5Y']);
 const searchInput = ref<HTMLInputElement | null>(null);
 const resultLabel = computed(() => {
     const total = productOptions.value.length;
 
-    return `${total} produk`;
+    return total === 1 ? '1 piece' : `${total} pieces`;
 });
 const hasActiveFilters = computed(
     () =>
@@ -118,52 +116,52 @@ function resetFilters() {
 
 <template>
     <StorefrontLayout active="shop">
-        <Head title="Baju Anak 2–5 Tahun" />
+        <Head title="Kids Clothing for Ages 2–5" />
 
         <section class="shop-hero">
-            <p>BELANJA</p>
-            <h1>Baju Anak 2–5 Tahun</h1>
+            <p>SHOP</p>
+            <h1>Kids Clothing for Ages 2–5</h1>
             <span
-                >Pilih baju anak usia 2–5 tahun dari LETTE LITTLE untuk
-                keseharian si kecil.</span
+                >Browse LETTE LITTLE toddler clothes for ages 2–5: dresses,
+                rompers, sets, and sleepwear for everyday dressing.</span
             >
         </section>
 
         <form class="shop-toolbar" @submit.prevent="applyFilters">
             <label class="shop-search-field">
                 <Search />
-                <span class="sr-only">Cari produk</span>
+                <span class="sr-only">Search products</span>
                 <input
                     id="shop-search"
                     ref="searchInput"
                     v-model="form.q"
                     type="search"
-                    placeholder="Cari dress, romper, setelan..."
+                    placeholder="Search dresses, rompers, sets..."
                 />
             </label>
 
             <div class="price-field">
                 <label>
-                    <span class="sr-only">Harga minimum</span>
+                    <span class="sr-only">Minimum price</span>
                     <input
                         v-model="form.min_price"
                         type="number"
                         min="0"
                         step="10000"
                         inputmode="numeric"
-                        placeholder="Harga min"
+                        placeholder="Min price"
                     />
                 </label>
                 <span aria-hidden="true">–</span>
                 <label>
-                    <span class="sr-only">Harga maksimum</span>
+                    <span class="sr-only">Maximum price</span>
                     <input
                         v-model="form.max_price"
                         type="number"
                         min="0"
                         step="10000"
                         inputmode="numeric"
-                        placeholder="Harga maks"
+                        placeholder="Max price"
                     />
                 </label>
             </div>
@@ -174,19 +172,19 @@ function resetFilters() {
                     type="checkbox"
                     @change="applyFilters"
                 />
-                Stok tersedia
+                In stock
             </label>
 
-            <button type="submit"><SlidersHorizontal /> Terapkan</button>
+            <button type="submit"><SlidersHorizontal /> Apply</button>
         </form>
 
-        <section class="category-tabs" aria-label="Kategori produk">
+        <section class="category-tabs" aria-label="Product categories">
             <button
                 type="button"
                 :class="{ active: form.category === '' }"
                 @click="setCategory('')"
             >
-                Semua Produk
+                All Products
             </button>
             <button
                 v-for="category in categoryOptions"
@@ -199,7 +197,7 @@ function resetFilters() {
             </button>
         </section>
 
-        <section class="size-tabs" aria-label="Ukuran produk">
+        <section class="size-tabs" aria-label="Product sizes">
             <button
                 v-for="size in sizeOptions"
                 :key="size"
@@ -212,16 +210,16 @@ function resetFilters() {
         </section>
 
         <div class="shop-results">
-            <p aria-live="polite">Menampilkan {{ resultLabel }}</p>
+            <p aria-live="polite">Showing {{ resultLabel }}</p>
             <button v-if="hasActiveFilters" type="button" @click="resetFilters">
-                Hapus filter
+                Clear filters
             </button>
         </div>
 
         <section
             v-if="productOptions.length"
             class="product-grid"
-            aria-label="Semua produk"
+            aria-label="All products"
         >
             <ProductCard
                 v-for="product in productOptions"
@@ -231,11 +229,9 @@ function resetFilters() {
         </section>
 
         <section v-else class="empty-state">
-            <h2>Produk tidak ditemukan.</h2>
-            <p>Coba kategori, ukuran, atau kata kunci lain.</p>
-            <button type="button" @click="resetFilters">
-                Atur ulang filter
-            </button>
+            <h2>No products found.</h2>
+            <p>Try a different category, size, or search term.</p>
+            <button type="button" @click="resetFilters">Reset filters</button>
         </section>
     </StorefrontLayout>
 </template>

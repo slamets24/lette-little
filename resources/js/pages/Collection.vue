@@ -15,11 +15,11 @@ const categories = computed(() => resolveCategories(props.categories));
 
 <template>
     <StorefrontLayout active="collection">
-        <Head title="Koleksi Baju Anak 2–5 Tahun" />
+        <Head title="Collection: Toddler Clothes for Ages 2–5" />
 
         <section class="collection-hero">
-            <p>KOLEKSI LETTE LITTLE</p>
-            <h1>Koleksi Baju Anak 2–5 Tahun</h1>
+            <p>CLOUD BEGINNING COLLECTION</p>
+            <h1>Kids Clothing Collection for Ages 2–5</h1>
         </section>
 
         <section class="collection-grid">
@@ -38,7 +38,7 @@ const categories = computed(() => resolveCategories(props.categories));
                     <span>{{ category.name }}</span>
                     <p>{{ category.intro }}</p>
                     <Link :href="shopCategory.url(category.slug)"
-                        >LIHAT {{ category.name.toUpperCase() }}</Link
+                        >SHOP {{ category.name.toUpperCase() }}</Link
                     >
                 </div>
             </article>

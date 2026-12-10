@@ -6,11 +6,13 @@ import { journalArticles } from '@/data/lette';
 
 <template>
     <StorefrontLayout active="journal">
-        <Head title="Jurnal" />
+        <Head title="Journal" />
 
         <section class="journal-hero">
-            <p>JURNAL</p>
-            <h1>Catatan seputar baju anak dan perawatannya.</h1>
+            <p>JOURNAL</p>
+            <h1>
+                Notes on soft beginnings, tiny rituals, and thoughtful dressing.
+            </h1>
         </section>
 
         <section class="journal-grid">
@@ -25,7 +27,7 @@ import { journalArticles } from '@/data/lette';
                     <small>{{ article.date }}</small>
                     <h2>{{ article.title }}</h2>
                     <p>{{ article.excerpt }}</p>
-                    <span>Segera hadir</span>
+                    <span>Coming soon</span>
                 </div>
             </article>
         </section>
