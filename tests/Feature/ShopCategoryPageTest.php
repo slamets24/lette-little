@@ -71,6 +71,34 @@ class ShopCategoryPageTest extends TestCase
             ->assertSee('<meta name="description" content="Shop accessories for babies and toddlers (0–5 years) from Lette Little, shipped across Indonesia. Baju bayi dan balita untuk sehari-hari.">', false);
     }
 
+    public function test_category_page_passes_its_own_heading_and_intro(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $category = Category::query()->where('slug', 'dresses')->firstOrFail();
+
+        $this->get(route('shop.category', 'dresses'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('categoryPage.name', $category->name)
+                ->where('categoryPage.intro', $category->description)
+            );
+
+        $this->get(route('shop'))
+            ->assertInertia(fn (Assert $page) => $page->where('categoryPage', null));
+    }
+
+    public function test_pages_load_a_single_font_provider_per_shell(): void
+    {
+        $this->get(route('home'))
+            ->assertSee('family=Be+Vietnam+Pro', false)
+            ->assertDontSee('Instrument', false)
+            ->assertDontSee('fonts.bunny.net', false);
+
+        $this->get(route('login'))
+            ->assertSee('family=Instrument+Sans', false)
+            ->assertDontSee('Be+Vietnam', false)
+            ->assertDontSee('fonts.bunny.net', false);
+    }
+
     public function test_category_page_keeps_its_category_and_self_canonical_when_filtered(): void
     {
         $this->seed(CatalogSeeder::class);
