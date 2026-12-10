@@ -36,10 +36,12 @@ class ShopController extends Controller
             ->get();
 
         return Inertia::render('Welcome', [
+            'categories' => Category::activeForStorefront()->map->toStorefront()->values(),
             'featuredProducts' => $featuredProducts->map(
                 fn (Product $product) => $this->presentProduct($product),
             ),
             'meta' => PageMeta::make(
+                title: 'Baju Anak 2–5 Tahun yang Nyaman',
                 jsonLd: $this->homeJsonLd(),
                 canonical: $this->homeUrl(),
             ),
@@ -239,7 +241,7 @@ class ShopController extends Controller
             return PageMeta::make(
                 title: $name,
                 description: $categoryPage->description
-                    ?: "Shop Lette Little {$lowercaseName}: soft, breathable pieces for little ones, shipped across Indonesia.",
+                    ?: "Belanja {$lowercaseName} anak usia 2–5 tahun dari Lette Little. Kirim ke seluruh Indonesia.",
                 jsonLd: $this->productListJsonLd($name, $canonical, $products),
                 canonical: $canonical,
             );
@@ -248,9 +250,9 @@ class ShopController extends Controller
         $canonical = $this->shopCanonical($request);
 
         return PageMeta::make(
-            title: 'Shop',
-            description: 'Browse every Lette Little piece: calm, breathable dresses, rompers, sets, and sleepwear for newborn gifting and daily dressing.',
-            jsonLd: $this->productListJsonLd('Shop', route('shop'), $products),
+            title: 'Baju Anak 2–5 Tahun',
+            description: 'Belanja baju anak usia 2–5 tahun dari LETTE LITTLE (Made light. Made gentle.). Kirim ke seluruh Indonesia.',
+            jsonLd: $this->productListJsonLd('Baju Anak 2–5 Tahun', route('shop'), $products),
             canonical: $canonical,
         );
     }
@@ -323,6 +325,8 @@ class ShopController extends Controller
                     '@type' => 'Organization',
                     '@id' => $homeUrl.'#organization',
                     'name' => config('app.name'),
+                    'alternateName' => 'LETTE LITTLE',
+                    'slogan' => 'Made light. Made gentle.',
                     'url' => $homeUrl,
                     'description' => PageMeta::DEFAULT_DESCRIPTION,
                     'sameAs' => ['https://instagram.com/lettelittle.id'],
@@ -338,6 +342,7 @@ class ShopController extends Controller
                     '@type' => 'WebSite',
                     '@id' => $homeUrl.'#website',
                     'name' => config('app.name'),
+                    'inLanguage' => 'id-ID',
                     'url' => $homeUrl,
                     'publisher' => ['@id' => $homeUrl.'#organization'],
                     'potentialAction' => [
@@ -386,7 +391,6 @@ class ShopController extends Controller
                 'highPrice' => (string) $highPrice,
                 'offerCount' => max($variants->count(), 1),
                 'priceCurrency' => 'IDR',
-                'priceValidUntil' => now()->addYear()->toDateString(),
                 'availability' => $inStock
                     ? 'https://schema.org/InStock'
                     : 'https://schema.org/OutOfStock',
@@ -409,8 +413,8 @@ class ShopController extends Controller
                 [
                     '@type' => 'BreadcrumbList',
                     'itemListElement' => [
-                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $this->homeUrl()],
-                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => route('shop')],
+                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $this->homeUrl()],
+                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Belanja', 'item' => route('shop')],
                         ['@type' => 'ListItem', 'position' => 3, 'name' => $product->category->name, 'item' => route('shop.category', $product->category->slug)],
                         ['@type' => 'ListItem', 'position' => 4, 'name' => $product->name, 'item' => $productUrl],
                     ],

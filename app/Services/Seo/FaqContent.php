@@ -17,41 +17,41 @@ class FaqContent
     {
         return [
             [
-                'question' => 'How do I choose a size?',
+                'question' => 'Bagaimana cara memilih ukuran baju anak?',
                 'answer' => [
-                    ['text' => 'Use the '],
-                    ['text' => 'size guide', 'href' => route('size-guide', absolute: false), 'internal' => true],
-                    ['text' => " and your baby's current height and weight. When you are between sizes, pick the larger one."],
+                    ['text' => 'Gunakan '],
+                    ['text' => 'panduan ukuran', 'href' => route('size-guide', absolute: false), 'internal' => true],
+                    ['text' => ' dan sesuaikan dengan tinggi serta berat badan anak saat ini. Jika berada di antara dua ukuran, pilih ukuran yang lebih besar.'],
                 ],
             ],
             [
-                'question' => 'How should I wash the clothes?',
+                'question' => 'Bagaimana cara mencuci baju anak?',
                 'answer' => [
-                    ['text' => 'Cold gentle wash, mild detergent, and line dry in the shade. See the '],
-                    ['text' => 'care guide', 'href' => route('care-guide', absolute: false), 'internal' => true],
-                    ['text' => ' for the full notes.'],
+                    ['text' => 'Cuci dengan siklus lembut air dingin, gunakan deterjen yang lembut, lalu jemur di tempat teduh. Lihat '],
+                    ['text' => 'panduan perawatan', 'href' => route('care-guide', absolute: false), 'internal' => true],
+                    ['text' => ' untuk catatan lengkapnya.'],
                 ],
             ],
             [
-                'question' => 'When do I pay shipping?',
+                'question' => 'Kapan ongkos kirim dibayar?',
                 'answer' => [
-                    ['text' => 'The product total is paid at checkout. Courier shipping is quoted after we have your address. Read '],
-                    ['text' => 'shipping & returns', 'href' => route('shipping-returns', absolute: false), 'internal' => true],
-                    ['text' => ' for timing and return rules.'],
+                    ['text' => 'Total produk dibayar saat checkout. Ongkos kirim kurir dihitung setelah kami menerima alamat Anda. Baca '],
+                    ['text' => 'pengiriman & pengembalian', 'href' => route('shipping-returns', absolute: false), 'internal' => true],
+                    ['text' => ' untuk waktu pengiriman dan aturan pengembalian.'],
                 ],
             ],
             [
-                'question' => 'What payment methods do you accept?',
+                'question' => 'Metode pembayaran apa yang tersedia?',
                 'answer' => [
-                    ['text' => 'You can pay instantly through Midtrans, or by bank transfer to our account. Bank transfer is useful when you want to skip the payment gateway fee, or when Midtrans is temporarily unavailable.'],
+                    ['text' => 'Anda dapat membayar langsung melalui Midtrans, atau transfer bank ke rekening kami. Transfer bank berguna bila Anda ingin menghindari biaya payment gateway, atau saat Midtrans sedang tidak tersedia.'],
                 ],
             ],
             [
-                'question' => 'How do I contact you?',
+                'question' => 'Bagaimana cara menghubungi Lette Little?',
                 'answer' => [
-                    ['text' => 'Email '],
+                    ['text' => 'Kirim email ke '],
                     ['text' => 'hello@lettelittle.id', 'href' => 'mailto:hello@lettelittle.id'],
-                    ['text' => ' or send a message on Instagram '],
+                    ['text' => ' atau kirim pesan lewat Instagram '],
                     ['text' => '@lettelittle.id', 'href' => 'https://instagram.com/lettelittle.id'],
                     ['text' => '.'],
                 ],

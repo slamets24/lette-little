@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import {
-    Mail,
-    Menu,
-    Search,
-    ShoppingBag,
-    UserRound,
-    X,
-} from '@lucide/vue';
+import { Mail, Menu, Search, ShoppingBag, UserRound, X } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import {
     about,
@@ -48,10 +41,10 @@ const accountHref = computed(() =>
 );
 
 const navItems = [
-    { label: 'SHOP', href: shop.url(), key: 'shop' },
-    { label: 'COLLECTION', href: collection.url(), key: 'collection' },
-    { label: 'ABOUT', href: about.url(), key: 'about' },
-    { label: 'JOURNAL', href: journal.url(), key: 'journal' },
+    { label: 'BELANJA', href: shop.url(), key: 'shop' },
+    { label: 'KOLEKSI', href: collection.url(), key: 'collection' },
+    { label: 'TENTANG', href: about.url(), key: 'about' },
+    { label: 'JURNAL', href: journal.url(), key: 'journal' },
 ] as const;
 
 const menuButton = ref<HTMLButtonElement | null>(null);
@@ -136,16 +129,16 @@ onBeforeUnmount(() => {
 <template>
     <div class="lette-site">
         <div class="shipping-bar">
-            SHIPS ACROSS INDONESIA · COURIER QUOTE AFTER CHECKOUT
+            KIRIM KE SELURUH INDONESIA · ONGKIR DIHITUNG SETELAH CHECKOUT
         </div>
 
         <header class="site-header">
-            <nav class="nav-shell" aria-label="Primary navigation">
+            <nav class="nav-shell" aria-label="Navigasi utama">
                 <button
                     ref="menuButton"
                     class="mobile-menu-button"
                     type="button"
-                    aria-label="Open menu"
+                    aria-label="Buka menu"
                     aria-haspopup="dialog"
                     :aria-expanded="menuOpen"
                     @click="menuOpen = true"
@@ -182,13 +175,16 @@ onBeforeUnmount(() => {
                 <div class="nav-actions" aria-label="Shop tools">
                     <Link
                         :href="`${shop.url()}#shop-search`"
-                        aria-label="Search products"
+                        aria-label="Cari produk"
                         ><Search
                     /></Link>
-                    <Link :href="accountHref" aria-label="Account"
+                    <Link :href="accountHref" aria-label="Akun"
                         ><UserRound
                     /></Link>
-                    <Link :href="cart.url()" class="cart-link" aria-label="Cart"
+                    <Link
+                        :href="cart.url()"
+                        class="cart-link"
+                        aria-label="Keranjang"
                         ><ShoppingBag /><span>({{ cartCount }})</span></Link
                     >
                 </div>
@@ -200,7 +196,7 @@ onBeforeUnmount(() => {
             class="mobile-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile navigation"
+            aria-label="Navigasi seluler"
             @click.self="closeMenu"
             @keydown="onDrawerKeydown"
         >
@@ -223,7 +219,7 @@ onBeforeUnmount(() => {
                     <button
                         class="mobile-close-button"
                         type="button"
-                        aria-label="Close menu"
+                        aria-label="Tutup menu"
                         @click="closeMenu"
                     >
                         <X />
@@ -244,7 +240,7 @@ onBeforeUnmount(() => {
                     :class="{ active: active === 'orders' }"
                     @click="closeMenu"
                 >
-                    Account
+                    Akun
                 </Link>
             </div>
         </div>
@@ -272,8 +268,7 @@ onBeforeUnmount(() => {
                     </Link>
                     <h2 class="sr-only">Lette Little</h2>
                     <p class="footer-brand-desc">
-                        Soft essentials for little ones. Made light. Made
-                        gentle.
+                        Baju anak usia 2–5 tahun. Made light. Made gentle.
                     </p>
                     <div class="social-row">
                         <a
@@ -297,46 +292,45 @@ onBeforeUnmount(() => {
                         /></a>
                     </div>
                     <small
-                        >&copy; 2026 Lette Little. All rights reserved.</small
+                        >&copy; 2026 Lette Little. Hak cipta dilindungi.</small
                     >
                 </section>
 
                 <section class="footer-group">
-                    <h3>SHOP</h3>
-                    <Link :href="shop.url()">All Products</Link>
-                    <Link :href="shopCategory.url('dresses')">Dresses</Link>
-                    <Link :href="shopCategory.url('rompers')">Rompers</Link>
-                    <Link :href="shopCategory.url('sets')">Sets</Link>
-                    <Link :href="shopCategory.url('sleepwear')">Sleepwear</Link>
+                    <h3>BELANJA</h3>
+                    <Link :href="shop.url()">Semua Baju Anak</Link>
+                    <Link :href="shopCategory.url('dresses')">Dress</Link>
+                    <Link :href="shopCategory.url('rompers')">Romper</Link>
+                    <Link :href="shopCategory.url('sets')">Setelan</Link>
+                    <Link :href="shopCategory.url('sleepwear')">Piyama</Link>
                 </section>
 
                 <section class="footer-group">
-                    <h3>INFO</h3>
-                    <Link :href="sizeGuide.url()">Size Guide</Link>
-                    <Link :href="careGuide.url()">Care Guide</Link>
+                    <h3>INFORMASI</h3>
+                    <Link :href="sizeGuide.url()"
+                        >Panduan Ukuran Baju Anak</Link
+                    >
+                    <Link :href="careGuide.url()">Panduan Perawatan</Link>
                     <Link :href="shippingReturns.url()"
-                        >Shipping & Returns</Link
+                        >Pengiriman & Pengembalian</Link
                     >
                     <Link :href="faq.url()">FAQ</Link>
                 </section>
 
                 <section class="footer-group">
-                    <h3>ABOUT</h3>
-                    <Link :href="about.url()">Our Story</Link>
-                    <Link :href="journal.url()">Journal</Link>
-                    <a href="mailto:hello@lettelittle.id">Contact Us</a>
+                    <h3>TENTANG</h3>
+                    <Link :href="about.url()">Cerita Kami</Link>
+                    <Link :href="journal.url()">Jurnal</Link>
+                    <a href="mailto:hello@lettelittle.id">Hubungi Kami</a>
                 </section>
 
                 <section class="newsletter-box">
-                    <h3>NEWSLETTER</h3>
-                    <p>
-                        Be the first to know about new collections and special
-                        offers.
-                    </p>
+                    <h3>KABAR TERBARU</h3>
+                    <p>Dapatkan kabar koleksi baru dari kami.</p>
                     <a
                         href="mailto:hello@lettelittle.id?subject=Lette%20Little%20updates"
                     >
-                        Email us for updates
+                        Email kami untuk kabar terbaru
                     </a>
                 </section>
             </div>

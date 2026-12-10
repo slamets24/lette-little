@@ -5,6 +5,13 @@ export type Category = {
     intro: string;
 };
 
+export type ServerCategory = {
+    name: string;
+    slug: string;
+    image: string | null;
+    intro: string | null;
+};
+
 export type Product = {
     name: string;
     category: string;
@@ -22,32 +29,51 @@ export type JournalArticle = {
 
 export const asset = (path: string) => `/images/lette/${path}`;
 
+const defaultCategoryImage = asset('stitch-hero.jpg');
+const defaultCategoryIntro = 'Baju anak usia 2–5 tahun dari LETTE LITTLE.';
+
 export const categories: Category[] = [
     {
-        name: 'Dresses',
+        name: 'Dress',
         slug: 'dresses',
         image: asset('stitch-dresses.jpg'),
-        intro: 'Airy silhouettes for birthdays, family photos, and soft everyday rituals.',
+        intro: 'Dress anak untuk ulang tahun, foto keluarga, dan keseharian.',
     },
     {
-        name: 'Rompers',
+        name: 'Romper',
         slug: 'rompers',
         image: asset('stitch-rompers.jpg'),
-        intro: 'Easy one-piece comfort with breathable fabric and gentle movement.',
+        intro: 'Romper satu potong yang mudah dipakai dan leluasa untuk bergerak.',
     },
     {
-        name: 'Sets',
+        name: 'Setelan',
         slug: 'sets',
         image: asset('stitch-sets.jpg'),
-        intro: 'Coordinated essentials that make dressing simple and gift-ready.',
+        intro: 'Setelan padu padan yang memudahkan memilih baju anak.',
     },
     {
-        name: 'Sleepwear',
+        name: 'Piyama',
         slug: 'sleepwear',
         image: asset('stitch-sleepwear.jpg'),
-        intro: 'Quiet bedtime layers made for warm cuddles and slow mornings.',
+        intro: 'Piyama anak untuk tidur malam yang nyaman.',
     },
 ];
+
+/**
+ * Prefer the active categories sent by the server; the static list only
+ * covers an empty catalog.
+ */
+export const resolveCategories = (
+    serverCategories?: ServerCategory[],
+): Category[] =>
+    serverCategories?.length
+        ? serverCategories.map((category) => ({
+              name: category.name,
+              slug: category.slug,
+              image: category.image ?? defaultCategoryImage,
+              intro: category.intro ?? defaultCategoryIntro,
+          }))
+        : categories;
 
 export const products: Product[] = [
     {
@@ -89,43 +115,42 @@ export const products: Product[] = [
 
 export const benefits = [
     {
-        title: 'Soft & Breathable',
-        body: 'Premium fabrics that are gentle on delicate skin.',
+        title: 'Nyaman Dipakai',
+        body: 'Baju anak yang dibuat agar nyaman untuk bergerak dan bermain.',
     },
     {
-        title: 'Thoughtful Design',
-        body: 'Made for comfort, movement, and play.',
+        title: 'Desain yang Dipikirkan',
+        body: 'Dirancang untuk keseharian anak usia 2–5 tahun.',
     },
     {
-        title: 'Made with Love',
-        body: 'Every detail is crafted with care.',
+        title: 'Dibuat dengan Cinta',
+        body: 'Setiap detail dikerjakan dengan perhatian.',
     },
     {
-        title: 'Beautifully Packaged',
-        body: 'Packed with love, delivered to you.',
+        title: 'Dikemas dengan Rapi',
+        body: 'Dikemas dengan rapi dan dikirim ke seluruh Indonesia.',
     },
 ];
 
 export const journalArticles: JournalArticle[] = [
     {
-        title: 'How to Choose Gentle First Layers',
+        title: 'Cara Memilih Baju Anak yang Nyaman',
         excerpt:
-            'A simple guide to breathable fabrics, relaxed fits, and tiny details that help babies feel at ease.',
-        date: 'June 18, 2026',
+            'Panduan sederhana memilih ukuran dan potongan baju untuk anak usia 2–5 tahun.',
+        date: 'Segera hadir',
         image: asset('stitch-rompers.jpg'),
     },
     {
-        title: 'Behind the Cloud Beginning Collection',
+        title: 'Di Balik Koleksi Cloud Beginning',
         excerpt:
-            'Inside the moodboards, fabric tests, and quiet color palette that shaped our newest essentials.',
-        date: 'June 12, 2026',
+            'Cerita di balik palet warna dan desain koleksi terbaru LETTE LITTLE.',
+        date: 'Segera hadir',
         image: asset('stitch-story.jpg'),
     },
     {
-        title: 'Packing a Thoughtful Newborn Gift',
-        excerpt:
-            'Our favorite combinations for a soft, useful, and beautiful welcome-home package.',
-        date: 'June 5, 2026',
+        title: 'Merawat Baju Anak Agar Tetap Nyaman',
+        excerpt: 'Catatan praktis mencuci dan menyimpan baju anak sehari-hari.',
+        date: 'Segera hadir',
         image: asset('stitch-sets.jpg'),
     },
 ];

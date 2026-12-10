@@ -6,13 +6,11 @@ import { journalArticles } from '@/data/lette';
 
 <template>
     <StorefrontLayout active="journal">
-        <Head title="Journal" />
+        <Head title="Jurnal" />
 
         <section class="journal-hero">
-            <p>JOURNAL</p>
-            <h1>
-                Notes on soft beginnings, tiny rituals, and thoughtful dressing.
-            </h1>
+            <p>JURNAL</p>
+            <h1>Catatan seputar baju anak dan perawatannya.</h1>
         </section>
 
         <section class="journal-grid">
@@ -24,10 +22,10 @@ import { journalArticles } from '@/data/lette';
                     height="600"
                 />
                 <div>
-                    <time>{{ article.date }}</time>
+                    <small>{{ article.date }}</small>
                     <h2>{{ article.title }}</h2>
                     <p>{{ article.excerpt }}</p>
-                    <span>Coming soon</span>
+                    <span>Segera hadir</span>
                 </div>
             </article>
         </section>
@@ -88,7 +86,7 @@ import { journalArticles } from '@/data/lette';
     padding: 24px;
 }
 
-time {
+small {
     color: var(--lette-muted);
     font-size: 10px;
     font-weight: 700;

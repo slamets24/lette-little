@@ -13,10 +13,10 @@
         'relatedProducts' => $props['relatedProducts'] ?? [],
     ]);
     $navigation = [
-        route('shop', absolute: false) => 'Shop',
-        route('collection', absolute: false) => 'Collection',
-        route('about', absolute: false) => 'About',
-        route('journal', absolute: false) => 'Journal',
+        route('shop', absolute: false) => 'Belanja',
+        route('collection', absolute: false) => 'Koleksi',
+        route('about', absolute: false) => 'Tentang Kami',
+        route('journal', absolute: false) => 'Jurnal',
         route('faq', absolute: false) => 'FAQ',
     ];
 @endphp

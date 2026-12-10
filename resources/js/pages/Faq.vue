@@ -19,7 +19,7 @@ defineProps<{
 </script>
 
 <template>
-    <InfoPage eyebrow="HELP" title="FAQ">
+    <InfoPage eyebrow="BANTUAN" title="Pertanyaan Umum (FAQ)">
         <template v-for="faq in faqs" :key="faq.question">
             <h2>{{ faq.question }}</h2>
             <p>

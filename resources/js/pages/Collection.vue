@@ -1,17 +1,25 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
-import { categories } from '@/data/lette';
+import { resolveCategories } from '@/data/lette';
+import type { ServerCategory } from '@/data/lette';
 import { category as shopCategory } from '@/routes/shop';
+
+const props = defineProps<{
+    categories?: ServerCategory[];
+}>();
+
+const categories = computed(() => resolveCategories(props.categories));
 </script>
 
 <template>
     <StorefrontLayout active="collection">
-        <Head title="Collection" />
+        <Head title="Koleksi Baju Anak 2–5 Tahun" />
 
         <section class="collection-hero">
-            <p>CLOUD BEGINNING COLLECTION</p>
-            <h1>A calm wardrobe built around softness, movement, and care.</h1>
+            <p>KOLEKSI LETTE LITTLE</p>
+            <h1>Koleksi Baju Anak 2–5 Tahun</h1>
         </section>
 
         <section class="collection-grid">
@@ -30,7 +38,7 @@ import { category as shopCategory } from '@/routes/shop';
                     <span>{{ category.name }}</span>
                     <p>{{ category.intro }}</p>
                     <Link :href="shopCategory.url(category.slug)"
-                        >SHOP {{ category.name.toUpperCase() }}</Link
+                        >LIHAT {{ category.name.toUpperCase() }}</Link
                     >
                 </div>
             </article>

@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Cloud, Gift, Heart, Leaf, Package } from '@lucide/vue';
+import { computed } from 'vue';
 import ProductCard from '@/components/lette/ProductCard.vue';
 import type { ProductCardProduct } from '@/components/lette/ProductCard.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
-import { asset, benefits, categories } from '@/data/lette';
+import { asset, benefits, resolveCategories } from '@/data/lette';
+import type { ServerCategory } from '@/data/lette';
 import { shop } from '@/routes';
 import { category as shopCategory } from '@/routes/shop';
 
-defineProps<{
+const props = defineProps<{
     featuredProducts: ProductCardProduct[];
+    categories?: ServerCategory[];
 }>();
+
+const categories = computed(() => resolveCategories(props.categories));
 
 const benefitIcons = [Leaf, Cloud, Heart, Gift];
 const instagramImages = [
@@ -25,29 +30,29 @@ const instagramImages = [
 
 <template>
     <StorefrontLayout active="home">
-        <Head title="Lette Little" />
+        <Head title="Baju Anak 2–5 Tahun yang Nyaman" />
 
         <section class="home-hero">
             <img
                 :src="asset('stitch-hero.jpg')"
-                alt="Lette Little soft baby essentials"
+                alt="Koleksi baju anak LETTE LITTLE"
                 width="444"
                 height="291"
                 fetchpriority="high"
                 decoding="async"
             />
             <div class="hero-content">
-                <p>Lette Little</p>
-                <h1>Made Light.<br />Made Gentle.</h1>
-                <span>Soft essentials for little beginnings.</span>
-                <Link :href="shop.url()">SHOP COLLECTION</Link>
+                <p>LETTE LITTLE</p>
+                <h1>Baju Anak 2–5 Tahun yang Nyaman</h1>
+                <span>Made light. Made gentle.</span>
+                <Link :href="shop.url()">LIHAT BAJU ANAK</Link>
             </div>
         </section>
 
         <section class="collection-section section-shell">
             <div class="section-title">
                 <Cloud />
-                <h2>Cloud Beginning Collection</h2>
+                <h2>Kategori Baju Anak</h2>
             </div>
             <div class="category-grid">
                 <article
@@ -68,14 +73,14 @@ const instagramImages = [
                     </Link>
                     <h3>{{ category.name }}</h3>
                     <Link :href="shopCategory.url(category.slug)"
-                        >DISCOVER</Link
+                        >LIHAT {{ category.name.toUpperCase() }}</Link
                     >
                 </article>
             </div>
         </section>
 
         <section class="section-shell best-seller-section">
-            <h2>Best Sellers</h2>
+            <h2>Produk Pilihan</h2>
             <div v-if="featuredProducts.length" class="product-grid">
                 <ProductCard
                     v-for="product in featuredProducts"
@@ -84,28 +89,28 @@ const instagramImages = [
                 />
             </div>
             <p v-else class="empty-featured">
-                Featured pieces will appear here when they are published.
+                Produk pilihan akan tampil di sini setelah dipublikasikan.
             </p>
             <Link class="outline-link" :href="shop.url()"
-                >VIEW ALL PRODUCTS</Link
+                >LIHAT SEMUA PRODUK</Link
             >
         </section>
 
         <section class="story-band">
             <div class="story-copy">
-                <p>OUR STORY</p>
-                <h2>As light as love,<br />as gentle as a touch.</h2>
+                <p>CERITA KAMI</p>
+                <h2>Seringan kasih sayang,<br />selembut sentuhan.</h2>
                 <Cloud />
                 <span>
-                    Lette Little was born from a simple idea. To create clothing
-                    that feels as gentle as a mother's touch and as light as a
-                    cloud. For every little moment in your little one's world.
+                    LETTE LITTLE lahir dari ide sederhana: membuat baju anak
+                    yang nyaman dipakai untuk setiap momen kecil di dunia si
+                    kecil.
                 </span>
-                <Link href="/about">OUR STORY</Link>
+                <Link href="/about">TENTANG LETTE LITTLE</Link>
             </div>
             <img
                 :src="asset('stitch-story.jpg')"
-                alt="Lette Little sketches and soft packaging"
+                alt="Sketsa desain dan kemasan LETTE LITTLE"
                 width="433"
                 height="229"
             />
@@ -126,14 +131,14 @@ const instagramImages = [
                     v-for="(image, index) in instagramImages"
                     :key="`${image}-${index}`"
                     :src="image"
-                    alt="Lette Little Instagram moment"
+                    alt=""
                     width="166"
                     height="166"
                     loading="lazy"
                 />
             </div>
             <a href="https://instagram.com/lettelittle.id"
-                >FOLLOW US ON INSTAGRAM</a
+                >IKUTI KAMI DI INSTAGRAM</a
             >
         </section>
     </StorefrontLayout>

@@ -60,7 +60,7 @@ class StructuredDataTest extends TestCase
         $this->assertSame('IDR', $offers['priceCurrency']);
         $this->assertSame('https://schema.org/InStock', $offers['availability']);
         $this->assertSame(route('shop.show', 'cloud-dress'), $offers['url']);
-        $this->assertSame('2027-09-30', $offers['priceValidUntil']);
+        $this->assertArrayNotHasKey('priceValidUntil', $offers);
 
         $policy = $node['hasMerchantReturnPolicy'];
         $this->assertSame('MerchantReturnPolicy', $policy['@type']);
@@ -96,8 +96,8 @@ class StructuredDataTest extends TestCase
         $breadcrumbs = $this->node($this->jsonLd($this->get(route('shop.show', 'cloud-dress'))), 'BreadcrumbList');
 
         $this->assertSame([
-            [1, 'Home', rtrim(route('home'), '/').'/'],
-            [2, 'Shop', route('shop')],
+            [1, 'Beranda', rtrim(route('home'), '/').'/'],
+            [2, 'Belanja', route('shop')],
             [3, $category->name, route('shop.category', $category->slug)],
             [4, 'Cloud Dress', route('shop.show', 'cloud-dress')],
         ], array_map(fn (array $item) => [$item['position'], $item['name'], $item['item']], $breadcrumbs['itemListElement']));
@@ -134,7 +134,7 @@ class StructuredDataTest extends TestCase
         $this->assertContains(route('size-guide', absolute: false), $hrefs);
         $this->assertContains(route('care-guide', absolute: false), $hrefs);
         $this->assertContains(route('shipping-returns', absolute: false), $hrefs);
-        $this->assertStringContainsString('size guide', FaqContent::plainAnswer(FaqContent::items()[0]['answer']));
+        $this->assertStringContainsString('panduan ukuran', FaqContent::plainAnswer(FaqContent::items()[0]['answer']));
     }
 
     public function test_shop_renders_item_list_of_listed_products(): void

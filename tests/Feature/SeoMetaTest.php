@@ -16,10 +16,10 @@ class SeoMetaTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertOk()
-            ->assertSee('<title>'.config('app.name').'</title>', false)
+            ->assertSee('<title>Baju Anak 2–5 Tahun yang Nyaman | '.config('app.name').'</title>', false)
             ->assertSee('<meta name="robots" content="index, follow">', false)
             ->assertSee('<link rel="canonical" href="'.rtrim(route('home'), '/').'/">', false)
-            ->assertSee('name="description" content="Lette Little makes soft', false)
+            ->assertSee('name="description" content="LETTE LITTLE (Made light. Made gentle.) menghadirkan baju anak', false)
             ->assertSee('property="og:image"', false)
             ->assertSee('"@type":"Organization"', false)
             ->assertSee('"@type":"WebSite"', false);
@@ -29,8 +29,8 @@ class SeoMetaTest extends TestCase
     {
         $this->get(route('shop'))
             ->assertOk()
-            ->assertSee('<title>Shop - '.config('app.name').'</title>', false)
-            ->assertSee('Browse every Lette Little piece', false);
+            ->assertSee('<title>Baju Anak 2–5 Tahun | '.config('app.name').'</title>', false)
+            ->assertSee('Belanja baju anak usia 2–5 tahun', false);
     }
 
     public function test_product_page_renders_product_structured_data(): void
@@ -39,7 +39,7 @@ class SeoMetaTest extends TestCase
 
         $this->get(route('shop.show', 'cloud-dress'))
             ->assertOk()
-            ->assertSee('<title>Cloud Dress - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Cloud Dress | '.config('app.name').'</title>', false)
             ->assertSee('"@type":"Product"', false)
             ->assertSee('"name":"Cloud Dress"', false)
             ->assertSee('"priceCurrency":"IDR"', false)
@@ -50,8 +50,8 @@ class SeoMetaTest extends TestCase
     {
         $this->get(route('size-guide'))
             ->assertOk()
-            ->assertSee('<title>Size Guide - '.config('app.name').'</title>', false)
-            ->assertSee('Find the right Lette Little size', false);
+            ->assertSee('<title>Panduan Ukuran Baju Anak | '.config('app.name').'</title>', false)
+            ->assertSee('Cara memilih ukuran baju anak', false);
     }
 
     public function test_cart_and_checkout_are_not_indexed(): void
@@ -113,12 +113,12 @@ class SeoMetaTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('<title>Log in - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Log in | '.config('app.name').'</title>', false)
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
 
         $this->get(route('register'))
             ->assertOk()
-            ->assertSee('<title>Register - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Register | '.config('app.name').'</title>', false)
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     }
 

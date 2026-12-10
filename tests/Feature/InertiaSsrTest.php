@@ -39,7 +39,7 @@ class InertiaSsrTest extends TestCase
 
         Http::fake([
             self::RENDER_URL => Http::response([
-                'head' => ['<title data-inertia="">FAQ - Lette Little</title>'],
+                'head' => ['<title data-inertia="">FAQ | Lette Little</title>'],
                 'body' => '<div data-server-rendered="true" id="app"><h1>How do I choose a size?</h1></div>',
             ]),
         ]);
@@ -47,7 +47,7 @@ class InertiaSsrTest extends TestCase
         $this->get(route('faq'))
             ->assertOk()
             ->assertSee('<div data-server-rendered="true" id="app"><h1>How do I choose a size?</h1></div>', false)
-            ->assertSee('<title data-inertia="">FAQ - Lette Little</title>', false);
+            ->assertSee('<title data-inertia="">FAQ | Lette Little</title>', false);
 
         Http::assertSent(fn (Request $request): bool => $request->url() === self::RENDER_URL
             && $request['component'] === 'Faq');

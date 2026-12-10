@@ -40,13 +40,13 @@ Route::get('/faq', [StorefrontPageController::class, 'faq'])->name('faq');
 Route::post('/chat', [AiChatController::class, 'chat'])->middleware('throttle:30,1')->name('chat');
 
 $storefrontPages = [
-    ['/about', 'About', 'about', 'About', 'Lette Little was born from one idea: clothing that feels as gentle as a mother\'s touch and as light as a cloud.'],
-    ['/journal', 'Journal', 'journal', 'Journal', 'Notes on dressing little ones: fabric care, gifting ideas, and slow family mornings from the Lette Little studio.'],
-    ['/size-guide', 'SizeGuide', 'size-guide', 'Size Guide', 'Find the right Lette Little size by your baby\'s height and weight, with room to grow.'],
-    ['/care-guide', 'CareGuide', 'care-guide', 'Care Guide', 'How to wash, dry, and store Lette Little pieces so they stay soft wash after wash.'],
-    ['/shipping-returns', 'ShippingReturns', 'shipping-returns', 'Shipping & Returns', 'Courier options, delivery times, and how returns work for Lette Little orders across Indonesia.'],
-    ['/privacy', 'Privacy', 'privacy', 'Privacy Policy', 'How Lette Little collects, uses, and protects your personal data.'],
-    ['/terms', 'Terms', 'terms', 'Terms & Conditions', 'The terms that apply when you shop with Lette Little.'],
+    ['/about', 'About', 'about', 'Tentang Kami', 'Kenali LETTE LITTLE (Made light. Made gentle.): baju anak usia 2–5 tahun yang dibuat agar nyaman dipakai di setiap momen kecil.'],
+    ['/journal', 'Journal', 'journal', 'Jurnal', 'Catatan seputar memilih dan merawat baju anak dari Lette Little. Artikel akan segera hadir.'],
+    ['/size-guide', 'SizeGuide', 'size-guide', 'Panduan Ukuran Baju Anak', 'Cara memilih ukuran baju anak Lette Little berdasarkan tinggi dan berat badan anak.'],
+    ['/care-guide', 'CareGuide', 'care-guide', 'Panduan Perawatan Baju Anak', 'Cara mencuci, mengeringkan, dan menyimpan baju anak Lette Little agar tetap nyaman dipakai.'],
+    ['/shipping-returns', 'ShippingReturns', 'shipping-returns', 'Pengiriman & Pengembalian', 'Informasi pengiriman dan cara pengembalian untuk pesanan Lette Little ke seluruh Indonesia.'],
+    ['/privacy', 'Privacy', 'privacy', 'Kebijakan Privasi', 'Cara Lette Little mengumpulkan, menggunakan, dan melindungi data pribadi Anda.'],
+    ['/terms', 'Terms', 'terms', 'Syarat & Ketentuan', 'Syarat dan ketentuan yang berlaku saat Anda berbelanja di Lette Little.'],
 ];
 
 foreach ($storefrontPages as [$uri, $component, $name, $title, $description]) {

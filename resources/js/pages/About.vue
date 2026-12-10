@@ -7,23 +7,22 @@ import { asset, benefits } from '@/data/lette';
 
 <template>
     <StorefrontLayout active="about">
-        <Head title="About" />
+        <Head title="Tentang Kami" />
 
         <section class="about-hero">
             <div>
-                <p>OUR STORY</p>
-                <h1>As light as love, as gentle as a touch.</h1>
+                <p>CERITA KAMI</p>
+                <h1>Tentang Kami</h1>
                 <span>
-                    Lette Little was created for parents who want baby
-                    essentials that feel calm, refined, and deeply practical.
-                    Every piece starts with soft fabric, easy movement, and a
-                    promise to keep little beginnings beautifully simple.
+                    LETTE LITTLE dibuat untuk orang tua yang mencari baju anak
+                    usia 2–5 tahun yang nyaman, sederhana, dan praktis untuk
+                    keseharian. Seringan kasih sayang, selembut sentuhan.
                 </span>
-                <Link href="/collection">EXPLORE COLLECTION</Link>
+                <Link href="/collection">LIHAT KOLEKSI</Link>
             </div>
             <img
                 :src="asset('story.jpg')"
-                alt="Lette Little design notes and packaging"
+                alt="Catatan desain dan kemasan LETTE LITTLE"
                 width="512"
                 height="512"
             />

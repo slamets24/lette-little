@@ -15,20 +15,17 @@ class StorefrontPageController extends Controller
      */
     public function collection(): Response
     {
-        $categories = Category::query()
-            ->active()
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get(['id', 'name', 'slug']);
+        $categories = Category::activeForStorefront();
 
         return Inertia::render('Collection', [
+            'categories' => $categories->map->toStorefront()->values(),
             'meta' => PageMeta::make(
-                title: 'Collection',
-                description: 'Meet the Cloud Beginning collection: dresses, rompers, sets, and sleepwear built around soft, breathable fabric.',
+                title: 'Koleksi Baju Anak 2–5 Tahun',
+                description: 'Jelajahi kategori koleksi baju anak usia 2–5 tahun dari LETTE LITTLE (Made light. Made gentle.).',
                 jsonLd: [
                     '@context' => 'https://schema.org',
                     '@type' => 'ItemList',
-                    'name' => 'Collection',
+                    'name' => 'Koleksi Baju Anak 2–5 Tahun',
                     'itemListElement' => $categories->values()->map(fn (Category $category, int $index): array => [
                         '@type' => 'ListItem',
                         'position' => $index + 1,
@@ -48,8 +45,8 @@ class StorefrontPageController extends Controller
         return Inertia::render('Faq', [
             'faqs' => FaqContent::items(),
             'meta' => PageMeta::make(
-                title: 'FAQ',
-                description: 'Answers to the questions we hear most about Lette Little sizing, fabric, payment, and delivery.',
+                title: 'Pertanyaan Umum (FAQ)',
+                description: 'Jawaban atas pertanyaan yang sering diajukan tentang ukuran, perawatan, pembayaran, dan pengiriman Lette Little.',
                 jsonLd: FaqContent::jsonLd(),
             ),
         ]);
