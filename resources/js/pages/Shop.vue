@@ -123,7 +123,8 @@ function resetFilters() {
             <h1>Kids Clothing for Ages 2–5</h1>
             <span
                 >Browse LETTE LITTLE toddler clothes for ages 2–5: dresses,
-                rompers, sets, and sleepwear for everyday dressing.</span
+                rompers, sets, and sleepwear for everyday dressing. Baju anak
+                usia 2–5 tahun untuk sehari-hari.</span
             >
         </section>
 

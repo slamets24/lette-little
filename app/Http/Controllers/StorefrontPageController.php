@@ -22,7 +22,7 @@ class StorefrontPageController extends Controller
             'meta' => PageMeta::make(
                 title: 'Collection: Toddler Clothes for Ages 2–5',
                 heading: 'Kids Clothing Collection for Ages 2–5',
-                description: 'Explore the LETTE LITTLE collection of kids clothing for ages 2–5, organised by category.',
+                description: 'Explore the LETTE LITTLE collection of kids clothing for ages 2–5. Koleksi baju anak usia 2–5 tahun, per kategori.',
                 jsonLd: [
                     '@context' => 'https://schema.org',
                     '@type' => 'ItemList',
@@ -47,7 +47,7 @@ class StorefrontPageController extends Controller
             'faqs' => FaqContent::items(),
             'meta' => PageMeta::make(
                 title: 'FAQ',
-                description: 'Answers to the questions we hear most about Lette Little sizing, care, payment, and delivery.',
+                description: 'Answers about Lette Little sizing, care, payment, and delivery. Ukuran baju anak, cara mencuci, dan pengiriman.',
                 jsonLd: FaqContent::jsonLd(),
             ),
         ]);

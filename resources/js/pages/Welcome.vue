@@ -35,7 +35,7 @@ const instagramImages = [
         <section class="home-hero">
             <img
                 :src="asset('stitch-hero.jpg')"
-                alt="LETTE LITTLE kids clothing for ages 2–5"
+                alt="LETTE LITTLE kids clothing, baju anak usia 2–5 tahun"
                 width="444"
                 height="291"
                 fetchpriority="high"
@@ -45,6 +45,10 @@ const instagramImages = [
                 <p>LETTE LITTLE</p>
                 <h1>Kids Clothing for Ages 2–5</h1>
                 <span>Made light. Made gentle.</span>
+                <span
+                    >Koleksi baju anak usia 2–5 tahun dengan desain
+                    sederhana.</span
+                >
                 <Link :href="shop.url()">SHOP COLLECTION</Link>
             </div>
         </section>
@@ -73,7 +77,7 @@ const instagramImages = [
                     </Link>
                     <h3>{{ category.name }}</h3>
                     <Link :href="shopCategory.url(category.slug)"
-                        >DISCOVER</Link
+                        >DISCOVER {{ category.name.toUpperCase() }}</Link
                     >
                 </article>
             </div>

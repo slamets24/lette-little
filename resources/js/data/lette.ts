@@ -37,25 +37,25 @@ export const categories: Category[] = [
         name: 'Dresses',
         slug: 'dresses',
         image: asset('stitch-dresses.jpg'),
-        intro: 'Dresses for birthdays, family photos, and everyday wear.',
+        intro: 'Dresses for birthdays, family photos, and everyday wear. Dress anak usia 2–5 tahun.',
     },
     {
         name: 'Rompers',
         slug: 'rompers',
         image: asset('stitch-rompers.jpg'),
-        intro: 'Easy one-piece rompers made for movement and play.',
+        intro: 'Easy one-piece rompers made for movement and play. Romper anak usia 2–5 tahun.',
     },
     {
         name: 'Sets',
         slug: 'sets',
         image: asset('stitch-sets.jpg'),
-        intro: 'Coordinated sets that make dressing simple.',
+        intro: 'Coordinated sets that make dressing simple. Setelan anak usia 2–5 tahun.',
     },
     {
         name: 'Sleepwear',
         slug: 'sleepwear',
         image: asset('stitch-sleepwear.jpg'),
-        intro: 'Sleepwear for comfortable bedtimes.',
+        intro: 'Sleepwear for comfortable bedtimes. Piyama anak usia 2–5 tahun.',
     },
 ];
 

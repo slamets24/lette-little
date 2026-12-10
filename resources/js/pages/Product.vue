@@ -133,7 +133,7 @@ function money(value: number) {
 
         <section class="product-shell">
             <nav class="breadcrumb" aria-label="Breadcrumb">
-                <Link :href="shop.url()">Shop</Link>
+                <Link :href="shop.url()">Shop (Baju Anak)</Link>
                 <span>/</span>
                 <Link :href="shopCategory.url(product.category.slug)">{{
                     product.category.name
@@ -289,7 +289,9 @@ function money(value: number) {
                     Choose by your child's current height and weight. If between
                     sizes, pick the larger size for longer wear.
                 </p>
-                <Link :href="sizeGuide.url()">View size chart</Link>
+                <Link :href="sizeGuide.url()"
+                    >View size chart (ukuran baju anak)</Link
+                >
             </article>
         </section>
 

@@ -19,7 +19,7 @@ class SeoMetaTest extends TestCase
             ->assertSee('<title>Kids Clothing Indonesia: Toddler Clothes for Ages 2–5 - '.config('app.name').'</title>', false)
             ->assertSee('<meta name="robots" content="index, follow">', false)
             ->assertSee('<link rel="canonical" href="'.rtrim(route('home'), '/').'/">', false)
-            ->assertSee('name="description" content="LETTE LITTLE (Made light. Made gentle.) makes comfortable kids clothing', false)
+            ->assertSee('name="description" content="LETTE LITTLE (Made light. Made gentle.) makes comfortable kids clothing for ages 2–5. Temukan baju anak usia 2–5 tahun', false)
             ->assertSee('property="og:image"', false)
             ->assertSee('"@type":"Organization"', false)
             ->assertSee('"@type":"WebSite"', false);
@@ -30,7 +30,7 @@ class SeoMetaTest extends TestCase
         $this->get(route('shop'))
             ->assertOk()
             ->assertSee('<title>Kids Clothing for Ages 2–5 - '.config('app.name').'</title>', false)
-            ->assertSee('Shop kids clothing in Indonesia', false);
+            ->assertSee('Temukan baju anak, setelan, dan pakaian nyaman', false);
     }
 
     public function test_product_page_renders_product_structured_data(): void
@@ -51,7 +51,7 @@ class SeoMetaTest extends TestCase
         $this->get(route('size-guide'))
             ->assertOk()
             ->assertSee('<title>Size Guide - '.config('app.name').'</title>', false)
-            ->assertSee('Find the right Lette Little size for your child', false);
+            ->assertSee('Panduan ukuran baju anak usia 2–5 tahun', false);
     }
 
     public function test_cart_and_checkout_are_not_indexed(): void

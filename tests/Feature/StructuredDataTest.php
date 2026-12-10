@@ -97,7 +97,7 @@ class StructuredDataTest extends TestCase
 
         $this->assertSame([
             [1, 'Home', rtrim(route('home'), '/').'/'],
-            [2, 'Shop', route('shop')],
+            [2, 'Shop (Baju Anak)', route('shop')],
             [3, $category->name, route('shop.category', $category->slug)],
             [4, 'Cloud Dress', route('shop.show', 'cloud-dress')],
         ], array_map(fn (array $item) => [$item['position'], $item['name'], $item['item']], $breadcrumbs['itemListElement']));
@@ -120,6 +120,21 @@ class StructuredDataTest extends TestCase
         foreach (FaqContent::items() as $index => $item) {
             $this->assertSame($item['question'], $faqPage['mainEntity'][$index]['name']);
             $this->assertSame(FaqContent::plainAnswer($item['answer']), $faqPage['mainEntity'][$index]['acceptedAnswer']['text']);
+        }
+    }
+
+    public function test_faq_pairs_english_answers_with_an_indonesian_line_matching_the_schema(): void
+    {
+        $response = $this->get(route('faq'));
+        $faqPage = $this->node($this->jsonLd($response), 'FAQPage');
+        $answers = array_column(array_column($faqPage['mainEntity'], 'acceptedAnswer'), 'text');
+
+        $this->assertStringContainsString('ukuran baju anak', $answers[0]);
+        $this->assertStringContainsString('Cara mencuci baju anak', $answers[1]);
+        $this->assertContains('Do you ship across Indonesia?', array_column($faqPage['mainEntity'], 'name'));
+
+        foreach ($answers as $answer) {
+            $response->assertSee(e($answer), false);
         }
     }
 

@@ -242,7 +242,7 @@ class ShopController extends Controller
             return PageMeta::make(
                 title: $name,
                 description: $categoryPage->description
-                    ?: "Shop {$lowercaseName} toddler clothes for ages 2–5 from Lette Little, shipped across Indonesia.",
+                    ?: "Shop {$lowercaseName} for kids aged 2–5 from Lette Little, shipped across Indonesia. Baju anak usia 2–5 tahun untuk sehari-hari.",
                 jsonLd: $this->productListJsonLd($name, $canonical, $products),
                 canonical: $canonical,
             );
@@ -252,7 +252,7 @@ class ShopController extends Controller
 
         return PageMeta::make(
             title: 'Kids Clothing for Ages 2–5',
-            description: 'Shop kids clothing in Indonesia from LETTE LITTLE (Made light. Made gentle.): toddler dresses, rompers, sets, and sleepwear for ages 2–5.',
+            description: 'Explore LETTE LITTLE kids clothing for ages 2–5. Temukan baju anak, setelan, dan pakaian nyaman untuk sehari-hari.',
             jsonLd: $this->productListJsonLd('Kids Clothing for Ages 2–5', route('shop'), $products),
             canonical: $canonical,
         );
@@ -415,7 +415,7 @@ class ShopController extends Controller
                     '@type' => 'BreadcrumbList',
                     'itemListElement' => [
                         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $this->homeUrl()],
-                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => route('shop')],
+                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop (Baju Anak)', 'item' => route('shop')],
                         ['@type' => 'ListItem', 'position' => 3, 'name' => $product->category->name, 'item' => route('shop.category', $product->category->slug)],
                         ['@type' => 'ListItem', 'position' => 4, 'name' => $product->name, 'item' => $productUrl],
                     ],

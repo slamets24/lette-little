@@ -10,6 +10,10 @@ import InfoPage from '@/components/lette/InfoPage.vue';
             be worn a little longer.
         </p>
         <p>
+            Panduan ukuran baju anak usia 2–5 tahun: ukur tinggi badan anak dan
+            cocokkan dengan size chart di halaman produk.
+        </p>
+        <p>
             Each product page lists the sizes actually in stock. A size chart
             for ages 2–5 will be added once product sizes are final.
         </p>

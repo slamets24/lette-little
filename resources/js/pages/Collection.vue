@@ -20,6 +20,7 @@ const categories = computed(() => resolveCategories(props.categories));
         <section class="collection-hero">
             <p>CLOUD BEGINNING COLLECTION</p>
             <h1>Kids Clothing Collection for Ages 2–5</h1>
+            <span>Koleksi baju anak usia 2–5 tahun, per kategori.</span>
         </section>
 
         <section class="collection-grid">

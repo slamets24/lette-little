@@ -42,8 +42,8 @@ Route::post('/chat', [AiChatController::class, 'chat'])->middleware('throttle:30
 $storefrontPages = [
     ['/about', 'About', 'about', 'About', 'LETTE LITTLE (Made light. Made gentle.) makes comfortable kids clothing for ages 2–5, designed for everyday little moments.'],
     ['/journal', 'Journal', 'journal', 'Journal', 'Notes on choosing and caring for kids clothing from Lette Little. Articles are coming soon.'],
-    ['/size-guide', 'SizeGuide', 'size-guide', 'Size Guide', 'Find the right Lette Little size for your child by height and weight, with room to grow.'],
-    ['/care-guide', 'CareGuide', 'care-guide', 'Care Guide', 'How to wash, dry, and store Lette Little pieces so they stay soft wash after wash.'],
+    ['/size-guide', 'SizeGuide', 'size-guide', 'Size Guide', 'Find the right kids clothing size by height and weight. Panduan ukuran baju anak usia 2–5 tahun untuk membantu memilih.'],
+    ['/care-guide', 'CareGuide', 'care-guide', 'Care Guide', 'How to wash, dry, and store Lette Little pieces. Cara mencuci dan merawat baju anak agar tetap nyaman.'],
     ['/shipping-returns', 'ShippingReturns', 'shipping-returns', 'Shipping & Returns', 'Courier options, delivery times, and how returns work for Lette Little orders across Indonesia.'],
     ['/privacy', 'Privacy', 'privacy', 'Privacy Policy', 'How Lette Little collects, uses, and protects your personal data.'],
     ['/terms', 'Terms', 'terms', 'Terms & Conditions', 'The terms that apply when you shop with Lette Little.'],
