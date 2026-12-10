@@ -74,6 +74,14 @@
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
-        <x-inertia::app />
+        {{-- Production runs PHP-only without the Node SSR daemon, so the initial HTML carries a server-rendered
+             fallback (heading, intro, links, catalog) that Vue replaces when it mounts. --}}
+        @php($ssrResponse = app(\Inertia\Ssr\SsrState::class)->setPage($page)->dispatch())
+        @if ($ssrResponse)
+            {!! $ssrResponse->body !!}
+        @else
+            <script data-page="app" type="application/json">{!! json_encode($page) !!}</script>
+            <div id="app">@if ($isStorefront)<x-seo-fallback :page="$page" />@endif</div>
+        @endif
     </body>
 </html>
