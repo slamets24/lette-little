@@ -30,8 +30,14 @@ const appShellPages = ['Dashboard'];
 
 createInertiaApp({
     title: (title) => {
-        if (!title || title === appName || title === 'Welcome') return appName;
-        if (title.includes(appName)) return title;
+        if (!title || title === appName || title === 'Welcome') {
+return appName;
+}
+
+        if (title.includes(appName)) {
+return title;
+}
+
         return `${title} — ${appName}`;
     },
     layout: (name) => {

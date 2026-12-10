@@ -12,6 +12,7 @@ function wake() {
 
 onMounted(() => {
     window.addEventListener('lette:open-chat', wake);
+
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
         window.requestIdleCallback(
             () => {

@@ -9,6 +9,7 @@ import {
     X,
 } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import LazyAIChatBubble from '@/components/LazyAIChatBubble.vue';
 import {
     about,
     careGuide,
@@ -26,7 +27,6 @@ import {
 } from '@/routes';
 import { index as ordersIndex } from '@/routes/orders';
 import { category as shopCategory } from '@/routes/shop';
-import LazyAIChatBubble from '@/components/LazyAIChatBubble.vue';
 
 defineProps<{
     active:
