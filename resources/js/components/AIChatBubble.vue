@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { Cloud, MessageCircle, Send, Sparkles, X } from '@lucide/vue';
+import { Cloud, Send, X } from '@lucide/vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 interface ChatMessage {
     id: string;
@@ -44,6 +44,7 @@ const messages = ref<ChatMessage[]>([defaultWelcomeMessage]);
 // Hide bubble on admin dashboard
 const isStorefront = computed(() => {
     const url = page.url || '';
+
     return !url.startsWith('/admin') && !url.startsWith('/dashboard');
 });
 
@@ -54,10 +55,15 @@ function checkMobile() {
 }
 
 function handleOutsideClick(e: MouseEvent) {
-    if (!isOpen.value || !isMobile.value) return;
+    if (!isOpen.value || !isMobile.value) {
+return;
+}
+
     const modal = chatModalRef.value;
+
     if (modal && !modal.contains(e.target as Node)) {
         const btn = (e.target as HTMLElement)?.closest('[aria-label="Buka Chat Customer Support Lette Little"]');
+
         if (!btn) {
             isOpen.value = false;
         }
@@ -75,6 +81,7 @@ function scrollToBottom() {
 function toggleChat() {
     isOpen.value = !isOpen.value;
     showTooltip.value = false;
+
     if (isOpen.value) {
         scrollToBottom();
         nextTick(() => {
@@ -109,6 +116,7 @@ function parseMarkdown(text: string) {
         if (line.trim().startsWith('- ') || line.trim().startsWith('* ')) {
             return `<li class="ml-4 list-disc">${line.trim().substring(2)}</li>`;
         }
+
         return line;
     });
 
@@ -117,7 +125,10 @@ function parseMarkdown(text: string) {
 
 async function sendMessage(textToSend?: string) {
     const text = textToSend || inputMessage.value.trim();
-    if (!text || isLoading.value) return;
+
+    if (!text || isLoading.value) {
+return;
+}
 
     // Check if user explicitly asked for WhatsApp
     if (text.toLowerCase().includes('whatsapp') || text.toLowerCase().includes('wa cs') || text.includes('💬 Chat WhatsApp CS')) {
@@ -140,6 +151,7 @@ async function sendMessage(textToSend?: string) {
             });
             scrollToBottom();
         }, 300);
+
         return;
     }
 
