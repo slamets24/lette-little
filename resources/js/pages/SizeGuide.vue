@@ -50,9 +50,9 @@ import InfoPage from '@/components/lette/InfoPage.vue';
             </tbody>
         </table>
         <p>
-            These ranges are a starting point. Each product page lists the
-            sizes actually in stock. A chart for toddler sizes (2–5 years) will
-            be added once product sizes are final. For a second opinion, email
+            These ranges are a starting point. Each product page lists the sizes
+            actually in stock. A chart for toddler sizes (2–5 years) will be
+            added once product sizes are final. For a second opinion, email
             <a href="mailto:hello@lettelittle.id">hello@lettelittle.id</a>
             with your child's height, weight, and the piece you have in mind.
         </p>
