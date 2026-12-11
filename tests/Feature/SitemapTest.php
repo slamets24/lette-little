@@ -33,7 +33,6 @@ class SitemapTest extends TestCase
             route('shop'),
             route('collection'),
             route('about'),
-            route('journal'),
             route('size-guide'),
             route('care-guide'),
             route('shipping-returns'),
@@ -53,6 +52,11 @@ class SitemapTest extends TestCase
         Product::query()->active()->each(
             fn (Product $product) => $this->assertContains(route('shop.show', $product), $locations),
         );
+    }
+
+    public function test_sitemap_excludes_the_journal_until_it_has_articles(): void
+    {
+        $this->assertNotContains(route('journal'), $this->sitemapLocations());
     }
 
     public function test_product_entries_use_updated_at_as_lastmod(): void

@@ -68,7 +68,7 @@ class ShopCategoryPageTest extends TestCase
 
         $this->get(route('shop.category', 'accessories'))
             ->assertOk()
-            ->assertSee('<meta name="description" content="Shop Lette Little accessories: soft, breathable pieces for little ones, shipped across Indonesia.">', false);
+            ->assertSee('<meta name="description" content="Shop accessories for babies and toddlers (0–5 years) from Lette Little, shipped across Indonesia. Baju bayi dan balita untuk sehari-hari.">', false);
     }
 
     public function test_category_page_keeps_its_category_and_self_canonical_when_filtered(): void

@@ -1,17 +1,29 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
-import { categories } from '@/data/lette';
+import { resolveCategories } from '@/data/lette';
+import type { ServerCategory } from '@/data/lette';
 import { category as shopCategory } from '@/routes/shop';
+
+const props = defineProps<{
+    categories?: ServerCategory[];
+}>();
+
+const categories = computed(() => resolveCategories(props.categories));
 </script>
 
 <template>
     <StorefrontLayout active="collection">
-        <Head title="Collection" />
+        <Head title="Collection: Baby & Toddler Clothing 0–5 Years" />
 
         <section class="collection-hero">
             <p>CLOUD BEGINNING COLLECTION</p>
-            <h1>A calm wardrobe built around softness, movement, and care.</h1>
+            <h1>Baby & Toddler Clothing Collection</h1>
+            <span
+                >Koleksi baju bayi dan balita usia 0–5 tahun, per
+                kategori.</span
+            >
         </section>
 
         <section class="collection-grid">

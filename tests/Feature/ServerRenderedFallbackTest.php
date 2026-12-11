@@ -6,6 +6,7 @@ use App\Models\Category;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ServerRenderedFallbackTest extends TestCase
@@ -51,6 +52,32 @@ class ServerRenderedFallbackTest extends TestCase
         $this->get(route('shop.category', $category->slug))
             ->assertOk()
             ->assertSee('<h1>&lt;b&gt;Bold&lt;/b&gt;</h1>', false);
+    }
+
+    public function test_storefront_keeps_english_as_its_public_language(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('<html lang="en"', false);
+    }
+
+    public function test_home_and_collection_receive_active_categories_from_the_server(): void
+    {
+        Category::query()->create(['name' => 'Kemeja', 'slug' => 'kemeja', 'description' => 'Kemeja anak', 'is_active' => true]);
+        Category::query()->create(['name' => 'Draft', 'slug' => 'draft', 'is_active' => false]);
+
+        foreach (['home' => 'Welcome', 'collection' => 'Collection'] as $route => $component) {
+            $this->get(route($route))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component($component)
+                    ->has('categories', 1)
+                    ->where('categories.0.slug', 'kemeja')
+                    ->where('categories.0.intro', 'Kemeja anak')
+                );
+        }
+
+        $this->get(route('home'))->assertSee(route('shop.category', 'kemeja'), false);
     }
 
     public function test_fallback_is_skipped_when_server_rendered_markup_is_available(): void
