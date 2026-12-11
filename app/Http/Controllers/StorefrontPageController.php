@@ -20,9 +20,9 @@ class StorefrontPageController extends Controller
         return Inertia::render('Collection', [
             'categories' => $categories->map->toStorefront()->values(),
             'meta' => PageMeta::make(
-                title: 'Collection: Toddler Clothes for Ages 2–5',
-                heading: 'Kids Clothing Collection for Ages 2–5',
-                description: 'Explore the LETTE LITTLE collection of kids clothing for ages 2–5. Koleksi baju anak usia 2–5 tahun, per kategori.',
+                title: 'Collection: Baby & Toddler Clothing 0–5 Years',
+                heading: 'Baby & Toddler Clothing Collection',
+                description: 'Explore the LETTE LITTLE collection of baby and toddler clothing for ages 0–5. Koleksi baju bayi dan balita, per kategori.',
                 jsonLd: [
                     '@context' => 'https://schema.org',
                     '@type' => 'ItemList',

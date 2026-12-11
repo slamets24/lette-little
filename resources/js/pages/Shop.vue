@@ -54,7 +54,19 @@ const categoryOptions = computed<CategoryOption[]>(
 const productOptions = computed<ProductCardProduct[]>(
     () => props.products ?? fallbackProducts,
 );
-const sizeOptions = computed(() => props.sizes ?? ['2Y', '3Y', '4Y', '5Y']);
+const sizeOptions = computed(
+    () =>
+        props.sizes ?? [
+            '0-3M',
+            '3-6M',
+            '6-12M',
+            '12-18M',
+            '2Y',
+            '3Y',
+            '4Y',
+            '5Y',
+        ],
+);
 const searchInput = ref<HTMLInputElement | null>(null);
 const resultLabel = computed(() => {
     const total = productOptions.value.length;
@@ -116,15 +128,15 @@ function resetFilters() {
 
 <template>
     <StorefrontLayout active="shop">
-        <Head title="Kids Clothing for Ages 2–5" />
+        <Head title="Baby & Toddler Clothing for Ages 0–5" />
 
         <section class="shop-hero">
             <p>SHOP</p>
-            <h1>Kids Clothing for Ages 2–5</h1>
+            <h1>Baby & Toddler Clothing for Ages 0–5</h1>
             <span
-                >Browse LETTE LITTLE toddler clothes for ages 2–5: dresses,
-                rompers, sets, and sleepwear for everyday dressing. Baju anak
-                usia 2–5 tahun untuk sehari-hari.</span
+                >Browse LETTE LITTLE baby and toddler clothing for ages 0–5:
+                dresses, rompers, sets, and sleepwear for everyday dressing.
+                Baju bayi dan balita untuk sehari-hari.</span
             >
         </section>
 

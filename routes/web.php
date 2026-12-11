@@ -40,10 +40,10 @@ Route::get('/faq', [StorefrontPageController::class, 'faq'])->name('faq');
 Route::post('/chat', [AiChatController::class, 'chat'])->middleware('throttle:30,1')->name('chat');
 
 $storefrontPages = [
-    ['/about', 'About', 'about', 'About', 'LETTE LITTLE (Made light. Made gentle.) makes comfortable kids clothing for ages 2–5, designed for everyday little moments.'],
-    ['/journal', 'Journal', 'journal', 'Journal', 'Notes on choosing and caring for kids clothing from Lette Little. Articles are coming soon.'],
-    ['/size-guide', 'SizeGuide', 'size-guide', 'Size Guide', 'Find the right kids clothing size by height and weight. Panduan ukuran baju anak usia 2–5 tahun untuk membantu memilih.'],
-    ['/care-guide', 'CareGuide', 'care-guide', 'Care Guide', 'How to wash, dry, and store Lette Little pieces. Cara mencuci dan merawat baju anak agar tetap nyaman.'],
+    ['/about', 'About', 'about', 'About', 'LETTE LITTLE (Made light. Made gentle.) makes comfortable baby and toddler clothing for ages 0–5, designed for everyday little moments.'],
+    ['/journal', 'Journal', 'journal', 'Journal', 'Notes on choosing and caring for baby and toddler clothing from Lette Little. Articles are coming soon.'],
+    ['/size-guide', 'SizeGuide', 'size-guide', 'Size Guide', 'Find the right baby and toddler clothing size by height and weight. Panduan ukuran baju bayi dan balita usia 0–5 tahun.'],
+    ['/care-guide', 'CareGuide', 'care-guide', 'Care Guide', 'How to wash, dry, and store Lette Little pieces. Cara mencuci dan merawat baju bayi dan balita agar tetap nyaman.'],
     ['/shipping-returns', 'ShippingReturns', 'shipping-returns', 'Shipping & Returns', 'Courier options, delivery times, and how returns work for Lette Little orders across Indonesia.'],
     ['/privacy', 'Privacy', 'privacy', 'Privacy Policy', 'How Lette Little collects, uses, and protects your personal data.'],
     ['/terms', 'Terms', 'terms', 'Terms & Conditions', 'The terms that apply when you shop with Lette Little.'],

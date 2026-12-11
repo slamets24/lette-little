@@ -15,12 +15,15 @@ const categories = computed(() => resolveCategories(props.categories));
 
 <template>
     <StorefrontLayout active="collection">
-        <Head title="Collection: Toddler Clothes for Ages 2–5" />
+        <Head title="Collection: Baby & Toddler Clothing 0–5 Years" />
 
         <section class="collection-hero">
             <p>CLOUD BEGINNING COLLECTION</p>
-            <h1>Kids Clothing Collection for Ages 2–5</h1>
-            <span>Koleksi baju anak usia 2–5 tahun, per kategori.</span>
+            <h1>Baby & Toddler Clothing Collection</h1>
+            <span
+                >Koleksi baju bayi dan balita usia 0–5 tahun, per
+                kategori.</span
+            >
         </section>
 
         <section class="collection-grid">

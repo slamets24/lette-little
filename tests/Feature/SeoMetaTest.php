@@ -16,10 +16,10 @@ class SeoMetaTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertOk()
-            ->assertSee('<title>Kids Clothing Indonesia: Toddler Clothes for Ages 2–5 - '.config('app.name').'</title>', false)
+            ->assertSee('<title>Baby &amp; Toddler Clothing Indonesia: Kids Clothes 0–5 Years - '.config('app.name').'</title>', false)
             ->assertSee('<meta name="robots" content="index, follow">', false)
             ->assertSee('<link rel="canonical" href="'.rtrim(route('home'), '/').'/">', false)
-            ->assertSee('name="description" content="LETTE LITTLE (Made light. Made gentle.) makes comfortable kids clothing for ages 2–5. Temukan baju anak usia 2–5 tahun', false)
+            ->assertSee('name="description" content="LETTE LITTLE (Made light. Made gentle.) makes comfortable baby and toddler clothing, 0–5 years. Temukan baju bayi dan balita', false)
             ->assertSee('property="og:image"', false)
             ->assertSee('"@type":"Organization"', false)
             ->assertSee('"@type":"WebSite"', false);
@@ -29,8 +29,8 @@ class SeoMetaTest extends TestCase
     {
         $this->get(route('shop'))
             ->assertOk()
-            ->assertSee('<title>Kids Clothing for Ages 2–5 - '.config('app.name').'</title>', false)
-            ->assertSee('Temukan baju anak, setelan, dan pakaian nyaman', false);
+            ->assertSee('<title>Baby &amp; Toddler Clothing for Ages 0–5 - '.config('app.name').'</title>', false)
+            ->assertSee('Temukan baju bayi, baju balita, dan setelan anak', false);
     }
 
     public function test_product_page_renders_product_structured_data(): void
@@ -51,7 +51,7 @@ class SeoMetaTest extends TestCase
         $this->get(route('size-guide'))
             ->assertOk()
             ->assertSee('<title>Size Guide - '.config('app.name').'</title>', false)
-            ->assertSee('Panduan ukuran baju anak usia 2–5 tahun', false);
+            ->assertSee('Panduan ukuran baju bayi dan balita usia 0–5 tahun', false);
     }
 
     public function test_cart_and_checkout_are_not_indexed(): void

@@ -30,32 +30,33 @@ export type JournalArticle = {
 export const asset = (path: string) => `/images/lette/${path}`;
 
 const defaultCategoryImage = asset('stitch-hero.jpg');
-const defaultCategoryIntro = 'Kids clothing for ages 2–5 from LETTE LITTLE.';
+const defaultCategoryIntro =
+    'Baby and toddler clothing for ages 0–5 from LETTE LITTLE.';
 
 export const categories: Category[] = [
     {
         name: 'Dresses',
         slug: 'dresses',
         image: asset('stitch-dresses.jpg'),
-        intro: 'Dresses for birthdays, family photos, and everyday wear. Dress anak usia 2–5 tahun.',
+        intro: 'Dresses for birthdays, family photos, and everyday wear. Dress bayi dan balita.',
     },
     {
         name: 'Rompers',
         slug: 'rompers',
         image: asset('stitch-rompers.jpg'),
-        intro: 'Easy one-piece rompers made for movement and play. Romper anak usia 2–5 tahun.',
+        intro: 'Easy one-piece rompers made for movement and play. Romper bayi dan balita.',
     },
     {
         name: 'Sets',
         slug: 'sets',
         image: asset('stitch-sets.jpg'),
-        intro: 'Coordinated sets that make dressing simple. Setelan anak usia 2–5 tahun.',
+        intro: 'Coordinated sets that make dressing simple. Setelan bayi dan balita.',
     },
     {
         name: 'Sleepwear',
         slug: 'sleepwear',
         image: asset('stitch-sleepwear.jpg'),
-        intro: 'Sleepwear for comfortable bedtimes. Piyama anak usia 2–5 tahun.',
+        intro: 'Sleepwear for comfortable bedtimes. Piyama bayi dan balita.',
     },
 ];
 
@@ -134,9 +135,9 @@ export const benefits = [
 
 export const journalArticles: JournalArticle[] = [
     {
-        title: 'How to Choose Comfortable Everyday Kids Clothes',
+        title: 'How to Choose Comfortable Everyday Baby & Toddler Clothes',
         excerpt:
-            'A simple guide to sizing and relaxed fits for children aged 2–5.',
+            'A simple guide to sizing and relaxed fits for babies and toddlers aged 0–5.',
         date: 'June 18, 2026',
         image: asset('stitch-rompers.jpg'),
     },
@@ -148,9 +149,9 @@ export const journalArticles: JournalArticle[] = [
         image: asset('stitch-story.jpg'),
     },
     {
-        title: 'Putting Together a Thoughtful Kids Gift',
+        title: 'Putting Together a Thoughtful Baby or Toddler Gift',
         excerpt:
-            'Our favorite combinations for a useful and beautiful gift for a 2–5 year old.',
+            'Our favorite combinations for a useful and beautiful gift for a baby or toddler.',
         date: 'June 5, 2026',
         image: asset('stitch-sets.jpg'),
     },

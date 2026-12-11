@@ -41,8 +41,8 @@ class ShopController extends Controller
                 fn (Product $product) => $this->presentProduct($product),
             ),
             'meta' => PageMeta::make(
-                title: 'Kids Clothing Indonesia: Toddler Clothes for Ages 2–5',
-                heading: 'Kids Clothing for Ages 2–5',
+                title: 'Baby & Toddler Clothing Indonesia: Kids Clothes 0–5 Years',
+                heading: 'Baby & Toddler Clothing for Ages 0–5',
                 jsonLd: $this->homeJsonLd(),
                 canonical: $this->homeUrl(),
             ),
@@ -242,7 +242,7 @@ class ShopController extends Controller
             return PageMeta::make(
                 title: $name,
                 description: $categoryPage->description
-                    ?: "Shop {$lowercaseName} for kids aged 2–5 from Lette Little, shipped across Indonesia. Baju anak usia 2–5 tahun untuk sehari-hari.",
+                    ?: "Shop {$lowercaseName} for babies and toddlers (0–5 years) from Lette Little, shipped across Indonesia. Baju bayi dan balita untuk sehari-hari.",
                 jsonLd: $this->productListJsonLd($name, $canonical, $products),
                 canonical: $canonical,
             );
@@ -251,9 +251,9 @@ class ShopController extends Controller
         $canonical = $this->shopCanonical($request);
 
         return PageMeta::make(
-            title: 'Kids Clothing for Ages 2–5',
-            description: 'Explore LETTE LITTLE kids clothing for ages 2–5. Temukan baju anak, setelan, dan pakaian nyaman untuk sehari-hari.',
-            jsonLd: $this->productListJsonLd('Kids Clothing for Ages 2–5', route('shop'), $products),
+            title: 'Baby & Toddler Clothing for Ages 0–5',
+            description: 'Explore LETTE LITTLE baby and toddler clothing for ages 0–5. Temukan baju bayi, baju balita, dan setelan anak untuk sehari-hari.',
+            jsonLd: $this->productListJsonLd('Baby & Toddler Clothing for Ages 0–5', route('shop'), $products),
             canonical: $canonical,
         );
     }

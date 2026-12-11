@@ -30,12 +30,14 @@ const instagramImages = [
 
 <template>
     <StorefrontLayout active="home">
-        <Head title="Kids Clothing Indonesia: Toddler Clothes for Ages 2–5" />
+        <Head
+            title="Baby & Toddler Clothing Indonesia: Kids Clothes 0–5 Years"
+        />
 
         <section class="home-hero">
             <img
                 :src="asset('stitch-hero.jpg')"
-                alt="LETTE LITTLE kids clothing, baju anak usia 2–5 tahun"
+                alt="LETTE LITTLE baby and toddler clothing, baju bayi dan balita"
                 width="444"
                 height="291"
                 fetchpriority="high"
@@ -43,10 +45,10 @@ const instagramImages = [
             />
             <div class="hero-content">
                 <p>LETTE LITTLE</p>
-                <h1>Kids Clothing for Ages 2–5</h1>
+                <h1>Baby & Toddler Clothing for Ages 0–5</h1>
                 <span>Made light. Made gentle.</span>
                 <span
-                    >Koleksi baju anak usia 2–5 tahun dengan desain
+                    >Koleksi baju bayi dan balita usia 0–5 tahun dengan desain
                     sederhana.</span
                 >
                 <Link :href="shop.url()">SHOP COLLECTION</Link>

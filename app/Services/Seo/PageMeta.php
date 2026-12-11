@@ -12,7 +12,7 @@ class PageMeta
     /**
      * The description used when a page does not provide its own.
      */
-    public const DEFAULT_DESCRIPTION = 'LETTE LITTLE (Made light. Made gentle.) makes comfortable kids clothing for ages 2–5. Temukan baju anak usia 2–5 tahun untuk sehari-hari, dikirim ke seluruh Indonesia.';
+    public const DEFAULT_DESCRIPTION = 'LETTE LITTLE (Made light. Made gentle.) makes comfortable baby and toddler clothing, 0–5 years. Temukan baju bayi dan balita, dikirim ke seluruh Indonesia.';
 
     /**
      * Build the search engine and social metadata for a page.
