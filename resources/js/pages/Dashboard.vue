@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import {
     AlertTriangle,
@@ -17,8 +16,8 @@ import {
     TrendingUp,
     Truck,
 } from '@lucide/vue';
+import { computed } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Badge } from '@/components/ui/badge';
 import { dashboard } from '@/routes';
 import { index as ordersIndex, show as orderShow } from '@/routes/admin/orders';
 import { index as productsIndex } from '@/routes/admin/products';
@@ -264,13 +263,14 @@ const donut = computed(() => {
         { label: 'Lunas', value: props.stats.ready_to_pack + props.stats.completed, percent: 80, color: '#6c5b4e' },
         { label: 'Belum Lunas', value: props.stats.pending_payment, percent: 20, color: '#d1c4bc' },
     ];
-    const total = props.distribution?.total ?? (props.stats.orders || 1);
     let cursor = 0;
     const stops = slices.map((s) => {
         const start = cursor;
         cursor += s.percent;
+
         return `${s.color} ${start}% ${cursor}%`;
     });
+
     return `conic-gradient(${stops.join(', ')})`;
 });
 
@@ -293,6 +293,7 @@ function statusLabel(status: string): string {
         completed: 'Selesai',
         cancelled: 'Dibatalkan',
     };
+
     return map[status] || status;
 }
 
