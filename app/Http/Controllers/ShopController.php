@@ -219,6 +219,7 @@ class ShopController extends Controller
 
         return Inertia::render('Shop', [
             'categories' => $categories,
+            'categoryPage' => $categoryPage?->toStorefront(),
             'products' => $products->map(fn (Product $product) => $this->presentProduct($product)),
             'sizes' => $sizes,
             'filters' => $filters,

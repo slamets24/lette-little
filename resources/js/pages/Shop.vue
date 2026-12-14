@@ -9,6 +9,7 @@ import {
     categories as fallbackCategories,
     products as fallbackProducts,
 } from '@/data/lette';
+import type { ServerCategory } from '@/data/lette';
 import { shop } from '@/routes';
 
 type CategoryOption = {
@@ -31,6 +32,7 @@ const props = defineProps<{
     products?: ProductCardProduct[];
     sizes?: string[];
     filters?: ShopFilters;
+    categoryPage?: ServerCategory | null;
 }>();
 
 const defaultFilters: ShopFilters = {
@@ -54,18 +56,14 @@ const categoryOptions = computed<CategoryOption[]>(
 const productOptions = computed<ProductCardProduct[]>(
     () => props.products ?? fallbackProducts,
 );
-const sizeOptions = computed(
+const sizeOptions = computed(() => props.sizes ?? ['0-3M', '3-6M', '6-12M', '12-18M', '2Y', '3Y', '4Y', '5Y']);
+const pageHeading = computed(
+    () => props.categoryPage?.name ?? 'Baby & Toddler Clothing for Ages 0–5',
+);
+const pageIntro = computed(
     () =>
-        props.sizes ?? [
-            '0-3M',
-            '3-6M',
-            '6-12M',
-            '12-18M',
-            '2Y',
-            '3Y',
-            '4Y',
-            '5Y',
-        ],
+        props.categoryPage?.intro ??
+        'Browse LETTE LITTLE baby and toddler clothing for ages 0–5: dresses, rompers, sets, and sleepwear for everyday dressing. Baju bayi dan balita untuk sehari-hari.',
 );
 const searchInput = ref<HTMLInputElement | null>(null);
 const resultLabel = computed(() => {
@@ -128,16 +126,12 @@ function resetFilters() {
 
 <template>
     <StorefrontLayout active="shop">
-        <Head title="Baby & Toddler Clothing for Ages 0–5" />
+        <Head :title="pageHeading" />
 
         <section class="shop-hero">
             <p>SHOP</p>
-            <h1>Baby & Toddler Clothing for Ages 0–5</h1>
-            <span
-                >Browse LETTE LITTLE baby and toddler clothing for ages 0–5:
-                dresses, rompers, sets, and sleepwear for everyday dressing.
-                Baju bayi dan balita untuk sehari-hari.</span
-            >
+            <h1>{{ pageHeading }}</h1>
+            <span>{{ pageIntro }}</span>
         </section>
 
         <form class="shop-toolbar" @submit.prevent="applyFilters">

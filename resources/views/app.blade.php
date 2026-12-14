@@ -58,10 +58,13 @@
         {{-- Storefront pages (everything outside the admin, auth and settings shells) use the brand fonts. --}}
         @php($isStorefront = ! Illuminate\Support\Str::startsWith($page['component'], ['auth/', 'admin/', 'settings/']) && $page['component'] !== 'Dashboard')
 
+        {{-- One font provider per page: Google Fonts only, and only the families that page's CSS uses. --}}
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         @if ($isStorefront)
-            <link rel="preconnect" href="https://fonts.googleapis.com">
-            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+        @else
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
         @endif
 
         @if ($page['component'] === 'Welcome')
