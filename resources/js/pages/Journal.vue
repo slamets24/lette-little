@@ -24,7 +24,7 @@ import { journalArticles } from '@/data/lette';
                     height="600"
                 />
                 <div>
-                    <time>{{ article.date }}</time>
+                    <small>{{ article.date }}</small>
                     <h2>{{ article.title }}</h2>
                     <p>{{ article.excerpt }}</p>
                     <span>Coming soon</span>
@@ -88,7 +88,7 @@ import { journalArticles } from '@/data/lette';
     padding: 24px;
 }
 
-time {
+small {
     color: var(--lette-muted);
     font-size: 10px;
     font-weight: 700;

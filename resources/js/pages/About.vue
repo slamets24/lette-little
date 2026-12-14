@@ -14,10 +14,11 @@ import { asset, benefits } from '@/data/lette';
                 <p>OUR STORY</p>
                 <h1>As light as love, as gentle as a touch.</h1>
                 <span>
-                    Lette Little was created for parents who want baby
-                    essentials that feel calm, refined, and deeply practical.
-                    Every piece starts with soft fabric, easy movement, and a
-                    promise to keep little beginnings beautifully simple.
+                    Lette Little was created for parents who want baby and
+                    toddler clothing for ages 0–5 that feels calm, refined, and
+                    deeply practical. Every piece starts with soft fabric, easy
+                    movement, and a promise to keep little beginnings
+                    beautifully simple.
                 </span>
                 <Link href="/collection">EXPLORE COLLECTION</Link>
             </div>

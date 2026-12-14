@@ -15,16 +15,14 @@ class StorefrontPageController extends Controller
      */
     public function collection(): Response
     {
-        $categories = Category::query()
-            ->active()
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get(['id', 'name', 'slug']);
+        $categories = Category::activeForStorefront();
 
         return Inertia::render('Collection', [
+            'categories' => $categories->map->toStorefront()->values(),
             'meta' => PageMeta::make(
-                title: 'Collection',
-                description: 'Meet the Cloud Beginning collection: dresses, rompers, sets, and sleepwear built around soft, breathable fabric.',
+                title: 'Collection: Baby & Toddler Clothing 0–5 Years',
+                heading: 'Baby & Toddler Clothing Collection',
+                description: 'Explore the LETTE LITTLE collection of baby and toddler clothing for ages 0–5. Koleksi baju bayi dan balita, per kategori.',
                 jsonLd: [
                     '@context' => 'https://schema.org',
                     '@type' => 'ItemList',
@@ -49,7 +47,7 @@ class StorefrontPageController extends Controller
             'faqs' => FaqContent::items(),
             'meta' => PageMeta::make(
                 title: 'FAQ',
-                description: 'Answers to the questions we hear most about Lette Little sizing, fabric, payment, and delivery.',
+                description: 'Answers about Lette Little sizing, care, payment, and delivery. Ukuran baju anak, cara mencuci, dan pengiriman.',
                 jsonLd: FaqContent::jsonLd(),
             ),
         ]);

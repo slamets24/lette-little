@@ -5,6 +5,13 @@ export type Category = {
     intro: string;
 };
 
+export type ServerCategory = {
+    name: string;
+    slug: string;
+    image: string | null;
+    intro: string | null;
+};
+
 export type Product = {
     name: string;
     category: string;
@@ -22,32 +29,52 @@ export type JournalArticle = {
 
 export const asset = (path: string) => `/images/lette/${path}`;
 
+const defaultCategoryImage = asset('stitch-hero.jpg');
+const defaultCategoryIntro =
+    'Baby and toddler clothing for ages 0–5 from LETTE LITTLE.';
+
 export const categories: Category[] = [
     {
         name: 'Dresses',
         slug: 'dresses',
         image: asset('stitch-dresses.jpg'),
-        intro: 'Airy silhouettes for birthdays, family photos, and soft everyday rituals.',
+        intro: 'Dresses for birthdays, family photos, and everyday wear. Dress bayi dan balita.',
     },
     {
         name: 'Rompers',
         slug: 'rompers',
         image: asset('stitch-rompers.jpg'),
-        intro: 'Easy one-piece comfort with breathable fabric and gentle movement.',
+        intro: 'Easy one-piece rompers made for movement and play. Romper bayi dan balita.',
     },
     {
         name: 'Sets',
         slug: 'sets',
         image: asset('stitch-sets.jpg'),
-        intro: 'Coordinated essentials that make dressing simple and gift-ready.',
+        intro: 'Coordinated sets that make dressing simple. Setelan bayi dan balita.',
     },
     {
         name: 'Sleepwear',
         slug: 'sleepwear',
         image: asset('stitch-sleepwear.jpg'),
-        intro: 'Quiet bedtime layers made for warm cuddles and slow mornings.',
+        intro: 'Sleepwear for comfortable bedtimes. Piyama bayi dan balita.',
     },
 ];
+
+/**
+ * Prefer the active categories sent by the server; the static list only
+ * covers an empty catalog.
+ */
+export const resolveCategories = (
+    serverCategories?: ServerCategory[],
+): Category[] =>
+    serverCategories?.length
+        ? serverCategories.map((category) => ({
+              name: category.name,
+              slug: category.slug,
+              image: category.image ?? defaultCategoryImage,
+              intro: category.intro ?? defaultCategoryIntro,
+          }))
+        : categories;
 
 export const products: Product[] = [
     {
@@ -89,8 +116,8 @@ export const products: Product[] = [
 
 export const benefits = [
     {
-        title: 'Soft & Breathable',
-        body: 'Premium fabrics that are gentle on delicate skin.',
+        title: 'Made to Be Comfortable',
+        body: 'Kids clothing designed for easy wear every day.',
     },
     {
         title: 'Thoughtful Design',
@@ -108,9 +135,9 @@ export const benefits = [
 
 export const journalArticles: JournalArticle[] = [
     {
-        title: 'How to Choose Gentle First Layers',
+        title: 'How to Choose Comfortable Everyday Baby & Toddler Clothes',
         excerpt:
-            'A simple guide to breathable fabrics, relaxed fits, and tiny details that help babies feel at ease.',
+            'A simple guide to sizing and relaxed fits for babies and toddlers aged 0–5.',
         date: 'June 18, 2026',
         image: asset('stitch-rompers.jpg'),
     },
@@ -122,9 +149,9 @@ export const journalArticles: JournalArticle[] = [
         image: asset('stitch-story.jpg'),
     },
     {
-        title: 'Packing a Thoughtful Newborn Gift',
+        title: 'Putting Together a Thoughtful Baby or Toddler Gift',
         excerpt:
-            'Our favorite combinations for a soft, useful, and beautiful welcome-home package.',
+            'Our favorite combinations for a useful and beautiful gift for a baby or toddler.',
         date: 'June 5, 2026',
         image: asset('stitch-sets.jpg'),
     },

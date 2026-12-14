@@ -17,7 +17,6 @@ class SitemapController extends Controller
         'shop',
         'collection',
         'about',
-        'journal',
         'size-guide',
         'care-guide',
         'shipping-returns',

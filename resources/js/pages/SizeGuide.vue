@@ -5,9 +5,13 @@ import InfoPage from '@/components/lette/InfoPage.vue';
 <template>
     <InfoPage eyebrow="FIT" title="Size Guide">
         <p>
-            Sizes follow your baby's current height and weight, not age alone.
-            If you are between two sizes, choose the larger one so the piece
-            can be worn a little longer.
+            Sizes follow your baby's or child's current height and weight, not
+            age alone. If you are between two sizes, choose the larger one so
+            the piece can be worn a little longer.
+        </p>
+        <p>
+            Panduan ukuran baju bayi dan balita: ukur tinggi badan anak dan
+            cocokkan dengan size chart di bawah.
         </p>
         <table>
             <thead>
@@ -46,10 +50,11 @@ import InfoPage from '@/components/lette/InfoPage.vue';
             </tbody>
         </table>
         <p>
-            These ranges are a starting point. Each product page lists the
-            sizes actually in stock. For a second opinion, email
+            These ranges are a starting point. Each product page lists the sizes
+            actually in stock. A chart for toddler sizes (2–5 years) will be
+            added once product sizes are final. For a second opinion, email
             <a href="mailto:hello@lettelittle.id">hello@lettelittle.id</a>
-            with your baby's height, weight, and the piece you have in mind.
+            with your child's height, weight, and the piece you have in mind.
         </p>
     </InfoPage>
 </template>

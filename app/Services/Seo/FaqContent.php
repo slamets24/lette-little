@@ -21,7 +21,7 @@ class FaqContent
                 'answer' => [
                     ['text' => 'Use the '],
                     ['text' => 'size guide', 'href' => route('size-guide', absolute: false), 'internal' => true],
-                    ['text' => " and your baby's current height and weight. When you are between sizes, pick the larger one."],
+                    ['text' => " and your child's current height and weight. When you are between sizes, pick the larger one. Untuk memilih ukuran baju anak, ukur tinggi badan anak dan cocokkan dengan size chart."],
                 ],
             ],
             [
@@ -29,7 +29,7 @@ class FaqContent
                 'answer' => [
                     ['text' => 'Cold gentle wash, mild detergent, and line dry in the shade. See the '],
                     ['text' => 'care guide', 'href' => route('care-guide', absolute: false), 'internal' => true],
-                    ['text' => ' for the full notes.'],
+                    ['text' => ' for the full notes. Cara mencuci baju anak: cuci lembut dengan air dingin dan jemur di tempat teduh.'],
                 ],
             ],
             [
@@ -38,6 +38,12 @@ class FaqContent
                     ['text' => 'The product total is paid at checkout. Courier shipping is quoted after we have your address. Read '],
                     ['text' => 'shipping & returns', 'href' => route('shipping-returns', absolute: false), 'internal' => true],
                     ['text' => ' for timing and return rules.'],
+                ],
+            ],
+            [
+                'question' => 'Do you ship across Indonesia?',
+                'answer' => [
+                    ['text' => 'Yes. We ship to the destinations available at checkout. Kami melayani pengiriman ke wilayah Indonesia yang tersedia di checkout.'],
                 ],
             ],
             [
