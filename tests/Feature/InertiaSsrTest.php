@@ -64,6 +64,6 @@ class InertiaSsrTest extends TestCase
         $this->get(route('faq'))
             ->assertOk()
             ->assertDontSee('data-server-rendered', false)
-            ->assertSee('<div id="app"></div>', false);
+            ->assertSee('<div id="app"><div data-seo-fallback', false);
     }
 }

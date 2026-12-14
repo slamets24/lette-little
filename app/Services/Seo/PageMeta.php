@@ -21,7 +21,7 @@ class PageMeta
      * without its query string.
      *
      * @param  array<string, mixed>|null  $jsonLd
-     * @return array{title: string, description: string, image: string, robots: string, canonical: string|null, json_ld: array<string, mixed>|null}
+     * @return array{title: string, heading: string, description: string, image: string, robots: string, canonical: string|null, json_ld: array<string, mixed>|null}
      */
     public static function make(
         ?string $title = null,
@@ -30,11 +30,13 @@ class PageMeta
         bool $noindex = false,
         ?array $jsonLd = null,
         ?string $canonical = null,
+        ?string $heading = null,
     ): array {
         $siteName = config('app.name');
 
         return [
             'title' => $title ? "{$title} - {$siteName}" : $siteName,
+            'heading' => $heading ?? $title ?? $siteName,
             'description' => self::trimDescription($description ?? self::DEFAULT_DESCRIPTION),
             'image' => url($image ?? self::DEFAULT_IMAGE),
             'robots' => $noindex ? 'noindex, nofollow' : 'index, follow',
