@@ -4,14 +4,15 @@ import CloudMark from '@/components/auth/CloudMark.vue';
 
 <template>
     <div class="relative h-full w-full overflow-hidden" aria-hidden="true">
+        <div
+            class="absolute inset-3.5 rounded-[18px] border-2 border-dashed border-[var(--auth-ink)]/40 lg:inset-9 lg:rounded-[30px]"
+        />
         <svg
             viewBox="0 0 400 560"
-            class="absolute inset-0 h-full w-full"
-            preserveAspectRatio="xMidYMid slice"
+            class="absolute inset-0 hidden h-full w-full lg:block"
+            preserveAspectRatio="xMidYMid meet"
             fill="none"
         >
-            <circle cx="90" cy="110" r="150" fill="#AFC5B8" opacity="0.35" />
-            <circle cx="340" cy="470" r="170" fill="#E7B8A6" opacity="0.35" />
             <path
                 d="M40 360q80-40 160 0t160 0"
                 stroke="#5E625B"
@@ -45,13 +46,8 @@ import CloudMark from '@/components/auth/CloudMark.vue';
                 stroke-linecap="round"
             />
         </svg>
-        <CloudMark
-            :size="96"
-            class="auth-float absolute top-[14%] left-[24%]"
-        />
-        <CloudMark
-            :size="48"
-            class="auth-float absolute top-[28%] right-[18%] [animation-delay:-3s]"
-        />
+        <div class="absolute inset-x-0 top-6 flex justify-center lg:top-[14%]">
+            <CloudMark :size="96" class="auth-float" />
+        </div>
     </div>
 </template>

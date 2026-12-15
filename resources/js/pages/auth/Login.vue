@@ -11,7 +11,8 @@ import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Welcome back, Bunda',
+        eyebrow: 'Good to see you again',
+        title: 'Welcome back',
         description: 'A little space for your Lette Little account.',
     },
 });

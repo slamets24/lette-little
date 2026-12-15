@@ -10,6 +10,7 @@ const FORWARD = 1;
 const BACKWARD = -1;
 
 defineProps<{
+    eyebrow?: string;
     title?: string;
     description?: string;
 }>();
@@ -34,17 +35,22 @@ watch(
 
 <template>
     <div
-        class="auth-storybook min-h-svh lg:grid lg:grid-cols-[42fr_58fr]"
+        class="auth-storybook min-h-svh lg:grid lg:grid-cols-[43fr_57fr] lg:gap-9 lg:p-11"
         :style="{ '--auth-direction': direction }"
     >
-        <aside class="hidden bg-[#efe6da] lg:block" aria-hidden="true">
+        <aside
+            class="relative h-40 overflow-hidden rounded-b-[30px] bg-[var(--auth-sage)] lg:h-auto lg:min-h-[640px] lg:rounded-[36px] max-[480px]:[@media(max-height:700px)]:hidden"
+            aria-hidden="true"
+        >
             <AuthIllustration />
         </aside>
 
         <main
-            class="flex min-h-svh items-center px-5 py-8 sm:px-10 lg:px-[10vw]"
+            class="flex items-center px-5 py-6 sm:px-10 lg:justify-center lg:p-0"
         >
-            <div class="mx-auto w-full max-w-[440px] lg:mx-0">
+            <div
+                class="auth-card mx-auto w-full max-w-[540px] rounded-[24px] bg-[var(--auth-ivory)] px-[22px] py-7 sm:px-12 sm:py-12 lg:rounded-[32px] lg:px-[62px] lg:py-[58px]"
+            >
                 <Link
                     :href="home()"
                     class="auth-link mb-8 inline-flex items-center gap-2 no-underline"
@@ -59,19 +65,21 @@ watch(
 
                 <Transition name="auth-page" mode="out-in">
                     <div :key="page.component">
+                        <p
+                            v-if="eyebrow"
+                            class="mb-3 text-[13px] tracking-[0.12em] uppercase"
+                        >
+                            {{ eyebrow }}
+                        </p>
                         <h1
-                            class="auth-heading text-3xl leading-tight font-semibold text-[var(--auth-ink)] sm:text-4xl"
+                            class="auth-heading text-4xl leading-tight font-semibold text-[var(--auth-ink)] sm:text-5xl"
                         >
                             {{ title }}
                         </h1>
-                        <p class="mt-2 mb-8 text-base">{{ description }}</p>
+                        <p class="mt-3 mb-8 text-base">{{ description }}</p>
                         <slot />
                     </div>
                 </Transition>
-
-                <p class="mt-10 text-sm text-[var(--auth-ink)]/70">
-                    Made light. Made gentle.
-                </p>
             </div>
         </main>
     </div>
