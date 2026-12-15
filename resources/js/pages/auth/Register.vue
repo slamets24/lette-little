@@ -20,9 +20,8 @@ const props = defineProps<{
 
 defineOptions({
     layout: {
-        eyebrow: 'A gentle beginning',
         title: 'Create your account',
-        description: 'Save your little favourites in one place.',
+        description: 'Save favourites and check out faster.',
     },
 });
 

@@ -94,8 +94,14 @@ defineExpose({ runValidation, markTouched: () => (touched.value = true) });
             class="auth-message"
             :role="error ? 'alert' : undefined"
         >
-            <template v-if="error">{{ error }}</template>
-            <template v-else-if="isValid">Looks good.</template>
+            <template v-if="error">
+                <span class="auth-message-icon" aria-hidden="true">!</span>
+                {{ error }}
+            </template>
+            <template v-else-if="isValid">
+                <span class="auth-message-icon" aria-hidden="true">✓</span>
+                Looks good.
+            </template>
             <template v-else-if="helper">{{ helper }}</template>
         </p>
     </div>

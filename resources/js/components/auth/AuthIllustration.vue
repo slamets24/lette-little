@@ -1,53 +1,28 @@
-<script setup lang="ts">
-import CloudMark from '@/components/auth/CloudMark.vue';
-</script>
-
 <template>
     <div class="relative h-full w-full overflow-hidden" aria-hidden="true">
-        <div
-            class="absolute inset-3.5 rounded-[18px] border-2 border-dashed border-[var(--auth-ink)]/40 lg:inset-9 lg:rounded-[30px]"
-        />
-        <svg
-            viewBox="0 0 400 560"
-            class="absolute inset-0 hidden h-full w-full lg:block"
-            preserveAspectRatio="xMidYMid meet"
-            fill="none"
+        <div class="absolute inset-4 lg:inset-12" />
+        <p
+            class="auth-serif absolute inset-x-0 top-6 m-0 text-center text-xl leading-tight text-[var(--auth-taupe)] lg:top-[70px] lg:text-[34px]"
         >
-            <path
-                d="M40 360q80-40 160 0t160 0"
-                stroke="#5E625B"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-dasharray="2 9"
-            />
-            <path
-                d="M120 300h160"
-                stroke="#5E625B"
-                stroke-width="2"
-                stroke-linecap="round"
-            />
-            <path
-                d="M200 300v-14"
-                stroke="#5E625B"
-                stroke-width="2"
-                stroke-linecap="round"
-            />
-            <path
-                d="M150 318l-18 8 8 44 16-6 4 40h80l4-40 16 6 8-44-18-8q-14 20-50 20t-50-20z"
-                fill="#D9C7B8"
-                stroke="#5E625B"
-                stroke-width="2"
-                stroke-linejoin="round"
-            />
-            <path
-                d="M178 390h44"
-                stroke="#E7B8A6"
-                stroke-width="4"
-                stroke-linecap="round"
-            />
-        </svg>
-        <div class="absolute inset-x-0 top-6 flex justify-center lg:top-[14%]">
-            <CloudMark :size="96" class="auth-float" />
-        </div>
+            A little space for
+            <b class="block text-2xl font-semibold lg:text-[40px]">
+                little days
+            </b>
+        </p>
+        <img
+            src="/images/lette/auth/kemeja-sticker.webp"
+            alt=""
+            width="1000"
+            height="780"
+            class="auth-sticker absolute top-[67%] left-1/2 w-[56%] -translate-x-1/2 -translate-y-1/2 -rotate-3 lg:top-[51%] lg:w-[74%]"
+        />
+        <div
+            class="auth-pin absolute top-[50%] left-1/2 size-[22px] -translate-x-1/2 rounded-full lg:top-[30%] lg:size-[34px]"
+        />
+        <p
+            class="auth-serif absolute inset-x-0 bottom-14 hidden text-center text-[22px] text-[var(--auth-taupe)] italic lg:block"
+        >
+            Made light. Made gentle.
+        </p>
     </div>
 </template>

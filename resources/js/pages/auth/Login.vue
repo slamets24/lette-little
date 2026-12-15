@@ -11,9 +11,8 @@ import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
-        eyebrow: 'Good to see you again',
         title: 'Welcome back',
-        description: 'A little space for your Lette Little account.',
+        description: 'Log in to see your little favourites.',
     },
 });
 
@@ -89,7 +88,7 @@ function validateAll(): boolean {
             <Link
                 v-if="canResetPassword"
                 :href="request()"
-                class="auth-link inline-flex min-h-11 items-center"
+                class="auth-link relative inline-block before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']"
             >
                 Forgot password?
             </Link>
