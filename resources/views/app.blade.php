@@ -63,6 +63,8 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         @if ($isStorefront)
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+        @elseif (Illuminate\Support\Str::startsWith($page['component'], 'auth/'))
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
         @else
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
         @endif

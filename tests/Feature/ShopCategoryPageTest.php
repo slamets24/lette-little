@@ -94,7 +94,9 @@ class ShopCategoryPageTest extends TestCase
             ->assertDontSee('fonts.bunny.net', false);
 
         $this->get(route('login'))
-            ->assertSee('family=Instrument+Sans', false)
+            ->assertSee('family=Fraunces', false)
+            ->assertSee('family=DM+Sans', false)
+            ->assertDontSee('Instrument', false)
             ->assertDontSee('Be+Vietnam', false)
             ->assertDontSee('fonts.bunny.net', false);
     }

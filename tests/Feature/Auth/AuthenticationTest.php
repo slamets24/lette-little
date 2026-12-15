@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -101,5 +102,37 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertTooManyRequests();
+    }
+
+    public function test_login_screen_tells_the_form_whether_password_reset_is_available()
+    {
+        $this->get(route('login'))->assertInertia(
+            fn (Assert $page) => $page
+                ->component('auth/Login')
+                ->has('canResetPassword')
+        );
+    }
+
+    public function test_login_requires_email_and_password()
+    {
+        $this->post(route('login.store'), [])
+            ->assertSessionHasErrors(['email', 'password']);
+
+        $this->assertGuest();
+    }
+
+    public function test_authenticated_users_cannot_open_the_login_screen()
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('login'))
+            ->assertRedirect();
+    }
+
+    public function test_auth_pages_load_the_brand_fonts()
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('family=Fraunces', false)
+            ->assertSee('family=DM+Sans', false);
     }
 }
