@@ -3,6 +3,7 @@ import { Form, Head, Link } from '@inertiajs/vue3';
 import { computed, reactive, useTemplateRef } from 'vue';
 import AuthField from '@/components/auth/AuthField.vue';
 import AuthSubmitButton from '@/components/auth/AuthSubmitButton.vue';
+import GoogleSignIn from '@/components/auth/GoogleSignIn.vue';
 import PasswordStrength from '@/components/auth/PasswordStrength.vue';
 import {
     parsePasswordRules,
@@ -16,12 +17,14 @@ import { store } from '@/routes/register';
 
 const props = defineProps<{
     passwordRules: string;
+    googleEnabled: boolean;
 }>();
 
 defineOptions({
     layout: {
         title: 'Create your account',
-        description: 'Save favourites and check out faster.',
+        description:
+            'Save favourites and check out faster. New here? Google creates your account in one tap.',
     },
 });
 
@@ -62,6 +65,8 @@ function validateAll(): boolean {
 
 <template>
     <Head title="Register" />
+
+    <GoogleSignIn :enabled="googleEnabled" />
 
     <Form
         v-bind="store.form()"

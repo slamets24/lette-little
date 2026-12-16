@@ -3,7 +3,7 @@ import { Form, Head, Link } from '@inertiajs/vue3';
 import { computed, reactive, useTemplateRef } from 'vue';
 import AuthField from '@/components/auth/AuthField.vue';
 import AuthSubmitButton from '@/components/auth/AuthSubmitButton.vue';
-import PasskeyVerify from '@/components/PasskeyVerify.vue';
+import GoogleSignIn from '@/components/auth/GoogleSignIn.vue';
 import { validateEmail, validateRequiredPassword } from '@/lib/authValidation';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
@@ -19,6 +19,8 @@ defineOptions({
 defineProps<{
     status?: string;
     canResetPassword: boolean;
+    googleEnabled: boolean;
+    googleError?: string;
 }>();
 
 const values = reactive({ email: '', password: '' });
@@ -44,7 +46,7 @@ function validateAll(): boolean {
 <template>
     <Head title="Log in" />
 
-    <PasskeyVerify class="mb-6" />
+    <GoogleSignIn :enabled="googleEnabled" :error="googleError" />
 
     <Form
         v-bind="store.form()"

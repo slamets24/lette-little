@@ -457,6 +457,57 @@
     color: var(--auth-muted);
 }
 
+.auth-storybook .auth-google {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 56px;
+    font-weight: 600;
+    color: var(--lette-ink);
+    text-decoration: none;
+    background: #fff;
+    border: 1.5px solid var(--auth-line);
+    border-radius: 18px;
+    box-shadow: 0 4px 10px rgb(108 91 78 / 7%);
+    transition: background-color var(--auth-duration);
+}
+
+.auth-storybook .auth-google:hover {
+    background: var(--lette-surface);
+}
+
+.auth-storybook .auth-google:focus-visible {
+    outline: 3px solid var(--auth-sage);
+    outline-offset: 3px;
+}
+
+.auth-storybook .auth-google-error {
+    margin-top: 10px;
+    font-size: 0.875rem;
+    color: var(--auth-error);
+}
+
+.auth-storybook .auth-divider {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 20px 0 18px;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--auth-muted);
+    text-transform: uppercase;
+}
+
+.auth-storybook .auth-divider::before,
+.auth-storybook .auth-divider::after {
+    flex: 1;
+    height: 1px;
+    content: '';
+    background: var(--auth-line);
+}
+
 .auth-page-enter-active,
 .auth-page-leave-active {
     transition:

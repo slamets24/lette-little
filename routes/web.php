@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\AiChatController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CartImportController;
 use App\Http\Controllers\CartItemController;
@@ -54,6 +55,11 @@ foreach ($storefrontPages as [$uri, $component, $name, $title, $description]) {
         'meta' => PageMeta::make(title: $title, description: $description),
     ])->name($name);
 }
+
+Route::middleware('guest')->prefix('auth/google')->group(function () {
+    Route::get('/', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
+    Route::get('callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
+});
 
 Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
