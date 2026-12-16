@@ -1,25 +1,63 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
-import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { Form, Head, Link } from '@inertiajs/vue3';
+import { computed, reactive, useTemplateRef } from 'vue';
+import AuthField from '@/components/auth/AuthField.vue';
+import AuthSubmitButton from '@/components/auth/AuthSubmitButton.vue';
+import PasswordStrength from '@/components/auth/PasswordStrength.vue';
+import {
+    parsePasswordRules,
+    validateEmail,
+    validateName,
+    validateNewPassword,
+    validatePasswordConfirmation,
+} from '@/lib/authValidation';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
-defineProps<{
+const props = defineProps<{
     passwordRules: string;
 }>();
 
 defineOptions({
     layout: {
-        title: 'Create customer account',
-        description: 'Signup is for customers. Admin accounts are created by superadmin.',
+        title: 'Create your account',
+        description: 'Save favourites and check out faster.',
     },
 });
+
+const requirements = computed(() => parsePasswordRules(props.passwordRules));
+const values = reactive({
+    name: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
+});
+const fieldNames = ['name', 'email', 'password', 'confirmation'] as const;
+const fields = {
+    name: useTemplateRef('nameField'),
+    email: useTemplateRef('emailField'),
+    password: useTemplateRef('passwordField'),
+    confirmation: useTemplateRef('confirmationField'),
+};
+
+const validatePassword = (value: string) =>
+    validateNewPassword(value, requirements.value);
+const validateConfirmation = (value: string) =>
+    validatePasswordConfirmation(value, values.password);
+
+function validateAll(): boolean {
+    fieldNames.forEach((name) => {
+        fields[name].value?.markTouched();
+        fields[name].value?.runValidation();
+    });
+
+    return (
+        validateName(values.name) === null &&
+        validateEmail(values.email) === null &&
+        validatePassword(values.password) === null &&
+        validateConfirmation(values.password_confirmation) === null
+    );
+}
 </script>
 
 <template>
@@ -28,87 +66,79 @@ defineOptions({
     <Form
         v-bind="store.form()"
         :reset-on-success="['password', 'password_confirmation']"
+        :on-before="validateAll"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
+        class="flex flex-col gap-4"
+        novalidate
     >
-        <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="name">Name</Label>
-                <Input
-                    id="name"
-                    type="text"
-                    required
-                    autofocus
-                    :tabindex="1"
-                    autocomplete="name"
-                    name="name"
-                    placeholder="Full name"
-                />
-                <InputError :message="errors.name" />
-            </div>
+        <AuthField
+            id="name"
+            ref="nameField"
+            v-model="values.name"
+            name="name"
+            label="Name"
+            autocomplete="name"
+            placeholder="Your name"
+            :validate="validateName"
+            :server-error="errors.name"
+            autofocus
+        />
 
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    required
-                    :tabindex="2"
-                    autocomplete="email"
-                    name="email"
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
+        <AuthField
+            id="email"
+            ref="emailField"
+            v-model="values.email"
+            name="email"
+            type="email"
+            label="Email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            :validate="validateEmail"
+            :server-error="errors.email"
+        />
 
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    required
-                    :tabindex="3"
-                    autocomplete="new-password"
-                    name="password"
-                    placeholder="Password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    required
-                    :tabindex="4"
-                    autocomplete="new-password"
-                    name="password_confirmation"
-                    placeholder="Confirm password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password_confirmation" />
-            </div>
-
-            <Button
-                type="submit"
-                class="mt-2 w-full"
-                tabindex="5"
-                :disabled="processing"
-                data-test="register-user-button"
-            >
-                <Spinner v-if="processing" />
-                Create customer account
-            </Button>
+        <div>
+            <AuthField
+                id="password"
+                ref="passwordField"
+                v-model="values.password"
+                name="password"
+                type="password"
+                label="Password"
+                autocomplete="new-password"
+                :validate="validatePassword"
+                :server-error="errors.password"
+            />
+            <PasswordStrength
+                :password="values.password"
+                :requirements="requirements"
+            />
         </div>
 
-        <div class="text-center text-sm text-muted-foreground">
+        <AuthField
+            id="password_confirmation"
+            ref="confirmationField"
+            v-model="values.password_confirmation"
+            name="password_confirmation"
+            type="password"
+            label="Confirm password"
+            autocomplete="new-password"
+            :validate="validateConfirmation"
+            :server-error="errors.password_confirmation"
+        />
+
+        <AuthSubmitButton
+            :processing="processing"
+            label="Create account"
+            loading-label="Creating your account…"
+            data-test="register-user-button"
+        />
+
+        <p class="auth-status" aria-live="polite" :aria-busy="processing" />
+
+        <p class="text-center">
             Already have an account?
-            <TextLink
-                :href="login()"
-                class="underline underline-offset-4"
-                :tabindex="6"
-                >Log in</TextLink
-            >
-        </div>
+            <Link :href="login()" class="auth-link">Log in</Link>
+        </p>
     </Form>
 </template>

@@ -218,3 +218,280 @@
         @apply bg-background text-foreground;
     }
 }
+
+/*
+ * Soft Storybook auth theme. Scoped to .auth-storybook so the admin and
+ * storefront palettes stay untouched.
+ */
+.auth-storybook {
+    --auth-brand: var(--lette-brand);
+    --auth-text: var(--lette-brand);
+    --auth-muted: #8b8c84;
+    --auth-sage: #c9d6cc;
+    --auth-sage-deep: #6f8f7e;
+    --auth-peach: #e7b8a6;
+    --auth-error: var(--lette-danger);
+    --auth-success: var(--lette-success);
+    --auth-line: var(--lette-line);
+    --auth-duration: 200ms;
+
+    font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    color: var(--auth-text);
+    background: var(--lette-canvas);
+}
+
+.auth-storybook .auth-heading,
+.auth-storybook .auth-wordmark {
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+}
+
+.auth-storybook .auth-board {
+    background: var(--lette-sand);
+}
+
+.auth-storybook .auth-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--auth-brand);
+}
+
+.auth-storybook .auth-input {
+    width: 100%;
+    height: 56px;
+    padding: 0 18px;
+    font-size: 1rem;
+    color: var(--auth-brand);
+    background: #fff;
+    border: 1.5px solid var(--auth-line);
+    border-radius: 16px;
+    outline: none;
+    transition:
+        border-color var(--auth-duration),
+        box-shadow var(--auth-duration);
+}
+
+.auth-storybook .auth-input::placeholder {
+    color: #b9b3a8;
+}
+
+.auth-storybook .auth-input:focus-visible {
+    border-color: var(--auth-sage-deep);
+    box-shadow: 0 0 0 5px rgb(175 197 184 / 33%);
+}
+
+.auth-storybook .auth-input:read-only {
+    color: var(--auth-muted);
+    background: #f1ece3;
+}
+
+.auth-storybook [data-state='error'] .auth-input {
+    background: #fff7f5;
+    border-color: var(--auth-error);
+    box-shadow: 0 0 0 5px rgb(231 184 166 / 33%);
+}
+
+.auth-storybook [data-state='valid'] .auth-input {
+    border-color: var(--auth-sage-deep);
+}
+
+.auth-storybook .auth-message {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 1.5rem;
+    margin-top: 6px;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+}
+
+.auth-storybook .auth-message-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    border-radius: 50%;
+}
+
+.auth-storybook [data-state='error'] .auth-message {
+    color: var(--auth-error);
+}
+
+.auth-storybook [data-state='error'] .auth-message-icon {
+    background: var(--auth-error);
+}
+
+.auth-storybook [data-state='valid'] .auth-message {
+    color: var(--auth-success);
+}
+
+.auth-storybook [data-state='valid'] .auth-message-icon {
+    background: var(--auth-success);
+}
+
+.auth-storybook .auth-eye {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--auth-brand);
+    border-radius: 12px;
+    transform: translateY(-50%);
+}
+
+.auth-storybook .auth-eye:focus-visible,
+.auth-storybook .auth-link:focus-visible,
+.auth-storybook .auth-check input:focus-visible {
+    outline: 3px solid var(--auth-sage);
+    outline-offset: 3px;
+}
+
+.auth-storybook .auth-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 58px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--lette-canvas);
+    background: var(--auth-brand);
+    border-radius: 18px;
+    outline: none;
+    box-shadow: 0 10px 20px rgb(108 91 78 / 20%);
+    transition:
+        background-color var(--auth-duration),
+        transform 120ms;
+}
+
+.auth-storybook .auth-button:hover:not(:disabled) {
+    background: #594b40;
+}
+
+.auth-storybook .auth-button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.auth-storybook .auth-button:focus-visible {
+    outline: 3px solid var(--auth-sage);
+    outline-offset: 3px;
+}
+
+.auth-storybook .auth-button:disabled {
+    cursor: progress;
+    opacity: 0.85;
+}
+
+.auth-storybook .auth-link {
+    font-weight: 600;
+    color: var(--auth-brand);
+    text-decoration: none;
+    border-bottom: 1.5px solid var(--auth-peach);
+}
+
+.auth-storybook .auth-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.auth-storybook .auth-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--auth-brand);
+}
+
+.auth-storybook .auth-status {
+    min-height: 1.5rem;
+    font-size: 0.9375rem;
+}
+
+.auth-storybook .auth-status[data-tone='success'] {
+    color: var(--auth-success);
+    font-weight: 500;
+}
+
+.auth-storybook .auth-strength-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--auth-line);
+    border-radius: 6px;
+    transition: background-color var(--auth-duration);
+}
+
+.auth-storybook .auth-strength-bar.is-on {
+    background: var(--auth-sage);
+}
+
+.auth-storybook [data-level='3'] .auth-strength-bar.is-on {
+    background: var(--auth-sage-deep);
+}
+
+.auth-storybook .auth-strength-label {
+    margin-top: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--auth-brand);
+}
+
+.auth-storybook .auth-criteria {
+    margin-top: 4px;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--auth-muted);
+}
+
+.auth-page-enter-active,
+.auth-page-leave-active {
+    transition:
+        opacity 200ms ease,
+        transform 200ms ease;
+}
+
+.auth-page-enter-from {
+    opacity: 0;
+    transform: translateX(calc(var(--auth-direction, 1) * 24px));
+}
+
+.auth-page-leave-to {
+    opacity: 0;
+    transform: translateX(calc(var(--auth-direction, 1) * -24px));
+}
+
+@media (min-width: 1024px) {
+    .auth-storybook .auth-button {
+        height: 56px;
+    }
+
+    .auth-storybook .auth-input {
+        height: 54px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-storybook * {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .auth-page-enter-from,
+    .auth-page-leave-to {
+        transform: none;
+    }
+}

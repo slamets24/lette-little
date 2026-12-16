@@ -1,22 +1,18 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
+import { Form, Head, Link } from '@inertiajs/vue3';
+import { computed, reactive, useTemplateRef } from 'vue';
+import AuthField from '@/components/auth/AuthField.vue';
+import AuthSubmitButton from '@/components/auth/AuthSubmitButton.vue';
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
-import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { validateEmail, validateRequiredPassword } from '@/lib/authValidation';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Customer & admin login',
-        description: 'Customers continue to orders. Admin team opens the dashboard.',
+        title: 'Welcome back',
+        description: 'Log in to see your little favourites.',
     },
 });
 
@@ -24,87 +20,100 @@ defineProps<{
     status?: string;
     canResetPassword: boolean;
 }>();
+
+const values = reactive({ email: '', password: '' });
+const emailField = useTemplateRef('emailField');
+const passwordField = useTemplateRef('passwordField');
+
+const hasClientErrors = computed(
+    () =>
+        validateEmail(values.email) !== null ||
+        validateRequiredPassword(values.password) !== null,
+);
+
+function validateAll(): boolean {
+    emailField.value?.markTouched();
+    passwordField.value?.markTouched();
+    emailField.value?.runValidation();
+    passwordField.value?.runValidation();
+
+    return !hasClientErrors.value;
+}
 </script>
 
 <template>
     <Head title="Log in" />
 
-    <div
-        v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
-    >
-        {{ status }}
-    </div>
-
-    <PasskeyVerify />
+    <PasskeyVerify class="mb-6" />
 
     <Form
         v-bind="store.form()"
         :reset-on-success="['password']"
+        :on-before="validateAll"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
+        class="flex flex-col gap-4"
+        novalidate
     >
-        <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    required
-                    autofocus
-                    :tabindex="1"
-                    autocomplete="email"
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
+        <AuthField
+            id="email"
+            ref="emailField"
+            v-model="values.email"
+            name="email"
+            type="email"
+            label="Email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            :validate="validateEmail"
+            :server-error="errors.email"
+            autofocus
+        />
 
-            <div class="grid gap-2">
-                <div class="flex items-center justify-between">
-                    <Label for="password">Password</Label>
-                    <TextLink
-                        v-if="canResetPassword"
-                        :href="request()"
-                        class="text-sm"
-                        :tabindex="5"
-                    >
-                        Forgot your password?
-                    </TextLink>
-                </div>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    required
-                    :tabindex="2"
-                    autocomplete="current-password"
-                    placeholder="Password"
-                />
-                <InputError :message="errors.password" />
-            </div>
+        <AuthField
+            id="password"
+            ref="passwordField"
+            v-model="values.password"
+            name="password"
+            type="password"
+            label="Password"
+            autocomplete="current-password"
+            :validate="validateRequiredPassword"
+            :server-error="errors.password"
+        />
 
-            <div class="flex items-center justify-between">
-                <Label for="remember" class="flex items-center space-x-3">
-                    <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Remember me</span>
-                </Label>
-            </div>
-
-            <Button
-                type="submit"
-                class="mt-4 w-full"
-                :tabindex="4"
-                :disabled="processing"
-                data-test="login-button"
+        <div class="flex flex-wrap items-center justify-between gap-x-4">
+            <label class="auth-check">
+                <input type="checkbox" name="remember" />
+                Remember me
+            </label>
+            <Link
+                v-if="canResetPassword"
+                :href="request()"
+                class="auth-link relative inline-block before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']"
             >
-                <Spinner v-if="processing" />
-                Log in
-            </Button>
+                Forgot password?
+            </Link>
         </div>
 
-        <div class="text-center text-sm text-muted-foreground">
-            Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
-        </div>
+        <AuthSubmitButton
+            :processing="processing"
+            label="Log in"
+            loading-label="Signing you in…"
+            data-test="login-button"
+        />
+
+        <p
+            class="auth-status"
+            :role="status ? 'status' : undefined"
+            aria-live="polite"
+            :aria-busy="processing"
+            data-tone="success"
+        >
+            {{ status }}
+        </p>
+
+        <p class="text-center">
+            New here?
+            <Link :href="register()" class="auth-link">Create an account</Link>
+        </p>
     </Form>
 </template>
