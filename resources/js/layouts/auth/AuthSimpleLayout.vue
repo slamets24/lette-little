@@ -33,44 +33,39 @@ watch(
 
 <template>
     <div
-        class="auth-storybook min-h-svh lg:grid lg:grid-cols-2"
+        class="auth-storybook flex min-h-svh flex-col lg:grid lg:grid-cols-2"
         :style="{ '--auth-direction': direction }"
     >
-        <aside class="auth-board h-[300px] lg:h-auto" aria-hidden="true">
+        <aside
+            class="auth-board h-[190px] flex-none lg:h-auto"
+            aria-hidden="true"
+        >
             <AuthIllustration />
         </aside>
 
         <main
-            class="flex items-center justify-center px-[22px] pt-7 pb-10 lg:p-12"
+            class="relative -mt-[22px] flex flex-1 justify-center rounded-t-[30px] bg-[var(--lette-canvas)] px-[22px] pt-[30px] pb-9 shadow-[0_-8px_24px_rgb(108_91_78/8%)] lg:mt-0 lg:items-center lg:rounded-none lg:p-12 lg:shadow-none"
         >
             <div class="w-full max-w-[420px]">
-                <Link
-                    :href="home()"
-                    class="mb-6 inline-flex items-center gap-2.5 lg:mb-11"
-                >
+                <Link :href="home()" class="mb-11 hidden lg:inline-block">
                     <img
-                        src="/images/lette/auth/cloud-saku.webp"
-                        alt=""
-                        width="46"
-                        height="26"
-                        class="w-[38px] rounded-md lg:w-[46px]"
+                        src="/images/lette/logo-navbar.png"
+                        alt="Lette Little"
+                        width="68"
+                        height="44"
+                        class="h-11 w-auto"
                     />
-                    <span
-                        class="auth-wordmark text-base font-semibold tracking-[0.16em] text-[var(--auth-taupe)] lg:text-[19px]"
-                    >
-                        LETTE LITTLE
-                    </span>
                 </Link>
 
                 <Transition name="auth-page" mode="out-in">
                     <div :key="page.component">
                         <h1
-                            class="auth-heading text-[34px] leading-[1.1] text-[var(--auth-ink)] lg:text-5xl"
+                            class="auth-heading text-[30px] leading-[1.1] text-[var(--lette-brand)] lg:text-5xl"
                         >
                             {{ title }}
                         </h1>
                         <p
-                            class="mt-2.5 mb-6 text-[15px] text-[var(--auth-muted)] lg:mb-8 lg:text-base"
+                            class="mt-1.5 mb-[22px] text-[15px] text-[var(--lette-muted)] lg:mt-2.5 lg:mb-8 lg:text-base"
                         >
                             {{ description }}
                         </p>
