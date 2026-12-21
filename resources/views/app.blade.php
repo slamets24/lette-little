@@ -49,6 +49,11 @@
         <meta property="og:description" content="{{ $meta['description'] ?? '' }}">
         <meta property="og:url" content="{{ $canonical }}">
         <meta property="og:image" content="{{ $meta['image'] ?? '' }}">
+        <meta property="og:image:alt" content="{{ $meta['image_alt'] ?? '' }}">
+        @if (! empty($meta['image_width']))
+            <meta property="og:image:width" content="{{ $meta['image_width'] }}">
+            <meta property="og:image:height" content="{{ $meta['image_height'] }}">
+        @endif
         <meta name="twitter:card" content="summary_large_image">
 
         @if (! empty($meta['json_ld']))
@@ -70,7 +75,7 @@
         @endif
 
         @if ($page['component'] === 'Welcome')
-            <link rel="preload" as="image" href="/images/lette/stitch-hero.jpg" fetchpriority="high">
+            <link rel="preload" as="image" href="/images/lette/hero-logo.webp" fetchpriority="high">
         @endif
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import CategoryArtwork from '@/components/lette/CategoryArtwork.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
 import { resolveCategories } from '@/data/lette';
 import type { ServerCategory } from '@/data/lette';
@@ -33,10 +34,17 @@ const categories = computed(() => resolveCategories(props.categories));
                 class="collection-card"
             >
                 <img
+                    v-if="category.image"
                     :src="category.image"
                     :alt="category.name"
                     width="166"
                     height="166"
+                />
+                <CategoryArtwork
+                    v-else
+                    :name="category.name"
+                    :slug="category.slug"
+                    aria-hidden="true"
                 />
                 <div>
                     <span>{{ category.name }}</span>
@@ -99,6 +107,14 @@ const categories = computed(() => resolveCategories(props.categories));
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.collection-card .category-artwork {
+    display: flex;
+    height: 100%;
+    padding: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
 }
 
 .collection-card div {

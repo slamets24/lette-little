@@ -25,6 +25,25 @@ class SeoMetaTest extends TestCase
             ->assertSee('"@type":"WebSite"', false);
     }
 
+    public function test_home_uses_branded_default_social_image_with_alt_and_size(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('property="og:image" content="'.url('/images/lette/og-default.jpg').'"', false)
+            ->assertSee('property="og:image:alt"', false)
+            ->assertSee('property="og:image:width" content="1200"', false)
+            ->assertSee('property="og:image:height" content="630"', false);
+    }
+
+    public function test_default_social_image_exists_and_is_light_enough_to_share(): void
+    {
+        $path = public_path('images/lette/og-default.jpg');
+
+        $this->assertFileExists($path);
+        $this->assertSame([1200, 630], array_slice(getimagesize($path), 0, 2));
+        $this->assertLessThanOrEqual(300 * 1024, filesize($path));
+    }
+
     public function test_shop_renders_its_own_description(): void
     {
         $this->get(route('shop'))
