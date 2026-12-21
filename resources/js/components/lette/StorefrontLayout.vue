@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import {
-    Mail,
-    Menu,
-    Search,
-    ShoppingBag,
-    UserRound,
-    X,
-} from '@lucide/vue';
+import { Mail, Menu, Search, ShoppingBag, UserRound, X } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import LazyAIChatBubble from '@/components/LazyAIChatBubble.vue';
 import {
@@ -280,14 +273,14 @@ onBeforeUnmount(() => {
                             href="https://instagram.com/lettelittle.id"
                             aria-label="Instagram"
                             ><img
-                                src="/images/lette/instagram-logo.png"
+                                src="/images/lette/instagram.webp"
                                 alt=""
                                 width="96"
                                 height="96"
                         /></a>
                         <a href="https://facebook.com" aria-label="Facebook"
                             ><img
-                                src="/images/lette/facebook.png"
+                                src="/images/lette/facebook.webp"
                                 alt=""
                                 width="96"
                                 height="96"

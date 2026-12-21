@@ -1,7 +1,7 @@
 export type Category = {
     name: string;
     slug: string;
-    image: string;
+    image: string | null;
     intro: string;
 };
 
@@ -29,7 +29,7 @@ export type JournalArticle = {
 
 export const asset = (path: string) => `/images/lette/${path}`;
 
-const defaultCategoryImage = asset('stitch-hero.jpg');
+const legacyPlaceholderPrefix = '/images/lette/stitch-';
 const defaultCategoryIntro =
     'Baby and toddler clothing for ages 0–5 from LETTE LITTLE.';
 
@@ -37,28 +37,35 @@ export const categories: Category[] = [
     {
         name: 'Dresses',
         slug: 'dresses',
-        image: asset('stitch-dresses.jpg'),
+        image: null,
         intro: 'Dresses for birthdays, family photos, and everyday wear. Dress bayi dan balita.',
     },
     {
         name: 'Rompers',
         slug: 'rompers',
-        image: asset('stitch-rompers.jpg'),
+        image: null,
         intro: 'Easy one-piece rompers made for movement and play. Romper bayi dan balita.',
     },
     {
         name: 'Sets',
         slug: 'sets',
-        image: asset('stitch-sets.jpg'),
+        image: null,
         intro: 'Coordinated sets that make dressing simple. Setelan bayi dan balita.',
     },
     {
         name: 'Sleepwear',
         slug: 'sleepwear',
-        image: asset('stitch-sleepwear.jpg'),
+        image: null,
         intro: 'Sleepwear for comfortable bedtimes. Piyama bayi dan balita.',
     },
 ];
+
+/**
+ * Categories without an uploaded photo (or still pointing at the old
+ * placeholder photos) render an illustrated card instead.
+ */
+const usableCategoryImage = (image: string | null): string | null =>
+    image && !image.startsWith(legacyPlaceholderPrefix) ? image : null;
 
 /**
  * Prefer the active categories sent by the server; the static list only
@@ -71,7 +78,7 @@ export const resolveCategories = (
         ? serverCategories.map((category) => ({
               name: category.name,
               slug: category.slug,
-              image: category.image ?? defaultCategoryImage,
+              image: usableCategoryImage(category.image),
               intro: category.intro ?? defaultCategoryIntro,
           }))
         : categories;

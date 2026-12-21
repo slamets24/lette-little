@@ -2,6 +2,8 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { Cloud, Gift, Heart, Leaf, Package } from '@lucide/vue';
 import { computed } from 'vue';
+import CategoryArtwork from '@/components/lette/CategoryArtwork.vue';
+import CloudOutline from '@/components/lette/CloudOutline.vue';
 import ProductCard from '@/components/lette/ProductCard.vue';
 import type { ProductCardProduct } from '@/components/lette/ProductCard.vue';
 import StorefrontLayout from '@/components/lette/StorefrontLayout.vue';
@@ -18,14 +20,6 @@ const props = defineProps<{
 const categories = computed(() => resolveCategories(props.categories));
 
 const benefitIcons = [Leaf, Cloud, Heart, Gift];
-const instagramImages = [
-    asset('stitch-dresses.jpg'),
-    asset('stitch-rompers.jpg'),
-    asset('stitch-sets.jpg'),
-    asset('stitch-product-luna.jpg'),
-    asset('stitch-story.jpg'),
-    asset('stitch-insta-clouds.jpg'),
-];
 </script>
 
 <template>
@@ -35,14 +29,10 @@ const instagramImages = [
         />
 
         <section class="home-hero">
-            <img
-                :src="asset('stitch-hero.jpg')"
-                alt="LETTE LITTLE baby and toddler clothing, baju bayi dan balita"
-                width="444"
-                height="291"
-                fetchpriority="high"
-                decoding="async"
-            />
+            <CloudOutline class="hero-cloud hero-cloud-a" />
+            <CloudOutline class="hero-cloud hero-cloud-b" />
+            <CloudOutline class="hero-cloud hero-cloud-c" />
+            <CloudOutline class="hero-cloud hero-cloud-d" />
             <div class="hero-content">
                 <p>LETTE LITTLE</p>
                 <h1>Baby & Toddler Clothing for Ages 0–5</h1>
@@ -53,6 +43,15 @@ const instagramImages = [
                 >
                 <Link :href="shop.url()">SHOP COLLECTION</Link>
             </div>
+            <img
+                class="hero-logo"
+                :src="asset('hero-logo.webp')"
+                alt="Lette Little logo, Made Light. Made Gentle."
+                width="320"
+                height="598"
+                fetchpriority="high"
+                decoding="async"
+            />
         </section>
 
         <section class="collection-section section-shell">
@@ -67,20 +66,33 @@ const instagramImages = [
                     class="category-card"
                 >
                     <Link
+                        v-if="!category.image"
                         :href="shopCategory.url(category.slug)"
-                        class="category-image"
+                        class="category-art-link"
                     >
-                        <img
-                            :src="category.image"
-                            :alt="category.name"
-                            width="166"
-                            height="166"
+                        <CategoryArtwork
+                            :name="category.name"
+                            :slug="category.slug"
+                            show-labels
                         />
                     </Link>
-                    <h3>{{ category.name }}</h3>
-                    <Link :href="shopCategory.url(category.slug)"
-                        >DISCOVER {{ category.name.toUpperCase() }}</Link
-                    >
+                    <template v-else>
+                        <Link
+                            :href="shopCategory.url(category.slug)"
+                            class="category-image"
+                        >
+                            <img
+                                :src="category.image"
+                                :alt="category.name"
+                                width="166"
+                                height="166"
+                            />
+                        </Link>
+                        <h3>{{ category.name }}</h3>
+                        <Link :href="shopCategory.url(category.slug)"
+                            >DISCOVER {{ category.name.toUpperCase() }}</Link
+                        >
+                    </template>
                 </article>
             </div>
         </section>
@@ -114,12 +126,20 @@ const instagramImages = [
                 </span>
                 <Link href="/about">OUR STORY</Link>
             </div>
-            <img
-                :src="asset('stitch-story.jpg')"
-                alt="Lette Little sketches and soft packaging"
-                width="433"
-                height="229"
-            />
+            <div class="story-art" aria-hidden="true">
+                <CloudOutline class="story-cloud story-cloud-a" />
+                <CloudOutline class="story-cloud story-cloud-b" />
+                <CloudOutline class="story-cloud story-cloud-c" />
+                <img
+                    :src="asset('cloud-mark.webp')"
+                    alt=""
+                    width="233"
+                    height="154"
+                    loading="lazy"
+                    decoding="async"
+                />
+                <em>Made light. Made gentle.</em>
+            </div>
         </section>
 
         <section class="benefit-strip">
@@ -132,18 +152,9 @@ const instagramImages = [
 
         <section class="instagram-section section-shell">
             <h2>@LETTELITTLE.ID</h2>
-            <div class="instagram-grid">
-                <img
-                    v-for="(image, index) in instagramImages"
-                    :key="`${image}-${index}`"
-                    :src="image"
-                    alt=""
-                    width="166"
-                    height="166"
-                    loading="lazy"
-                />
-            </div>
-            <a href="https://instagram.com/lettelittle.id"
+            <a
+                href="https://instagram.com/lettelittle.id"
+                aria-label="Follow Lette Little on Instagram (@lettelittle.id)"
                 >FOLLOW US ON INSTAGRAM</a
             >
         </section>
@@ -153,62 +164,88 @@ const instagramImages = [
 <style scoped>
 .home-hero {
     position: relative;
-    min-height: clamp(430px, 45vw, 560px);
+    display: flex;
+    min-height: clamp(430px, 45vw, 640px);
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
     overflow: hidden;
-    background: linear-gradient(90deg, #9a8b76 0%, #b5a68e 42%, #d6cbb7 100%);
+    padding: 0 clamp(24px, 12vw, 170px) 0 clamp(24px, 6.7vw, 96px);
+    background: var(--lette-sand);
 }
 
-.home-hero img {
+.hero-cloud {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center right;
+    color: #a39689;
+    opacity: 0.25;
+    pointer-events: none;
 }
 
-.home-hero::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-    background: linear-gradient(
-        90deg,
-        rgba(64, 50, 38, 0.46),
-        rgba(64, 50, 38, 0.16) 46%,
-        rgba(64, 50, 38, 0.02)
-    );
+.hero-cloud-a {
+    top: 11%;
+    left: 45%;
+    width: clamp(90px, 12vw, 170px);
+}
+
+.hero-cloud-b {
+    bottom: 11%;
+    left: 51%;
+    width: clamp(70px, 8vw, 120px);
+}
+
+.hero-cloud-c {
+    top: 6%;
+    right: 2%;
+    width: clamp(100px, 14vw, 200px);
+}
+
+.hero-cloud-d {
+    right: 4%;
+    bottom: 9%;
+    width: clamp(80px, 10vw, 140px);
+}
+
+.hero-logo {
+    position: relative;
+    z-index: 1;
+    width: clamp(150px, 17vw, 250px);
+    height: auto;
+    flex-shrink: 0;
 }
 
 .hero-content {
     position: relative;
     z-index: 1;
     display: flex;
-    width: min(100% - 48px, 1220px);
-    min-height: inherit;
+    max-width: 700px;
     flex-direction: column;
     justify-content: center;
-    margin: 0 auto;
-    color: #fffaf1;
+    color: var(--lette-brand);
 }
 
 .hero-content p {
     margin-bottom: 18px;
-    font-size: 13px;
-    letter-spacing: 0.02em;
+    color: #a39689;
+    font-size: var(--lette-eyebrow-size);
+    letter-spacing: 0.2em;
 }
 
 .hero-content h1 {
     max-width: 560px;
-    color: #fffaf1;
-    font-family: var(--lette-heading-font);
-    font-size: clamp(42px, 5vw, 72px);
+    color: var(--lette-brand);
+    font-family: var(--lette-serif-font);
+    font-size: clamp(40px, 4.45vw, 64px);
     font-weight: 400;
-    line-height: 1.14;
+    line-height: 1.08;
+    text-wrap: balance;
 }
 
 .hero-content span {
     margin-top: 18px;
+    max-width: 480px;
+    color: #8b7d71;
     font-size: 17px;
+    line-height: 1.5;
 }
 
 .hero-content a,
@@ -236,9 +273,17 @@ const instagramImages = [
 .hero-content a {
     margin-top: 32px;
     min-width: 200px;
+    border-color: var(--lette-brand);
+    border-radius: 14px;
+    background: var(--lette-brand);
+    color: var(--lette-canvas);
 }
 
-.hero-content a:hover,
+.hero-content a:hover {
+    background: var(--lette-ink);
+    border-color: var(--lette-ink);
+}
+
 .story-copy a:hover,
 .outline-link:hover {
     border-color: var(--lette-brand);
@@ -293,6 +338,16 @@ const instagramImages = [
     text-align: center;
 }
 
+.category-art-link {
+    display: block;
+    width: 100%;
+    transition: transform 240ms ease;
+}
+
+.category-art-link:hover {
+    transform: translateY(-2px);
+}
+
 .category-image {
     display: block;
     aspect-ratio: 1;
@@ -320,7 +375,7 @@ const instagramImages = [
     font-weight: 400;
 }
 
-.category-card > a:last-child,
+.category-card > a:last-child:not(.category-art-link),
 .instagram-section > a {
     display: inline-flex;
     min-height: 32px;
@@ -334,7 +389,7 @@ const instagramImages = [
     letter-spacing: 0.12em;
 }
 
-.category-card > a:last-child::after {
+.category-card > a:last-child:not(.category-art-link)::after {
     display: block;
     width: 35px;
     height: 1px;
@@ -424,11 +479,51 @@ const instagramImages = [
     background: transparent;
 }
 
-.story-band > img {
-    width: 100%;
-    height: 100%;
+.story-art {
+    position: relative;
+    display: flex;
     min-height: 365px;
-    object-fit: cover;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--lette-sand);
+    color: var(--lette-brand);
+}
+
+.story-art img {
+    width: 150px;
+    height: auto;
+}
+
+.story-art em {
+    margin-top: 20px;
+    font-family: var(--lette-serif-font);
+    font-size: 26px;
+}
+
+.story-cloud {
+    position: absolute;
+    color: #a39689;
+    opacity: 0.25;
+}
+
+.story-cloud-a {
+    top: 14%;
+    left: 8%;
+    width: 170px;
+}
+
+.story-cloud-b {
+    top: 20%;
+    right: 8%;
+    width: 120px;
+}
+
+.story-cloud-c {
+    right: 6%;
+    bottom: 11%;
+    width: 200px;
 }
 
 .benefit-strip {
@@ -481,38 +576,27 @@ const instagramImages = [
     padding: 38px 0 48px;
 }
 
-.instagram-grid {
-    display: grid;
-    width: 100%;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 24px;
-}
-
-.instagram-grid img {
-    aspect-ratio: 1;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
-}
-
 .instagram-section > a {
     margin-top: 22px;
 }
 
 @media (max-width: 680px) {
-    .section-shell,
-    .hero-content {
+    .section-shell {
         width: min(100% - 32px, 1220px);
     }
 
-    /* Keep the subject in frame instead of cropping it off the top. */
     .home-hero {
-        min-height: 400px;
+        min-height: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 28px;
+        padding: 48px 24px 40px;
     }
 
-    .home-hero img {
-        object-position: 68% 25%;
+    .hero-logo {
+        align-self: center;
+        width: 130px;
     }
 
     .category-grid,
@@ -520,8 +604,7 @@ const instagramImages = [
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .product-grid,
-    .instagram-grid {
+    .product-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
@@ -529,7 +612,7 @@ const instagramImages = [
         grid-template-columns: 1fr;
     }
 
-    .story-band > img {
+    .story-art {
         min-height: 280px;
     }
 
@@ -543,34 +626,12 @@ const instagramImages = [
 }
 
 @media (max-width: 560px) {
-    .home-hero {
-        min-height: 520px;
-    }
-
-    .home-hero::after {
-        background: linear-gradient(
-            180deg,
-            rgba(57, 46, 38, 0.05),
-            rgba(57, 46, 38, 0.54)
-        );
-    }
-
-    .home-hero img {
-        width: 100%;
-    }
-
-    .hero-content {
-        justify-content: end;
-        padding-bottom: 54px;
-    }
-
     .hero-content h1 {
-        font-size: 42px;
+        font-size: 38px;
     }
 
     .category-grid,
-    .product-grid,
-    .instagram-grid {
+    .product-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

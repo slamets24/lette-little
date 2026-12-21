@@ -7,7 +7,13 @@ class PageMeta
     /**
      * The fallback social sharing image for every page.
      */
-    public const DEFAULT_IMAGE = '/images/lette/stitch-hero.jpg';
+    public const DEFAULT_IMAGE = '/images/lette/og-default.jpg';
+
+    public const DEFAULT_IMAGE_ALT = 'Lette Little logo: baby and toddler clothing for ages 0–5, made light, made gentle.';
+
+    public const DEFAULT_IMAGE_WIDTH = 1200;
+
+    public const DEFAULT_IMAGE_HEIGHT = 630;
 
     /**
      * The description used when a page does not provide its own.
@@ -21,7 +27,7 @@ class PageMeta
      * without its query string.
      *
      * @param  array<string, mixed>|null  $jsonLd
-     * @return array{title: string, heading: string, description: string, image: string, robots: string, canonical: string|null, json_ld: array<string, mixed>|null}
+     * @return array{title: string, heading: string, description: string, image: string, image_alt: string, image_width: int|null, image_height: int|null, robots: string, canonical: string|null, json_ld: array<string, mixed>|null}
      */
     public static function make(
         ?string $title = null,
@@ -39,6 +45,9 @@ class PageMeta
             'heading' => $heading ?? $title ?? $siteName,
             'description' => self::trimDescription($description ?? self::DEFAULT_DESCRIPTION),
             'image' => url($image ?? self::DEFAULT_IMAGE),
+            'image_alt' => $image ? ($title ?? $siteName) : self::DEFAULT_IMAGE_ALT,
+            'image_width' => $image ? null : self::DEFAULT_IMAGE_WIDTH,
+            'image_height' => $image ? null : self::DEFAULT_IMAGE_HEIGHT,
             'robots' => $noindex ? 'noindex, nofollow' : 'index, follow',
             'canonical' => $canonical,
             'json_ld' => $jsonLd,
