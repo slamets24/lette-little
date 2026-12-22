@@ -1,0 +1,5 @@
+kind: wasmer.io/App.v0
+package: .
+enable_email: true
+env:
+  PHPIX_PHP_THREADS: "4"
