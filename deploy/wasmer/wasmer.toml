@@ -1,0 +1,22 @@
+[package]
+name = "OWNER/APP_NAME"
+version = "0.0.0"
+description = "Lette Little (Laravel) di Wasmer Edge, dibangun di CI tanpa Anybuild"
+private = true
+entrypoint = "start"
+
+[dependencies]
+"phpix/phpix-84-64bit" = "=0.3.1"
+
+[fs]
+"/app" = "."
+
+[[command]]
+name = "start"
+module = "phpix/phpix-84-64bit:phpix"
+runner = "wasi"
+
+[command.annotations.wasi]
+cwd = "/app"
+main-args = ["-S", "0.0.0.0:8080", "-t", "public"]
+env = ["PHPIX_PHP_THREADS=4"]

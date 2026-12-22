@@ -1,0 +1,104 @@
+name: wasmer-fallback-deploy
+
+# Jalur deploy CADANGAN ke Wasmer Edge tanpa builder Anybuild.
+# Hanya berjalan manual (workflow_dispatch); tidak terhubung ke push/PR.
+# Panduan: deploy/wasmer/README.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Hanya bangun dan validasi paket, tanpa deploy (tidak memakai WASMER_TOKEN)'
+        type: boolean
+        default: true
+      owner:
+        description: 'Pemilik app di Wasmer (user atau namespace)'
+        type: string
+        default: slamets24
+      app_name:
+        description: 'Nama app Wasmer. Bawaan membuat app BARU agar produksi aman; isi nama app produksi hanya saat siap cutover'
+        type: string
+        default: lette-little-fallback
+      activate:
+        description: 'Jadikan versi ini aktif. Kosong = deploy tanpa mengganti versi aktif'
+        type: boolean
+        default: false
+      run_migrations:
+        description: 'Jalankan php artisan migrate --force setelah deploy (mengubah database app tujuan)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wasmer-fallback-deploy
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WASMER_VERSION: v7.6.0
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@7c071dfe9dc99bdf297fa79cb49ea005b9fcadbc # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - name: Setup Node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: '22'
+
+      - name: Install PHP dependencies (production)
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Install Node dependencies
+        run: npm install
+
+      - name: Build assets
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          npm run build
+          rm -f .env
+
+      - name: Prepare Wasmer package
+        env:
+          OWNER: ${{ inputs.owner }}
+          APP_NAME: ${{ inputs.app_name }}
+          PACKAGE_VERSION: 0.1.${{ github.run_number }}
+          RUN_MIGRATIONS: ${{ inputs.run_migrations && '1' || '0' }}
+        run: deploy/wasmer/prepare.sh
+
+      - name: Install Wasmer
+        run: |
+          mkdir -p "$HOME/.wasmer"
+          curl -sSfL "https://github.com/wasmerio/wasmer/releases/download/${WASMER_VERSION}/wasmer-linux-amd64.tar.gz" | tar -xz -C "$HOME/.wasmer"
+          echo "$HOME/.wasmer/bin" >> "$GITHUB_PATH"
+
+      - name: Validate package (dry run)
+        working-directory: .wasmer-package
+        run: wasmer package build --out ../lette-little.webc .
+
+      - name: Deploy to Wasmer Edge
+        if: ${{ !inputs.dry_run }}
+        working-directory: .wasmer-package
+        env:
+          WASMER_TOKEN: ${{ secrets.WASMER_TOKEN }}
+          OWNER: ${{ inputs.owner }}
+          APP_NAME: ${{ inputs.app_name }}
+          ACTIVATE: ${{ inputs.activate }}
+        run: |
+          if [ -z "$WASMER_TOKEN" ]; then echo "Secret WASMER_TOKEN belum diatur" >&2; exit 1; fi
+          args=(--non-interactive --publish-package --no-persist-id --owner "$OWNER" --app-name "$APP_NAME")
+          if [ "$ACTIVATE" != "true" ]; then args+=(--no-default); fi
+          wasmer deploy "${args[@]}"
