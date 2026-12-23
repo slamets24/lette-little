@@ -1,72 +1,61 @@
-import {
-    queryParams,
-    type RouteQueryOptions,
-    type RouteDefinition,
-    type RouteFormDefinition,
-} from './../../wayfinder';
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
- * @see \App\Http\Controllers\CheckoutController::store
- * @see app/Http/Controllers/CheckoutController.php:58
+* @see \App\Http\Controllers\CheckoutController::store
+ * @see app/Http/Controllers/CheckoutController.php:54
  * @route '/checkout'
  */
-export const store = (
-    options?: RouteQueryOptions,
-): RouteDefinition<'post'> => ({
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
-});
+})
 
 store.definition = {
-    methods: ['post'],
+    methods: ["post"],
     url: '/checkout',
-} satisfies RouteDefinition<['post']>;
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\CheckoutController::store
- * @see app/Http/Controllers/CheckoutController.php:58
+* @see \App\Http\Controllers\CheckoutController::store
+ * @see app/Http/Controllers/CheckoutController.php:54
  * @route '/checkout'
  */
 store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options);
-};
+    return store.definition.url + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\CheckoutController::store
- * @see app/Http/Controllers/CheckoutController.php:58
+* @see \App\Http\Controllers\CheckoutController::store
+ * @see app/Http/Controllers/CheckoutController.php:54
  * @route '/checkout'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
-});
+})
 
-/**
- * @see \App\Http\Controllers\CheckoutController::store
- * @see app/Http/Controllers/CheckoutController.php:58
+    /**
+* @see \App\Http\Controllers\CheckoutController::store
+ * @see app/Http/Controllers/CheckoutController.php:54
  * @route '/checkout'
  */
-const storeForm = (
-    options?: RouteQueryOptions,
-): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-});
+    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(options),
+        method: 'post',
+    })
 
-/**
- * @see \App\Http\Controllers\CheckoutController::store
- * @see app/Http/Controllers/CheckoutController.php:58
+            /**
+* @see \App\Http\Controllers\CheckoutController::store
+ * @see app/Http/Controllers/CheckoutController.php:54
  * @route '/checkout'
  */
-storeForm.post = (
-    options?: RouteQueryOptions,
-): RouteFormDefinition<'post'> => ({
-    action: store.url(options),
-    method: 'post',
-});
-
-store.form = storeForm;
+        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 const checkout = {
     store: Object.assign(store, store),
-};
+}
 
-export default checkout;
+export default checkout

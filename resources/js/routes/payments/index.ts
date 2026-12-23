@@ -1,6 +1,6 @@
-import midtrans from './midtrans';
+import midtrans from './midtrans'
 const payments = {
     midtrans: Object.assign(midtrans, midtrans),
-};
+}
 
-export default payments;
+export default payments
